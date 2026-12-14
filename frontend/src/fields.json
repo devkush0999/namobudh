@@ -1,0 +1,1125 @@
+{
+  "A01": [
+    {
+      "key": "phone-input",
+      "type": "tel",
+      "label": "मोबाईल क्रमांक",
+      "options": [],
+      "limit": 10,
+      "initial": "9823044812"
+    }
+  ],
+  "A02": [
+    {
+      "key": "0",
+      "type": "text",
+      "label": "अंक १",
+      "options": [],
+      "limit": 1,
+      "initial": "4"
+    },
+    {
+      "key": "1",
+      "type": "text",
+      "label": "अंक २",
+      "options": [],
+      "limit": 1,
+      "initial": "8"
+    },
+    {
+      "key": "2",
+      "type": "text",
+      "label": "अंक ३",
+      "options": [],
+      "limit": 1,
+      "initial": "2"
+    },
+    {
+      "key": "3",
+      "type": "text",
+      "label": "अंक ४",
+      "options": [],
+      "limit": 1,
+      "initial": "9"
+    },
+    {
+      "key": "4",
+      "type": "text",
+      "label": "अंक ५",
+      "options": [],
+      "limit": 1,
+      "initial": "1"
+    },
+    {
+      "key": "5",
+      "type": "text",
+      "label": "अंक ६",
+      "options": [],
+      "limit": 1,
+      "initial": "6"
+    }
+  ],
+  "B01": [],
+  "B02": [],
+  "B03": [
+    {
+      "key": "bookSearch",
+      "type": "search",
+      "label": "ग्रंथ किंवा खंड शोधा...",
+      "options": [],
+      "placeholder": "ग्रंथ किंवा खंड शोधा...",
+      "initial": ""
+    }
+  ],
+  "B04": [],
+  "B05": [],
+  "BL01": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "व्यवसाय, सेवा किंवा दुकान शोधा",
+      "options": [],
+      "placeholder": "व्यवसाय, सेवा किंवा दुकान शोधा...",
+      "initial": ""
+    }
+  ],
+  "BL02": [],
+  "BL03": [],
+  "BL04": [
+    {
+      "key": "service-name",
+      "type": "text",
+      "label": "निवडलेली सेवा",
+      "options": [],
+      "readOnly": true,
+      "initial": "कपडे दुरुस्ती व फिटिंग"
+    },
+    {
+      "key": "preferred-day",
+      "type": "text",
+      "label": "सोयीचा दिवस",
+      "options": [],
+      "initial": "२० जानेवारी २०२७"
+    },
+    {
+      "key": "village-only",
+      "type": "text",
+      "label": "फक्त गाव",
+      "options": [],
+      "readOnly": true,
+      "initial": "सोनगाव"
+    },
+    {
+      "key": "short-req",
+      "type": "textarea",
+      "label": "थोडक्यात गरज",
+      "options": [],
+      "initial": "दोन शालेय गणवेशांची उंची व कंबर फिटिंग करून हवी आहे."
+    }
+  ],
+  "BL05": [
+    {
+      "key": "0",
+      "type": "text",
+      "label": "अंदाजे दर",
+      "options": [],
+      "initial": "₹२०० – ₹३००"
+    },
+    {
+      "key": "1",
+      "type": "text",
+      "label": "उपलब्ध वेळ",
+      "options": [],
+      "initial": "२० जाने, दु. ३:००"
+    },
+    {
+      "key": "2",
+      "type": "text",
+      "label": "कामाचे स्वरूप",
+      "options": [],
+      "initial": "दोन गणवेश फिटिंग, १ दिवसात पूर्ण"
+    }
+  ],
+  "BL06": [
+    {
+      "key": "private-feedback",
+      "type": "text",
+      "label": "खाजगी अभिप्राय (सार्वजनिक दिसणार नाही)",
+      "options": [],
+      "placeholder": "तुमचा अनुभव थोडक्यात लिहा...",
+      "initial": ""
+    }
+  ],
+  "C01": [],
+  "C02": [],
+  "CM01": [],
+  "CM02": [],
+  "CM03": [],
+  "CM04": [
+    {
+      "key": "help-topic",
+      "type": "text",
+      "label": "विषय",
+      "options": [],
+      "initial": "अभ्यासाची जुनी पुस्तके हवी आहेत"
+    },
+    {
+      "key": "help-body",
+      "type": "textarea",
+      "label": "मजकूर",
+      "options": [],
+      "initial": "सोनगावमधील इयत्ता १० वी किंवा १२ वीची मराठी माध्यमाची अभ्यास पुस्तके कोणाकडे उपलब्ध असल्यास कृपया येथे कळवावीत."
+    }
+  ],
+  "CM05": [],
+  "D01": [],
+  "D02": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "मराठी (Marathi)\n            मूळ प्राधान्य भाषा",
+      "options": [],
+      "group": "app_lang",
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "हिन्दी (Hindi)\n            मेनू आणि बटणे हिन्दीत दिसतील",
+      "options": [],
+      "group": "app_lang",
+      "initial": "false"
+    }
+  ],
+  "D03": [
+    {
+      "key": "support-msg",
+      "type": "textarea",
+      "label": "तुमचा प्रश्न किंवा तांत्रिक अडचण",
+      "options": [],
+      "placeholder": "अॅप वापरताना येणारी अडचण येथे लिहा...",
+      "initial": ""
+    }
+  ],
+  "E01": [],
+  "E02": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "१ तास आधी\n            १७ जानेवारी २०२७ • सकाळी ८:०० (IS",
+      "options": [],
+      "group": "reminder_opt",
+      "initial": "false"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "१ दिवस आधी\n            १६ जानेवारी २०२७ • सकाळी ९:०० (I",
+      "options": [],
+      "group": "reminder_opt",
+      "initial": "true"
+    },
+    {
+      "key": "2",
+      "type": "radio",
+      "label": "२ दिवस आधी\n            १५ जानेवारी २०२७ • सकाळी ९:०० (I",
+      "options": [],
+      "group": "reminder_opt",
+      "initial": "false"
+    }
+  ],
+  "E03": [],
+  "E04": [],
+  "E05": [],
+  "E06": [
+    {
+      "key": "correction-text",
+      "type": "textarea",
+      "label": "तपशील लिहा (१ ते १८० अक्षरे)",
+      "options": [],
+      "limit": 180,
+      "initial": "सभागृहाचे प्रवेशद्वार पूर्व ऐवजी उत्तर बाजूला बदलले आहे."
+    }
+  ],
+  "E07": [],
+  "E08": [],
+  "ED01": [],
+  "ED02": [],
+  "ED03": [],
+  "ED04": [],
+  "ED05": [
+    {
+      "key": "grade-select",
+      "type": "select",
+      "label": "इयत्ता",
+      "options": [
+        "६ वी",
+        "७ वी",
+        "८ वी"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "medium-select",
+      "type": "select",
+      "label": "माध्यम",
+      "options": [
+        "मराठी",
+        "सेमी-इंग्रजी"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "subject-select",
+      "type": "select",
+      "label": "विषय",
+      "options": [
+        "गणित",
+        "विज्ञान",
+        "मराठी"
+      ],
+      "initial": "0"
+    }
+  ],
+  "ED06": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "अधिकृत पोर्टलवर योजनेची पात्रता वाचली",
+      "options": [],
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "checkbox",
+      "label": "आधार आणि बँक खाते जोडणी तपासली",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "2",
+      "type": "checkbox",
+      "label": "महाविद्यालय बोनाफाईड व कागदपत्रे जवळ ठेवली",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "3",
+      "type": "checkbox",
+      "label": "अंतिम अर्जाची तारीख पोर्टलवर तपासली",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "F01": [],
+  "F02": [
+    {
+      "key": "f-venue",
+      "type": "text",
+      "label": "विहार / सभागृह",
+      "options": [],
+      "initial": "त्रिरत्न बुद्ध विहार"
+    },
+    {
+      "key": "f-locality",
+      "type": "text",
+      "label": "परिसर (नागपूर)",
+      "options": [],
+      "initial": "इंदोरा, उत्तर नागपूर"
+    },
+    {
+      "key": "f-title",
+      "type": "text",
+      "label": "कार्यक्रमाचे नाव",
+      "options": [],
+      "initial": "स्मृती सभा — कै. वामनराव गजभिये"
+    },
+    {
+      "key": "f-date",
+      "type": "text",
+      "label": "तारीख (भविष्यातील)",
+      "options": [],
+      "initial": "२४ जानेवारी २०२७"
+    },
+    {
+      "key": "f-time",
+      "type": "text",
+      "label": "वेळ (IST)",
+      "options": [],
+      "initial": "सायं. ५:०० (IST)"
+    },
+    {
+      "key": "f-ref",
+      "type": "text",
+      "label": "खाजगी सभागृह संदर्भ (पावती क्र.)",
+      "options": [],
+      "initial": "TV-२७०१-१९"
+    }
+  ],
+  "F03": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "मंजूर पाहुणे (खाजगी)\n              शिफारस\n            \n",
+      "options": [],
+      "group": "audience",
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "सार्वजनिक (सर्व नागपूर)\n            \n              विहा",
+      "options": [],
+      "group": "audience",
+      "initial": "false"
+    },
+    {
+      "key": "2",
+      "type": "radio",
+      "label": "फक्त सभागृह नोंद (निमंत्रण नाही)\n            \n         ",
+      "options": [],
+      "group": "audience",
+      "initial": "false"
+    }
+  ],
+  "F04": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "सार्वजनिक प्रकाशनासाठी समितीची स्वतंत्र मंजुरी आवश्यक आ",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "F05": [],
+  "F06": [],
+  "F07": [],
+  "F08": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "लिंक बदला (नवीन टोकन)\n            \n              जुनी ल",
+      "options": [],
+      "group": "revoke_mode",
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "संपूर्ण प्रवेश रद्द करा\n            \n              सर्व",
+      "options": [],
+      "group": "revoke_mode",
+      "initial": "false"
+    }
+  ],
+  "G01": [],
+  "G02": [],
+  "G03": [],
+  "H01": [
+    {
+      "key": "home-search",
+      "type": "search",
+      "label": "विहार शोधा",
+      "options": [],
+      "placeholder": "विहार शोधा...",
+      "initial": ""
+    }
+  ],
+  "H01B": [
+    {
+      "key": "home-search",
+      "type": "search",
+      "label": "विहार शोधा",
+      "options": [],
+      "placeholder": "विहार शोधा...",
+      "initial": ""
+    }
+  ],
+  "H01C": [
+    {
+      "key": "home-search",
+      "type": "search",
+      "label": "विहार शोधा",
+      "options": [],
+      "placeholder": "विहार शोधा...",
+      "initial": ""
+    }
+  ],
+  "H01D": [],
+  "JP01": [],
+  "JP02": [
+    {
+      "key": "custom-count",
+      "type": "number",
+      "label": "हवी असलेली संख्या",
+      "options": [],
+      "initial": "21"
+    }
+  ],
+  "JP03": [],
+  "JP04": [],
+  "JP05": [],
+  "L01": [],
+  "L02": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "संपूर्ण नागपूर जिल्हा",
+      "options": [],
+      "group": "local_scope",
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "उत्तर नागपूर (इंदोरा, पाचपावली)",
+      "options": [],
+      "group": "local_scope",
+      "initial": "false"
+    },
+    {
+      "key": "2",
+      "type": "radio",
+      "label": "पश्चिम नागपूर (दीक्षाभूमी, लक्ष्मीनगर)",
+      "options": [],
+      "group": "local_scope",
+      "initial": "false"
+    },
+    {
+      "key": "3",
+      "type": "radio",
+      "label": "कामठी रोड व ड्रॅगन पॅलेस परिसर",
+      "options": [],
+      "group": "local_scope",
+      "initial": "false"
+    }
+  ],
+  "M01": [
+    {
+      "key": "m-evidence",
+      "type": "text",
+      "label": "पुरावा संदर्भ (अधिकार पत्र क्र.)",
+      "options": [],
+      "initial": "पत्र क्र. DB-२०२६-८८"
+    },
+    {
+      "key": "m-inst",
+      "type": "text",
+      "label": "संस्था / विहार",
+      "options": [],
+      "initial": "दीक्षाभूमी स्मारक समिती, नागपूर"
+    },
+    {
+      "key": "m-role",
+      "type": "text",
+      "label": "आयोजक भूमिका",
+      "options": [],
+      "initial": "समिती सचिव व अधिकृत प्रकाशक"
+    },
+    {
+      "key": "m-scope",
+      "type": "text",
+      "label": "अधिकार मर्यादा",
+      "options": [],
+      "initial": "सार्वजनिक सूचना प्रकाशन व सभागृह तपासणी"
+    },
+    {
+      "key": "m-expiry",
+      "type": "text",
+      "label": "अधिकार मुदत",
+      "options": [],
+      "initial": "३१ डिसेंबर २०२७"
+    },
+    {
+      "key": "m-backup",
+      "type": "text",
+      "label": "पर्यायी संपर्क",
+      "options": [],
+      "initial": "+91 ••••••५१०२"
+    }
+  ],
+  "M02": [],
+  "M03": [],
+  "M04": [
+    {
+      "key": "d-session",
+      "type": "text",
+      "label": "सत्र / कार्यक्रम",
+      "options": [],
+      "initial": "धम्मदेसना आणि सामूहिक वंदना"
+    },
+    {
+      "key": "d-hall",
+      "type": "text",
+      "label": "सभागृह",
+      "options": [],
+      "initial": "मुख्य स्तूप सभागृह, तळमजला"
+    },
+    {
+      "key": "d-org",
+      "type": "text",
+      "label": "आयोजक",
+      "options": [],
+      "initial": "दीक्षाभूमी स्मारक समिती, नागपूर"
+    },
+    {
+      "key": "d-lang",
+      "type": "text",
+      "label": "बोलली जाणारी भाषा",
+      "options": [],
+      "initial": "मराठी"
+    },
+    {
+      "key": "d-entry",
+      "type": "text",
+      "label": "प्रवेश नियम",
+      "options": [],
+      "initial": "सर्वांसाठी खुला"
+    },
+    {
+      "key": "d-time",
+      "type": "text",
+      "label": "स्थानिक वेळ (IST)",
+      "options": [],
+      "initial": "रविवार, १७ जानेवारी २०२७ • सकाळी १०:०० (IST)"
+    }
+  ],
+  "M05": [],
+  "M06": [],
+  "M07": [
+    {
+      "key": "newTime",
+      "type": "text",
+      "label": "सुधारित प्रारंभ वेळ (IST)",
+      "options": [],
+      "initial": "सकाळी ९:०० IST"
+    },
+    {
+      "key": "newHall",
+      "type": "text",
+      "label": "सभागृह / कक्ष",
+      "options": [],
+      "initial": "मुख्य स्तूप सभागृह"
+    },
+    {
+      "key": "newEligibility",
+      "type": "select",
+      "label": "प्रवेश पात्रता",
+      "options": [
+        "सर्वांसाठी खुला",
+        "नोंदणीकृत कुटुंबांसाठी",
+        "ज्येष्ठ नागरिक व उपासकांसाठी"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "correctionReason",
+      "type": "textarea",
+      "label": "सुधारणेचे कारण (आवश्यक)",
+      "options": [],
+      "initial": "पूज्य भदंतजींच्या आगमनानुसार सकाळी १०:०० ऐवजी ९:०० करण्यात आली आहे."
+    }
+  ],
+  "M08": [
+    {
+      "key": "cancelReason",
+      "type": "textarea",
+      "label": "सार्वजनिक कारण (आवश्यक)",
+      "options": [],
+      "placeholder": "उदा. सभागृह दुरुस्तीमुळे आजचे सत्र रद्द करण्यात आले आहे.",
+      "initial": "सभागृह तातडीच्या देखभालीमुळे १७ जानेवारीचे धम्मदेसना सत्र रद्द करण्यात आले आहे."
+    },
+    {
+      "key": "confirmCancel",
+      "type": "checkbox",
+      "label": "रद्द करण्याची ही सूचना कायमस्वरूपी दुव्यावर व जतन केलेल",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "M09": [
+    {
+      "key": "0",
+      "type": "text",
+      "label": "",
+      "options": [],
+      "initial": "समितीने आधीच वेळ सुधारित केली आहे."
+    }
+  ],
+  "M10": [],
+  "N01": [],
+  "P01": [],
+  "P02": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "सर्व सूचना बंद करा",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "1",
+      "type": "checkbox",
+      "label": "साप्ताहिक सारांश",
+      "options": [],
+      "initial": "true"
+    }
+  ],
+  "P03": [],
+  "S01": [
+    {
+      "key": "search-results-input",
+      "type": "search",
+      "label": "विहार शोधा",
+      "options": [],
+      "initial": ""
+    }
+  ],
+  "S02": [
+    {
+      "key": "centre-name",
+      "type": "text",
+      "label": "विहाराचे नाव (आवश्यक)",
+      "options": [],
+      "initial": "सुगत बुद्ध विहार"
+    },
+    {
+      "key": "centre-locality",
+      "type": "text",
+      "label": "परिसर / भाग, नागपूर (आवश्यक)",
+      "options": [],
+      "initial": "कळमना मार्केट रोड, नागपूर"
+    },
+    {
+      "key": "centre-note",
+      "type": "textarea",
+      "label": "अतिरिक्त खूण (ऐच्छिक)",
+      "options": [],
+      "placeholder": "जवळचा चौक, समिती संपर्क किंवा रविवारची वंदना वेळ...",
+      "initial": ""
+    }
+  ],
+  "S03": [],
+  "T01": [],
+  "T02": [
+    {
+      "key": "0",
+      "type": "radio",
+      "label": "फक्त बदल व रद्द सूचना\n            वेळ बदलल्यास किंवा का",
+      "options": [],
+      "group": "centre_alert",
+      "initial": "true"
+    },
+    {
+      "key": "1",
+      "type": "radio",
+      "label": "साप्ताहिक सारांश\n            दर शनिवारी पुढील आठवड्याती",
+      "options": [],
+      "group": "centre_alert",
+      "initial": "false"
+    },
+    {
+      "key": "2",
+      "type": "radio",
+      "label": "सर्व सूचना\n            प्रत्येक नवीन कार्यक्रम, वंदना व",
+      "options": [],
+      "group": "centre_alert",
+      "initial": "false"
+    }
+  ],
+  "T03": [],
+  "V01": [],
+  "VB01": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "व्यवसाय, सेवा, दुकान किंवा नाव शोधा...",
+      "options": [],
+      "placeholder": "व्यवसाय, सेवा, दुकान किंवा नाव शोधा...",
+      "initial": ""
+    }
+  ],
+  "VB02": [],
+  "VB03": [],
+  "VB04": [
+    {
+      "key": "dispName",
+      "type": "text",
+      "label": "सार्वजनिक नाव",
+      "options": [],
+      "initial": "सुनीता मोरे"
+    },
+    {
+      "key": "profPick",
+      "type": "select",
+      "label": "व्यवसाय निवडा (शोधण्यायोग्य)",
+      "options": [
+        "शिंपी (Tailor)",
+        "वीजतंत्री (Electrician)",
+        "नलतंत्री (Plumber)",
+        "शिक्षक (Tutor)",
+        "संगणक / IT सेवा"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "customSkill",
+      "type": "text",
+      "label": "विशेष कौशल्य",
+      "options": [],
+      "initial": "ब्लाउज शिलाई, पिको-फॉल व कपडे दुरुस्ती"
+    },
+    {
+      "key": "shopName",
+      "type": "text",
+      "label": "दुकानाचे नाव (ऐच्छिक)",
+      "options": [],
+      "initial": "सुनीता टेलर्स"
+    },
+    {
+      "key": "servDesc",
+      "type": "textarea",
+      "label": "सेवेचा तपशील",
+      "options": [],
+      "initial": "गेल्या ८ वर्षांपासून सोनगाव व परिसरात महिलांचे ब्लाउज, ड्रेस शिलाई आणि कपडे दुरुस्तीची सेवा."
+    }
+  ],
+  "VB05": [
+    {
+      "key": "primVillage",
+      "type": "text",
+      "label": "मुख्य गाव",
+      "options": [],
+      "initial": "सोनगाव · नागपूर"
+    },
+    {
+      "key": "otherVillages",
+      "type": "text",
+      "label": "इतर सेवा गावे (ऐच्छिक)",
+      "options": [],
+      "initial": "कामठी, येरखेडा"
+    },
+    {
+      "key": "workDays",
+      "type": "text",
+      "label": "उपलब्ध दिवस",
+      "options": [],
+      "initial": "सोमवार – शनिवार"
+    },
+    {
+      "key": "workHours",
+      "type": "text",
+      "label": "कामाची वेळ (IST)",
+      "options": [],
+      "initial": "स. १०:०० – सायं. ७:००"
+    },
+    {
+      "key": "4",
+      "type": "radio",
+      "label": "केवळ संपर्क विनंती (मूळ निवड)\n            तुमचा फोन क्र",
+      "options": [],
+      "group": "privacyMode",
+      "initial": "true"
+    },
+    {
+      "key": "5",
+      "type": "checkbox",
+      "label": "व्यवसाय क्रमांक सार्वजनिक करा (ऐच्छिक)\n            सध्य",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "VB06": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "वर दाखवलेला तपशील सार्वजनिकरित्या प्रसिद्ध करण्यासाठी त",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "VB07": [
+    {
+      "key": "reqReason",
+      "type": "select",
+      "label": "कामाचे कारण",
+      "options": [
+        "ब्लाउज व ड्रेस शिलाई",
+        "कपडे दुरुस्ती (Alterations)",
+        "पिको-फॉल"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "reqMsg",
+      "type": "textarea",
+      "label": "लहान संदेश",
+      "options": [],
+      "initial": "नऊवारी साडीला पिको-फॉल आणि ब्लाउज शिलाईसाठी या आठवड्यात वेळ मिळेल का?"
+    },
+    {
+      "key": "2",
+      "type": "radio",
+      "label": "केवळ विनंती स्वीकारल्यावर माझा नोंदणीकृत संपर्क दाखवा",
+      "options": [],
+      "group": "shareChoice",
+      "initial": "false"
+    },
+    {
+      "key": "3",
+      "type": "checkbox",
+      "label": "सुनीता मोरे यांना ही संपर्क विनंती पाठवण्यास माझी संमती",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "VB08": [],
+  "VB09": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "आज उपलब्धता दाखवा\n            ग्राहकांना आज कामासाठी उप",
+      "options": [],
+      "initial": "true"
+    }
+  ],
+  "VE01": [],
+  "VE02": [],
+  "VE03": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "कार्यक्रम स्मरणपत्र\n            सत्रापूर्वी २ तास आधी स",
+      "options": [],
+      "initial": "true"
+    }
+  ],
+  "VE04": [
+    {
+      "key": "evTitle",
+      "type": "text",
+      "label": "कार्यक्रमाचे नाव",
+      "options": [],
+      "initial": "पुस्तक वाचन मंडळ"
+    },
+    {
+      "key": "evCat",
+      "type": "select",
+      "label": "प्रकार",
+      "options": [
+        "वाचन व अभ्यास",
+        "युवा क्रीडा",
+        "स्वच्छता मोहीम"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "evVillage",
+      "type": "text",
+      "label": "गाव",
+      "options": [],
+      "initial": "सोनगाव · नागपूर"
+    },
+    {
+      "key": "evVenue",
+      "type": "text",
+      "label": "सार्वजनिक ठिकाण",
+      "options": [],
+      "initial": "सार्वजनिक गाव वाचनालय, सोनगाव"
+    },
+    {
+      "key": "evDate",
+      "type": "text",
+      "label": "तारीख (IST)",
+      "options": [],
+      "initial": "२४ जानेवारी २०२७"
+    },
+    {
+      "key": "evTime",
+      "type": "text",
+      "label": "वेळ (IST)",
+      "options": [],
+      "initial": "सायं. ५:०० IST"
+    },
+    {
+      "key": "evCap",
+      "type": "text",
+      "label": "कमाल क्षमता (ऐच्छिक)",
+      "options": [],
+      "initial": "३०"
+    },
+    {
+      "key": "evDesc",
+      "type": "textarea",
+      "label": "कार्यक्रमाचा तपशील",
+      "options": [],
+      "initial": "डॉ. बाबासाहेब आंबेडकर यांच्या विचारांवर आधारित सामूहिक पुस्तक वाचन व शांत चर्चा सत्र."
+    }
+  ],
+  "VE05": [],
+  "VE06": [],
+  "VG01": [],
+  "VG02": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "गावाचे नाव शोधा...",
+      "options": [],
+      "placeholder": "गावाचे नाव शोधा...",
+      "initial": ""
+    },
+    {
+      "key": "1",
+      "type": "select",
+      "label": "जिल्हा निवडा",
+      "options": [
+        "जिल्हा: नागपूर",
+        "जिल्हा: वर्धा"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "2",
+      "type": "select",
+      "label": "तालुका निवडा",
+      "options": [
+        "तालुका: सर्व तालुके",
+        "तालुका: कामठी",
+        "तालुका: हिंगणा",
+        "तालुका: सावनेर"
+      ],
+      "initial": "0"
+    }
+  ],
+  "VG03": [],
+  "W01": [
+    {
+      "key": "workEmail",
+      "type": "email",
+      "label": "Work Identity Email",
+      "options": [],
+      "initial": "anjali.deshmukh@namobudha.org"
+    },
+    {
+      "key": "workPassword",
+      "type": "password",
+      "label": "Work Passphrase",
+      "options": [],
+      "initial": "••••••••••••"
+    },
+    {
+      "key": "totpCode",
+      "type": "text",
+      "label": "Second Factor (Authenticator / Hardware Key)",
+      "options": [],
+      "initial": "482 910"
+    }
+  ],
+  "W02": [],
+  "W03": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "Search centre or locality...",
+      "options": [],
+      "placeholder": "Search centre or locality...",
+      "initial": ""
+    },
+    {
+      "key": "1",
+      "type": "select",
+      "label": "Filter by district",
+      "options": [
+        "District: Nagpur (Assigned)"
+      ],
+      "initial": "0"
+    },
+    {
+      "key": "2",
+      "type": "select",
+      "label": "Filter by owner",
+      "options": [
+        "Owner: All Reviewers",
+        "Anjali Deshmukh",
+        "Unassigned"
+      ],
+      "initial": "0"
+    }
+  ],
+  "W04": [
+    {
+      "key": "0",
+      "type": "checkbox",
+      "label": "1. Authority Evidence Confirmed\n              Trust reg",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "1",
+      "type": "checkbox",
+      "label": "2. Physical Venue & Locality Confirmed\n              दी",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "2",
+      "type": "checkbox",
+      "label": "3. Scope Confirmed\n              Public धम्मदेसना notic",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "3",
+      "type": "checkbox",
+      "label": "4. Expiry Date Confirmed\n              Authorization va",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "4",
+      "type": "checkbox",
+      "label": "Organiser Publishing Permission\n                Publish",
+      "options": [],
+      "initial": "false"
+    },
+    {
+      "key": "5",
+      "type": "checkbox",
+      "label": "Venue Verification Permission\n                Verify pr",
+      "options": [],
+      "initial": "false"
+    }
+  ],
+  "W05": [
+    {
+      "key": "safetyReason",
+      "type": "textarea",
+      "label": "Mandatory Reason (Audit Log)",
+      "options": [],
+      "placeholder": "Enter reason for freeze, restore, or withholding notice...",
+      "initial": "Conflicting hall authorization reported by Indora committee; freezing publishing rights pending trust deed verification."
+    }
+  ],
+  "W06": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "Search centre or ID...",
+      "options": [],
+      "placeholder": "Search centre or ID...",
+      "initial": ""
+    }
+  ],
+  "W07": [],
+  "W08": [
+    {
+      "key": "0",
+      "type": "search",
+      "label": "Filter by actor or reason...",
+      "options": [],
+      "placeholder": "Filter by actor or reason...",
+      "initial": ""
+    }
+  ],
+  "W09": []
+}

@@ -8,6 +8,18 @@
       "bundleIdentifier": "org.namobudha.mobile",
       "supportsTablet": true
     },
-    "android": { "package": "org.namobudha.mobile" }
+    "android": {
+      "package": "org.namobudha.mobile"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose an image for your event or service listing.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }

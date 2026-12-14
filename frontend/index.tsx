@@ -1,90 +1,303 @@
-import { useEffect, useRef, useState } from "react";
-import { BackHandler, Linking, Share, StatusBar } from "react-native";
 import { registerRootComponent } from "expo";
-import { File, Paths } from "expo-file-system";
+import { useFonts } from "expo-font";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  BackHandler,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import WebView from "react-native-webview";
-const html: string = require("./native-ui.js");
-const stateFile = new File(Paths.document, "namo-v1.json");
-const baseUrl = "https://namo.invalid/";
-function source() {
-  try {
-    if (stateFile.exists) {
-      const state = JSON.stringify(JSON.parse(stateFile.textSync())).replace(
-        /</g,
-        "\\u003c",
-      );
-      return {
-        baseUrl,
-        html: html.replace(
-          "<head>",
-          () => "<head><script>window.initial=" + state + "</script>",
-        ),
-      };
-    }
-  } catch {
-    console.warn("Could not read local preferences");
-  }
-  return { html, baseUrl };
+import {
+  Context,
+  model,
+  type AppModel,
+  type Route,
+  type Session,
+  type Values,
+  isRoute,
+  persisted,
+  titles,
+} from "./src/model";
+import { screens } from "./src/routes";
+const key = "namo.native.v1";
+const web = Platform.OS === "web";
+function current(): Route {
+  const h = web ? window.location.hash.slice(1) : "";
+  return isRoute(h) ? h : "H01D";
 }
-function App() {
-  const [page] = useState(source);
-  const ref = useRef<WebView<object>>(null);
-  const back = useRef(false);
+function Root() {
+  const [fonts, error] = useFonts({
+    Noto400: require("@expo-google-fonts/noto-sans-devanagari/400Regular/NotoSansDevanagari_400Regular.ttf"),
+    Noto500: require("@expo-google-fonts/noto-sans-devanagari/500Medium/NotoSansDevanagari_500Medium.ttf"),
+    Noto600: require("@expo-google-fonts/noto-sans-devanagari/600SemiBold/NotoSansDevanagari_600SemiBold.ttf"),
+    Noto700: require("@expo-google-fonts/noto-sans-devanagari/700Bold/NotoSansDevanagari_700Bold.ttf"),
+    Brand: require("@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf"),
+  });
+  const [v, update] = useState<Values>({}),
+    [sessions, log] = useState<Session[]>([]),
+    [ready, readySet] = useState(false);
+  const [stack, push] = useState<Route[]>([current()]);
+  const [toast, message] = useState(""),
+    [show, open] = useState(false),
+    [query, search] = useState("");
+  const [prompt, ask] = useState<{ text: string; action: () => void }>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const id = stack[stack.length - 1],
+    Page = screens[id];
+  const data = model(id, v),
+    { t, title } = data;
+  function notify(s: string) {
+    message(s);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => message(""), 2200);
+  }
+  function set(changes: Values) {
+    update((prev) => ({ ...prev, ...changes }));
+  }
+  function go(to: Route, changes: Values = {}, replace = false) {
+    open(false);
+    set(changes);
+    if (web && current() !== to)
+      window.history[replace ? "replaceState" : "pushState"](
+        null,
+        "",
+        "#" + to,
+      );
+    push((prev) => {
+      if (replace) return [to];
+      const i = prev.lastIndexOf(to);
+      return i < 0 ? [...prev.slice(-39), to] : prev.slice(0, i + 1);
+    });
+  }
+  function back() {
+    if (stack.length > 1) go(stack[stack.length - 2]);
+    else go("H01D");
+  }
   useEffect(() => {
-    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (!back.current) return false;
-      ref.current?.goBack();
+    AsyncStorage.getItem(key)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.v && Array.isArray(parsed.sessions)) {
+            update(parsed.v);
+            log(parsed.sessions);
+          }
+        }
+      })
+      .catch(() => notify("Local data unavailable"))
+      .finally(() => readySet(true));
+  }, []);
+  useEffect(() => {
+    if (ready)
+      AsyncStorage.setItem(
+        key,
+        JSON.stringify({ v: persisted(v), sessions }),
+      ).catch(() => message(t("Changes not saved", "बदल जतन झाले नाहीत")));
+  }, [v, sessions, ready]);
+  useEffect(() => {
+    if (web) {
+      document.title = title(id) + " · Namo Budha";
+      document.documentElement.lang = data.en ? "en" : "mr";
+    }
+    const sync = () => push([current()]);
+    if (web) window.addEventListener("popstate", sync);
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (id === "H01D") return false;
+      if (id === "JP03") go("JP04");
+      else back();
       return true;
     });
-    return () => listener.remove();
-  }, []);
+    return () => {
+      sub.remove();
+      if (web) window.removeEventListener("popstate", sync);
+    };
+  }, [stack, v.lang]);
+  const m: AppModel = {
+    ...data,
+    set,
+    go,
+    back,
+    sessions,
+    notify,
+    confirm: (text, action) => ask({ text, action }),
+    directory: () => {
+      search("");
+      open(true);
+    },
+    reset: () => {
+      update({ lang: v.lang });
+      log([]);
+      go("H01D", {}, true);
+    },
+    clear: () => log([]),
+    finish: (seconds, count) => {
+      if (seconds || count)
+        log((old) =>
+          [
+            {
+              date: Date.now(),
+              seconds,
+              count,
+              mode: data.mode,
+              goal: data.goal,
+            },
+            ...old,
+          ].slice(0, 200),
+        );
+      go("JP05", { seconds: "0", count: "0" }, true);
+    },
+  };
+  if (!ready || (!fonts && !error))
+    return <ActivityIndicator style={{ flex: 1 }} />;
+  return (
+    <Context.Provider value={m}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#E4E2DD" }}>
+        <StatusBar barStyle="dark-content" />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={{
+            flex: 1,
+            width: "100%",
+            maxWidth: id.startsWith("W") ? 1100 : 448,
+            alignSelf: "center",
+            backgroundColor: "#FAF8F2",
+          }}
+        >
+          <Page key={id} />
+          {!!toast && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                bottom: 92,
+                alignSelf: "center",
+                maxWidth: "90%",
+                backgroundColor: "#123854",
+                borderRadius: 14,
+                padding: 14,
+              }}
+            >
+              <Text
+                accessibilityLiveRegion="polite"
+                style={{ color: "white", fontFamily: "Noto600" }}
+              >
+                {toast}
+              </Text>
+            </View>
+          )}
+        </KeyboardAvoidingView>
+        <Modal
+          transparent
+          visible={show || !!prompt}
+          animationType="fade"
+          onRequestClose={() => {
+            open(false);
+            ask(undefined);
+          }}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: "#142D4090",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <View
+              style={{
+                maxHeight: "80%",
+                width: "90%",
+                maxWidth: 440,
+                padding: 18,
+                borderRadius: 20,
+                backgroundColor: "#FAF8F2",
+                gap: 12,
+              }}
+            >
+              <Pressable
+                onPress={() => {
+                  open(false);
+                  ask(undefined);
+                }}
+              >
+                <Text style={{ fontSize: 18, color: "#123854" }}>
+                  × {t("Close", "बंद करा")}
+                </Text>
+              </Pressable>
+              {prompt ? (
+                <>
+                  <Text style={{ fontSize: 17 }}>{prompt.text}</Text>
+                  <Pressable
+                    onPress={() => {
+                      ask(undefined);
+                      prompt.action();
+                    }}
+                    style={{
+                      backgroundColor: "#123854",
+                      borderRadius: 12,
+                      padding: 14,
+                    }}
+                  >
+                    <Text style={{ color: "white" }}>
+                      {t("Confirm", "निश्चित करा")}
+                    </Text>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <TextInput
+                    placeholder={t("Find a screen", "स्क्रीन शोधा")}
+                    value={query}
+                    onChangeText={search}
+                    style={{
+                      padding: 10,
+                      backgroundColor: "white",
+                      borderRadius: 12,
+                    }}
+                  />
+                  <ScrollView keyboardShouldPersistTaps="handled">
+                    {(Object.keys(titles) as Route[])
+                      .filter((r) =>
+                        (r + title(r))
+                          .toLowerCase()
+                          .includes(query.toLowerCase()),
+                      )
+                      .map((r) => (
+                        <Pressable
+                          key={r}
+                          onPress={() => go(r)}
+                          style={{ paddingVertical: 12 }}
+                        >
+                          <Text
+                            style={{ fontFamily: "Noto600", color: "#123854" }}
+                          >
+                            {r} · {title(r)}
+                          </Text>
+                        </Pressable>
+                      ))}
+                  </ScrollView>
+                </>
+              )}
+            </View>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </Context.Provider>
+  );
+}
+function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#faf8f2" }}>
-        <StatusBar barStyle="dark-content" />
-        <WebView<object>
-          ref={ref}
-          source={page}
-          style={{ backgroundColor: "#faf8f2" }}
-          originWhitelist={["https://*", "about:blank"]}
-          setSupportMultipleWindows={false}
-          onNavigationStateChange={(s) => {
-            back.current = s.canGoBack;
-          }}
-          onShouldStartLoadWithRequest={({ url }) => {
-            if (
-              url === "about:blank" ||
-              url === baseUrl ||
-              url.startsWith(baseUrl + "#")
-            )
-              return true;
-            if (
-              /^https:\/\/(www\.google\.com|suttacentral\.net|diksha\.gov\.in|mahadbt\.maharashtra\.gov\.in)(\/|$)/.test(
-                url,
-              )
-            )
-              void Linking.openURL(url);
-            return false;
-          }}
-          onMessage={({ nativeEvent }) => {
-            try {
-              const message = JSON.parse(nativeEvent.data);
-              if (typeof message.share === "string")
-                void Share.share({ message: message.share });
-              else if (
-                message.state?.values &&
-                Array.isArray(message.state.history)
-              ) {
-                if (!stateFile.exists) stateFile.create();
-                stateFile.write(JSON.stringify(message.state));
-              }
-            } catch {
-              console.warn("Unable to process local action");
-            }
-          }}
-        />
-      </SafeAreaView>
+      <Root />
     </SafeAreaProvider>
   );
 }
