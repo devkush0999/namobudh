@@ -1,0 +1,123 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-24">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#JP01" aria-label="नामजप मुख्यपृष्ठावर जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">वैयक्तिक साधना नोंद</h1>
+        <p class="font-body text-body-sm text-on-surface-variant">फक्त तुमच्यासाठी जतन केलेली साधना</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <section aria-label="पूर्ण झालेली साधना" class="rounded-card bg-surface-container-lowest border border-marigold p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-success-container text-on-success-container">
+          <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">check_circle</span>
+        </span>
+        <h2 class="font-headline text-headline-sm text-on-surface">साधना पूर्ण झाली</h2>
+        <p class="font-display text-display-lg-mobile text-ink tabular-nums">९ / ९ · ३ मिनिटे</p>
+        <p class="font-body text-body-sm text-on-surface-variant text-balance">नमो तस्स • ही मोजणी केवळ तुमच्या वैयक्तिक निवडीसाठी आहे.</p>
+      </section>
+      <section aria-label="मागील ७ दिवसांची नोंद" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-baseline justify-between">
+          <h2 class="font-title text-title-md text-on-surface">मागील ७ दिवसांची नोंद</h2>
+          <span class="font-label text-label-sm text-on-surface-variant">खाजगी व डिव्हाइसपुरती</span>
+        </div>
+        <ul id="history-list" class="rounded-card bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant">
+          <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">आज • नमो तस्स</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">३ मिनिटे</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">९ / ९</span>
+          </li>
+          <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">काल • त्रिशरण</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">४ मिनिटे</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm tabular-nums">३ / ३</span>
+          </li>
+          <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">१२ डिसें • शांत ध्यान</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">५ मिनिटे</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm">पूर्ण</span>
+          </li>
+          <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">११ डिसें • नमो तस्स</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">२ मिनिटे</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm tabular-nums">९ / ९</span>
+          </li>
+          <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">९ डिसें • नमो तस्स</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">३ मिनिटे</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm tabular-nums">९ / ९</span>
+          </li>
+        </ul>
+      </section>
+      <section aria-label="खाजगी स्मरणपत्र" class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications_none</span>
+          </span>
+          <div class="min-w-0">
+            <p class="font-title text-title-sm text-on-surface">ऐच्छिक खाजगी स्मरणपत्र</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">दररोज सकाळी ६:३० वा.</p>
+          </div>
+        </div>
+        <button id="reminder-switch" type="button" role="switch" aria-checked="false" aria-label="खाजगी स्मरणपत्र" class="w-12 h-7 rounded-full bg-outline p-gutter-xs flex items-center justify-start transition-colors duration-state-change shrink-0" data-action="0">
+          <span class="w-5 h-5 rounded-full bg-on-primary"></span>
+        </button>
+      </section>
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="#JP02" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink transition-colors duration-state-change" data-link="1">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">replay</span>
+          <span>पुन्हा सुरू करा</span>
+        </a>
+        <button id="clear-history-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded-full bg-surface-container-lowest text-error border border-outline font-label text-label-lg hover:bg-error-container transition-colors duration-state-change" data-action="1">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_sweep</span>
+          <span>नोंद पुसा</span>
+        </button>
+      </div>
+    </main>
+    <nav aria-label="मुख्य नेव्हिगेशन" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm z-20">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#H01D" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary" data-link="2">
+            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">home</span>
+            <span class="font-label text-label-md">मुख्यपृष्ठ</span>
+          </a>
+        </li>
+        <li>
+          <a href="#C01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="3">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-md">दिनदर्शिका</span>
+          </a>
+        </li>
+        <li>
+          <a href="#V01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="4">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark</span>
+            <span class="font-label text-label-md">जतन केलेले</span>
+          </a>
+        </li>
+        <li>
+          <a href="#P01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="5">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-md">प्रोफाइल</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

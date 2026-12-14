@@ -1,0 +1,39 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#P01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-on-surface">मोबाईल क्रमांक पडताळणी</h1>
+    </header>
+    <main class="px-page-margin pt-gutter-xl flex flex-col gap-section">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-display text-display-lg-mobile text-on-surface text-balance">संरक्षित क्रियेसाठी साइन इन करा</h2>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          खाते व्यवस्थापित करण्यासाठी किंवा जतन केलेली माहिती सुरक्षित ठेवण्यासाठी १० अंकी भारतीय मोबाईल क्रमांकाची पडताळणी आवश्यक आहे. मागे गेल्यास तुमचे सार्वजनिक वाचन कायम राहील.
+        </p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="phone-input" class="font-title text-title-sm text-on-surface">मोबाईल क्रमांक</label>
+        <div class="flex items-center gap-gutter-sm rounded-card bg-surface-container-lowest border border-primary px-gutter-lg py-gutter-md">
+          <span class="font-title text-title-md text-on-surface tabular-nums shrink-0">+91</span>
+          <span class="text-outline-variant" aria-hidden="true">|</span>
+          <input id="phone-input" type="tel" inputmode="numeric" maxlength="10" value="9823044812" class="w-full bg-transparent border-none p-0 font-body text-body-lg text-on-surface tabular-nums focus:ring-0" data-field="0">
+        </div>
+        <p id="phone-hint" class="font-body text-body-sm text-on-surface-variant">
+          केवळ १० अंकी क्रमांक स्वीकारला जातो; चुकीची लांबी नाकारली जाईल.
+        </p>
+      </div>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md z-20">
+      <a href="#A02" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink transition-colors duration-state-change" data-link="1">
+        <span>OTP पाठवा</span>
+      </a>
+    </footer>
+  </div>
+</div>

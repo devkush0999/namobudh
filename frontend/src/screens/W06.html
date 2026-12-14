@@ -1,0 +1,131 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] w-full flex">
+    <aside class="w-64 shrink-0 bg-primary text-on-primary flex flex-col justify-between p-gutter-lg border-r border-outline-variant">
+      <div class="flex flex-col gap-section">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <svg viewBox="0 0 24 24" class="w-7 h-7 text-marigold shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="2.2"></circle>
+            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-wordmark text-wordmark text-on-primary">Namo Budha</span>
+            <span class="font-label text-label-sm text-marigold-container">Staff Console</span>
+          </div>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Staff navigation">
+          <a href="#W02" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            Operations Overview
+          </a>
+          <a href="#W03" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="1">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            Verification Queue
+          </a>
+          <a href="#W04" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            Centre Claim Review
+          </a>
+          <a href="#W05" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="3">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield</span>
+            Trust &amp; Safety
+          </a>
+          <a href="#W06" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-ink text-on-primary font-label text-label-md" data-link="4">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-marigold" aria-hidden="true">call_merge</span>
+              Duplicate Resolution
+            </span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-marigold text-on-marigold font-label text-label-sm tabular-nums">2</span>
+          </a>
+          <a href="#W07" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="5">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+            Staff Permissions
+          </a>
+          <a href="#W08" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="6">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            Audit Log
+          </a>
+          <a href="#W09" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-primary-container hover:bg-ink font-label text-label-md" data-link="7">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            Pilot Outcomes
+          </a>
+        </nav>
+      </div>
+      <div class="border-t border-on-primary/20 pt-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-marigold text-on-marigold flex items-center justify-center font-label text-label-md shrink-0">AD</div>
+          <div class="min-w-0">
+            <p class="font-title text-title-sm text-on-primary truncate">Anjali Deshmukh</p>
+            <p class="font-label text-label-sm text-primary-container truncate">Senior Reviewer • Nagpur</p>
+          </div>
+        </div>
+        <a href="#W01" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-marigold-container hover:underline" data-link="8">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">logout</span>
+          Sign out
+        </a>
+      </div>
+    </aside>
+    <main class="flex-1 p-8 flex flex-col gap-section min-w-0">
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-outline-variant pb-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-surface">Duplicate Resolution</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Compare possible duplicate Nagpur centre records. Both canonical IDs remain preserved until a second reviewer resolves the pair.
+          </p>
+        </div>
+        <div class="relative">
+          <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search centre or ID..." class="pl-9 pr-gutter-md py-gutter-xs rounded-full border border-outline bg-surface-container-lowest font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="0">
+        </div>
+      </header>
+      <section class="rounded-card bg-marigold-container border border-marigold p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-on-marigold-container shrink-0" aria-hidden="true">rule</span>
+        <p class="font-body text-body-sm text-on-marigold-container">
+          <strong>No unattended merge:</strong> Automated merging is disabled. Flagging a pair preserves both centre IDs and routes the case to a second independent reviewer.
+        </p>
+      </section>
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md" data-action="0">Flagged Pairs (2)</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline text-on-surface font-label text-label-md hover:bg-surface-container" data-action="1">Awaiting Second Review (1)</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline text-on-surface font-label text-label-md hover:bg-surface-container" data-action="2">Resolved (14)</button>
+      </div>
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-lg text-on-surface">Candidate Pair: Indora, Nagpur</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Both IDs are currently preserved and routable until second-review sign-off.</p>
+          </div>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Both IDs Preserved</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-lg">
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-primary tabular-nums">Record A • ID: CTR-NGP-014</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">इंदोरा बुद्ध विहार</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Indora Chowk, Ward 14, Nagpur</p>
+            <p class="font-label text-label-sm text-success">Verified Committee • 4 upcoming programmes</p>
+          </div>
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-marigold-container tabular-nums">Record B • ID: CTR-NGP-089</span>
+            <h3 class="font-headline text-headline-sm text-on-surface">बुद्ध विहार, इंदोरा चौक</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Near Indora Square, Nagpur</p>
+            <p class="font-label text-label-sm text-on-surface-variant">Suggested Record • 0 published programmes</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+          <button type="button" id="keepSeparateBtn" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-action="3">
+            <span>Keep Both IDs Separate</span>
+          </button>
+          <button type="button" id="flagSecondBtn" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-ink" data-action="4">
+            <span>Flag Duplicate for Second Review</span>
+          </button>
+        </div>
+        <p id="dupFeedback" class="font-label text-label-sm text-success" hidden="">Pair flagged for second independent review. Both IDs remain preserved.</p>
+      </section>
+    </main>
+  </div>
+</div>

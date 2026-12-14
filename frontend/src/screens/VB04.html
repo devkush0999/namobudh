@@ -1,0 +1,74 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <a href="#VB01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-headline text-headline-md text-on-surface truncate">माझी नोंदणी</h1>
+          <p class="font-body text-body-sm text-on-surface-variant truncate">टप्पा १ / २ • व्यवसाय व कौशल्य</p>
+        </div>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary">नोंदणी प्रकार</span>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container text-on-surface font-label text-label-md border border-outline-variant" data-action="0">वैयक्तिक व्यावसायिक</button>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md" data-action="1">दुकान / व्यवसाय</button>
+        </div>
+        <p class="font-label text-label-sm text-on-surface-variant">
+          दुकान नसले तरी नोकरी करणारे किंवा स्वतंत्र काम करणारे कोणीही नोंदणी करू शकतात.
+        </p>
+      </section>
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="dispName" class="font-label text-label-md text-on-surface">सार्वजनिक नाव</label>
+          <input id="dispName" type="text" value="सुनीता मोरे" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="0">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="profPick" class="font-label text-label-md text-on-surface">व्यवसाय निवडा (शोधण्यायोग्य)</label>
+          <select id="profPick" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="1">
+            <option selected="">शिंपी (Tailor)</option>
+            <option>वीजतंत्री (Electrician)</option>
+            <option>नलतंत्री (Plumber)</option>
+            <option>शिक्षक (Tutor)</option>
+            <option>संगणक / IT सेवा</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="customSkill" class="font-label text-label-md text-on-surface">विशेष कौशल्य</label>
+          <input id="customSkill" type="text" value="ब्लाउज शिलाई, पिको-फॉल व कपडे दुरुस्ती" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="2">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="shopName" class="font-label text-label-md text-on-surface">दुकानाचे नाव (ऐच्छिक)</label>
+          <input id="shopName" type="text" value="सुनीता टेलर्स" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="3">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="servDesc" class="font-label text-label-md text-on-surface">सेवेचा तपशील</label>
+          <textarea id="servDesc" rows="2" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="4">गेल्या ८ वर्षांपासून सोनगाव व परिसरात महिलांचे ब्लाउज, ड्रेस शिलाई आणि कपडे दुरुस्तीची सेवा.</textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">कामाची छायाचित्रे (३ निवडली)</span>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <img alt="शिलाई कक्ष" class="w-full h-16 rounded-sm object-cover border border-outline-variant" data-photo="12">
+            <img alt="नमुना १" class="w-full h-16 rounded-sm object-cover border border-outline-variant" data-photo="15">
+            <img alt="नमुना २" class="w-full h-16 rounded-sm object-cover border border-outline-variant" data-photo="5">
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md z-20">
+      <a href="#VB05" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink" data-link="1">
+        <span>पुढे</span>
+        <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+</div>

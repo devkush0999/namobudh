@@ -1,0 +1,118 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-24">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#B01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">ग्रंथालय</h1>
+        <p class="font-body text-body-sm text-on-surface-variant truncate">मूळ इंग्रजी ग्रंथ व मराठी वाचन मार्गदर्शक</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm w-full px-gutter-lg py-gutter-sm rounded-card bg-surface-container-lowest border border-outline-variant focus-within:border-primary">
+          <span class="material-symbols-outlined text-on-surface-variant text-title-lg shrink-0" aria-hidden="true">search</span>
+          <input id="bookSearch" type="search" placeholder="ग्रंथ किंवा खंड शोधा..." class="w-full bg-transparent border-none p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0" data-field="0">
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-filter="all" class="filter-pill px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md" data-action="0">सर्व (३)</button>
+          <button type="button" data-filter="saved" class="filter-pill px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline text-on-surface font-label text-label-md" data-action="1">जतन केलेले (१)</button>
+          <button type="button" data-filter="reading" class="filter-pill px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline text-on-surface font-label text-label-md" data-action="2">वाचन सुरू</button>
+        </div>
+      </div>
+      <section class="flex flex-col gap-gutter-md" id="bookShelf">
+        <article data-saved="true" data-reading="true" class="book-item rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex gap-gutter-md">
+          <a href="#B04" class="w-20 h-28 rounded-sm bg-primary text-on-primary border-l-4 border-marigold p-gutter-sm flex flex-col justify-between shrink-0" data-link="1">
+            <span class="font-label text-label-sm text-marigold">खंड ११</span>
+            <span class="font-wordmark text-label-md text-on-primary leading-tight">The Buddha &amp; His Dhamma</span>
+          </a>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-gutter-xs">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm text-primary">मूळ इंग्रजी • मराठी मार्गदर्शक</span>
+                <span class="material-symbols-outlined text-title-md text-primary icon-filled" aria-hidden="true">bookmark</span>
+              </div>
+              <h2 class="font-title text-title-md text-on-surface">The Buddha and His Dhamma</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">पृष्ठ ३०६ • वाचन प्रगती ६४%</p>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full w-2/3 bg-marigold rounded-full"></div>
+            </div>
+            <a href="#B04" class="font-label text-label-md text-primary inline-flex items-center gap-gutter-xs" data-link="2">
+              वाचन मार्गदर्शक उघडा
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+        <article data-saved="false" data-reading="false" class="book-item rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex gap-gutter-md">
+          <div class="w-20 h-28 rounded-sm bg-ink text-on-primary border-l-4 border-marigold p-gutter-sm flex flex-col justify-between shrink-0">
+            <span class="font-label text-label-sm text-marigold">खंड १</span>
+            <span class="font-wordmark text-label-md text-on-primary leading-tight">Annihilation of Caste</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-gutter-xs">
+            <div>
+              <span class="font-label text-label-sm text-primary">मूळ इंग्रजी • मराठी मार्गदर्शक</span>
+              <h2 class="font-title text-title-md text-on-surface">Annihilation of Caste</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">लेखन व भाषणे खंड १ • समता व सामाजिक सुधारणा</p>
+            </div>
+            <a href="#B04" class="font-label text-label-md text-primary inline-flex items-center gap-gutter-xs" data-link="3">
+              मार्गदर्शक पहा
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+        <article data-saved="false" data-reading="false" class="book-item rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex gap-gutter-md">
+          <div class="w-20 h-28 rounded-sm bg-marigold-container text-on-marigold-container border-l-4 border-primary p-gutter-sm flex flex-col justify-between shrink-0">
+            <span class="font-label text-label-sm text-primary">खंड १३</span>
+            <span class="font-wordmark text-label-md text-on-marigold-container leading-tight">Constituent Assembly</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-gutter-xs">
+            <div>
+              <span class="font-label text-label-sm text-primary">मूळ इंग्रजी • मराठी मार्गदर्शक</span>
+              <h2 class="font-title text-title-md text-on-surface">Constituent Assembly Speeches</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">संविधान सभेतील भाषणे व घटनात्मक मूल्ये</p>
+            </div>
+            <a href="#B04" class="font-label text-label-md text-primary inline-flex items-center gap-gutter-xs" data-link="4">
+              मार्गदर्शक पहा
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+    <nav aria-label="मुख्य नेव्हिगेशन" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm z-20">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#H01D" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary" data-link="5">
+            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">home</span>
+            <span class="font-label text-label-md">मुख्यपृष्ठ</span>
+          </a>
+        </li>
+        <li>
+          <a href="#C01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="6">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-md">दिनदर्शिका</span>
+          </a>
+        </li>
+        <li>
+          <a href="#V01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="7">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark</span>
+            <span class="font-label text-label-md">जतन केलेले</span>
+          </a>
+        </li>
+        <li>
+          <a href="#P01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="8">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-md">प्रोफाइल</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

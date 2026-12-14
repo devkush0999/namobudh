@@ -1,0 +1,83 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#M06" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">वेळ सुधारणा</h1>
+        <p class="font-body text-body-sm text-on-surface-variant truncate">धम्मदेसना • १७ जानेवारी २०२७</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary">बदल पूर्व व नंतर तुलना</span>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">पूर्वीचा तपशील</span>
+            <p class="font-title text-title-sm text-on-surface-variant line-through tabular-nums">सकाळी १०:०० IST</p>
+            <p class="font-body text-body-sm text-on-surface-variant">मुख्य स्तूप सभागृह</p>
+            <p class="font-label text-label-sm text-on-surface-variant">सर्वांसाठी खुला</p>
+          </div>
+          <div class="rounded-md bg-marigold-container border border-marigold p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-marigold-container">सुधारित तपशील</span>
+            <p id="previewTime" class="font-title text-title-sm text-on-marigold-container tabular-nums">सकाळी ९:०० IST</p>
+            <p id="previewHall" class="font-body text-body-sm text-on-marigold-container">मुख्य स्तूप सभागृह</p>
+            <p id="previewEligibility" class="font-label text-label-sm text-on-marigold-container">सर्वांसाठी खुला</p>
+          </div>
+        </div>
+      </section>
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary">अद्ययावत तपशील</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="newTime" class="font-label text-label-md text-on-surface">सुधारित प्रारंभ वेळ (IST)</label>
+          <input id="newTime" type="text" value="सकाळी ९:०० IST" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="0">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="newHall" class="font-label text-label-md text-on-surface">सभागृह / कक्ष</label>
+          <input id="newHall" type="text" value="मुख्य स्तूप सभागृह" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="1">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="newEligibility" class="font-label text-label-md text-on-surface">प्रवेश पात्रता</label>
+          <select id="newEligibility" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="2">
+            <option value="सर्वांसाठी खुला" selected="">सर्वांसाठी खुला</option>
+            <option value="नोंदणीकृत कुटुंबांसाठी">नोंदणीकृत कुटुंबांसाठी</option>
+            <option value="ज्येष्ठ नागरिक व उपासकांसाठी">ज्येष्ठ नागरिक व उपासकांसाठी</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="correctionReason" class="font-label text-label-md text-on-surface">सुधारणेचे कारण (आवश्यक)</label>
+          <textarea id="correctionReason" rows="2" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="3">पूज्य भदंतजींच्या आगमनानुसार सकाळी १०:०० ऐवजी ९:०० करण्यात आली आहे.</textarea>
+          <p class="font-label text-label-sm text-on-surface-variant">हे कारण जतन केलेल्या सर्व उपासकांना सूचना स्वरूपात दिसेल.</p>
+        </div>
+      </section>
+      <section class="rounded-card bg-primary-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-on-primary-container shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-on-primary-container text-pretty">
+            हा बदल केवळ १७ जानेवारी २०२७ च्या या निवडलेल्या सत्रापुरताच लागू होईल; मालिकेतील इतर तारीख किंवा सत्रे बदलणार नाहीत.
+          </p>
+        </div>
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-on-primary-container shrink-0" aria-hidden="true">translate</span>
+          <p class="font-body text-body-sm text-on-primary-container text-pretty">
+            जुने भाषांतरित मसुदे आपोआप निवृत्त होतील आणि सुधारित मूळ मराठी तपशीलच सर्वत्र दिसेल.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md grid grid-cols-2 gap-gutter-md z-20">
+      <a href="#M06" class="inline-flex items-center justify-center px-gutter-md py-gutter-md rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-link="1">
+        <span>मागे जा</span>
+      </a>
+      <a href="#M06" class="inline-flex items-center justify-center px-gutter-md py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-ink" data-link="2">
+        <span>सुधारणा प्रसिद्ध करा</span>
+      </a>
+    </footer>
+  </div>
+</div>

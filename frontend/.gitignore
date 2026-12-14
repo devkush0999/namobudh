@@ -1,0 +1,6 @@
+node_modules/
+.expo/
+dist/
+native-ui.js
+*.log
+.DS_Store

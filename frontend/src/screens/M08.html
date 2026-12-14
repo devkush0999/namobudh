@@ -1,0 +1,65 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="relative min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col overflow-hidden">
+    <div class="flex flex-col opacity-40 pointer-events-none select-none" aria-hidden="true">
+      <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant">
+          <span class="material-symbols-outlined text-title-lg">arrow_back</span>
+        </span>
+        <div>
+          <p class="font-headline text-headline-md text-on-surface">प्रसिद्ध सूचना</p>
+          <p class="font-body text-body-sm text-on-surface-variant">दीक्षाभूमी समिती • नागपूर</p>
+        </div>
+      </header>
+      <div class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <p class="font-headline text-headline-sm text-on-surface">धम्मदेसना — दीक्षाभूमी</p>
+          <p class="font-body text-body-sm text-on-surface-variant">रविवार, १७ जानेवारी २०२७ • सकाळी ९:०० IST</p>
+        </div>
+      </div>
+    </div>
+    <div class="fixed inset-0 max-w-md mx-auto bg-ink/40 flex flex-col justify-end z-30">
+      <div class="bg-surface-container-lowest rounded-t-xl border-t border-outline-variant px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto"></div>
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-error">कार्यक्रम रद्द करा</h1>
+            <p class="font-body text-body-sm text-on-surface-variant">धम्मदेसना • १७ जानेवारी २०२७, सकाळी ९:०० IST</p>
+          </div>
+          <a href="#M06" aria-label="बंद करा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high shrink-0" data-link="0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="cancelReason" class="font-label text-label-md text-on-surface">सार्वजनिक कारण (आवश्यक)</label>
+          <textarea id="cancelReason" rows="2" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" placeholder="उदा. सभागृह दुरुस्तीमुळे आजचे सत्र रद्द करण्यात आले आहे." data-field="0">सभागृह तातडीच्या देखभालीमुळे १७ जानेवारीचे धम्मदेसना सत्र रद्द करण्यात आले आहे.</textarea>
+          <p class="font-label text-label-sm text-on-surface-variant">अंतर्गत समिती टिप्पण्या कधीही सार्वजनिकरित्या दाखवल्या जाणार नाहीत.</p>
+        </div>
+        <label class="flex items-start gap-gutter-sm rounded-md bg-surface-container-low border border-outline-variant p-gutter-md cursor-pointer">
+          <input id="confirmCancel" type="checkbox" checked="" class="mt-1 rounded-sm border-outline text-primary focus:ring-0" data-field="1">
+          <span class="font-body text-body-sm text-on-surface text-pretty">
+            रद्द करण्याची ही सूचना कायमस्वरूपी दुव्यावर व जतन केलेल्या सर्व उपासकांना दिसेल याची मला खात्री आहे.
+          </span>
+        </label>
+        <div class="rounded-md bg-error-container border border-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-on-error-container shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-on-error-container text-pretty">
+            रद्द केल्यानंतर 'मागे' बटणाने ती प्रक्रिया उलटता येणार नाही. नेटवर्क खंडित होऊन पुन्हा प्रयत्न केल्यास केवळ एकच रद्दीकरण नोंदवले जाईल.
+          </p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="#E08" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-full bg-surface-container-lowest text-error border border-outline font-label text-label-lg hover:bg-error-container" data-link="1">
+            <span>कार्यक्रम कायमचा रद्द करा</span>
+          </a>
+          <a href="#M06" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-lg hover:bg-surface-container" data-link="2">
+            <span>रद्द करू नका, परत जा</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

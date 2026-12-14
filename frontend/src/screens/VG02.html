@@ -1,0 +1,108 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-24">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#VG01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">गाव निवडा</h1>
+        <p class="font-body text-body-sm text-on-surface-variant truncate">GPS शिवाय जिल्हा व तालुका निवडा</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm w-full px-gutter-lg py-gutter-sm rounded-card bg-surface-container-lowest border border-outline-variant focus-within:border-primary">
+          <span class="material-symbols-outlined text-on-surface-variant text-title-lg shrink-0" aria-hidden="true">search</span>
+          <input type="search" value="सोनगाव" placeholder="गावाचे नाव शोधा..." class="w-full bg-transparent border-none p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0" data-field="0">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <select aria-label="जिल्हा निवडा" class="rounded-md border border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-md text-on-surface focus:border-primary focus:ring-0" data-field="1">
+            <option selected="">जिल्हा: नागपूर</option>
+            <option>जिल्हा: वर्धा</option>
+          </select>
+          <select aria-label="तालुका निवडा" class="rounded-md border border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-md text-on-surface focus:border-primary focus:ring-0" data-field="2">
+            <option selected="">तालुका: सर्व तालुके</option>
+            <option>तालुका: कामठी</option>
+            <option>तालुका: हिंगणा</option>
+            <option>तालुका: सावनेर</option>
+          </select>
+        </div>
+      </section>
+      <section class="flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary">शोध निकाल (तालुक्यानुसार वेगळे)</span>
+        <article class="rounded-card bg-surface-container-lowest border border-primary p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">सोनगाव (नमुना गाव)</h2>
+              <p class="font-body text-body-sm text-primary">तालुका: कामठी • जिल्हा: नागपूर</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">मुख्य गाव</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <a href="#VG01" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-ink" data-link="1">
+              <span>मुख्य गाव निवडा</span>
+            </a>
+            <button type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-action="0">
+              <span>अनुसरण करत आहे</span>
+            </button>
+          </div>
+        </article>
+        <article class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">सोनगाव</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">तालुका: हिंगणा • जिल्हा: नागपूर</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <a href="#VG01" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-link="2">
+              <span>मुख्य गाव निवडा</span>
+            </a>
+            <button type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-action="1">
+              <span>अतिरिक्त गाव जोडा</span>
+            </button>
+          </div>
+        </article>
+      </section>
+      <section class="rounded-card bg-primary-container border border-outline-variant p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-on-primary-container shrink-0" aria-hidden="true">location_off</span>
+        <p class="font-body text-body-sm text-on-primary-container">
+          गाव निवडण्यासाठी GPS किंवा लोकेशन परवानगीची आवश्यकता नाही.
+        </p>
+      </section>
+    </main>
+    <nav aria-label="मुख्य नेव्हिगेशन" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm z-20">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#H01D" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary" data-link="3">
+            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">home</span>
+            <span class="font-label text-label-md">मुख्यपृष्ठ</span>
+          </a>
+        </li>
+        <li>
+          <a href="#C01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="4">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-md">दिनदर्शिका</span>
+          </a>
+        </li>
+        <li>
+          <a href="#V01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="5">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark</span>
+            <span class="font-label text-label-md">जतन केलेले</span>
+          </a>
+        </li>
+        <li>
+          <a href="#P01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="6">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-md">प्रोफाइल</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

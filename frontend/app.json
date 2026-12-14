@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Namo Budha",
+    "slug": "namo-budha",
+    "version": "0.1.0",
+    "scheme": "namobudha",
+    "ios": {
+      "bundleIdentifier": "org.namobudha.mobile",
+      "supportsTablet": true
+    },
+    "android": { "package": "org.namobudha.mobile" }
+  }
+}

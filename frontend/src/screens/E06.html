@@ -1,0 +1,67 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface relative flex flex-col justify-between">
+    <div aria-hidden="true" class="flex flex-col opacity-60 pointer-events-none select-none">
+      <header class="px-page-margin py-gutter-md flex items-center justify-between border-b border-outline-variant">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant">
+          <span class="material-symbols-outlined text-title-lg">arrow_back</span>
+        </span>
+        <span class="font-title text-title-md">कार्यक्रम तपशील</span>
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant">
+          <span class="material-symbols-outlined text-title-lg">share</span>
+        </span>
+      </header>
+      <div class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+        <div class="rounded-card overflow-hidden border border-outline-variant">
+          <img alt="" class="w-full h-44 object-cover" data-photo="10">
+        </div>
+        <h2 class="font-display text-display-lg-mobile text-on-surface">धम्मदेसना आणि सामूहिक वंदना</h2>
+      </div>
+    </div>
+    <div class="absolute inset-0 bg-ink/40 z-10"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="relative z-20 mt-auto rounded-t-xl bg-surface-container-lowest border-t border-outline-variant px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-md">
+      <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto" aria-hidden="true"></div>
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="sheet-title" class="font-headline text-headline-md text-on-surface">दुरुस्ती कळवा</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">धम्मदेसना • दीक्षाभूमी</p>
+        </div>
+        <a href="#E01" aria-label="बंद करा" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface-variant shrink-0" data-link="0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </a>
+      </header>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">प्रकार निवडा (आवश्यक)</span>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md" data-action="0">वेळ किंवा तारीख</button>
+          <button type="button" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md" data-action="1">स्थळ / सभागृह</button>
+          <button type="button" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md" data-action="2">कार्यक्रम रद्द</button>
+          <button type="button" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md" data-action="3">इतर माहिती</button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <label for="correction-text" class="font-label text-label-md text-on-surface">तपशील लिहा (१ ते १८० अक्षरे)</label>
+          <span id="charCount" class="font-label text-label-md text-on-surface-variant tabular-nums">३८ / १८०</span>
+        </div>
+        <textarea id="correction-text" rows="3" maxlength="180" class="w-full rounded-card bg-surface-container-low border border-outline p-gutter-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="0">सभागृहाचे प्रवेशद्वार पूर्व ऐवजी उत्तर बाजूला बदलले आहे.</textarea>
+      </div>
+      <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+        नेटवर्क अडचण आल्यास तुमचा मजकूर सुरक्षित राहील; पुन्हा पाठवल्यास एकच नोंद होईल.
+      </p>
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="#E07" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink transition-colors duration-state-change" data-link="1">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+          <span>दुरुस्ती पाठवा</span>
+        </a>
+        <a href="#E01" class="w-full inline-flex items-center justify-center px-gutter-xl py-gutter-md rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change" data-link="2">
+          <span>रद्द करा</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

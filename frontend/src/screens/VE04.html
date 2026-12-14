@@ -1,0 +1,78 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#VG01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">कार्यक्रम तयार करा</h1>
+        <p class="font-body text-body-sm text-on-surface-variant truncate">सोनगाव रहिवासी समुदाय उपक्रम</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="evTitle" class="font-label text-label-md text-on-surface">कार्यक्रमाचे नाव</label>
+          <input id="evTitle" type="text" value="पुस्तक वाचन मंडळ" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="0">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">छायाचित्र</span>
+          <div class="flex items-center gap-gutter-md p-gutter-sm rounded-md border border-outline-variant bg-surface-container-low">
+            <img alt="निवडलेले छायाचित्र" class="w-16 h-12 rounded-sm object-cover shrink-0" data-photo="3">
+            <span class="font-body text-body-sm text-on-surface-variant flex-1">वाचनालय छायाचित्र निवडले</span>
+            <span class="font-label text-label-md text-primary">बदला</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="evCat" class="font-label text-label-md text-on-surface">प्रकार</label>
+            <select id="evCat" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="1">
+              <option selected="">वाचन व अभ्यास</option>
+              <option>युवा क्रीडा</option>
+              <option>स्वच्छता मोहीम</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="evVillage" class="font-label text-label-md text-on-surface">गाव</label>
+            <input id="evVillage" type="text" value="सोनगाव · नागपूर" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="2">
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="evVenue" class="font-label text-label-md text-on-surface">सार्वजनिक ठिकाण</label>
+          <input id="evVenue" type="text" value="सार्वजनिक गाव वाचनालय, सोनगाव" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="3">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="evDate" class="font-label text-label-md text-on-surface">तारीख (IST)</label>
+            <input id="evDate" type="text" value="२४ जानेवारी २०२७" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="4">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="evTime" class="font-label text-label-md text-on-surface">वेळ (IST)</label>
+            <input id="evTime" type="text" value="सायं. ५:०० IST" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="5">
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="evCap" class="font-label text-label-md text-on-surface">कमाल क्षमता (ऐच्छिक)</label>
+          <input id="evCap" type="text" value="३०" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0" data-field="6">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="evDesc" class="font-label text-label-md text-on-surface">कार्यक्रमाचा तपशील</label>
+          <textarea id="evDesc" rows="2" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="7">डॉ. बाबासाहेब आंबेडकर यांच्या विचारांवर आधारित सामूहिक पुस्तक वाचन व शांत चर्चा सत्र.</textarea>
+        </div>
+      </section>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md grid grid-cols-2 gap-gutter-md z-20">
+      <button type="button" id="saveDraftBtn" class="inline-flex items-center justify-center px-gutter-md py-gutter-md rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-md hover:bg-surface-container" data-action="0">
+        <span>मसुदा जतन करा</span>
+      </button>
+      <a href="#VE05" class="inline-flex items-center justify-center px-gutter-md py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-ink" data-link="1">
+        <span>पूर्वदृश्य पहा</span>
+      </a>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#A01" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-on-surface">OTP पडताळणी</h1>
+    </header>
+    <main class="px-page-margin pt-gutter-xl flex flex-col gap-section">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-display text-display-lg-mobile text-on-surface text-balance">६ अंकी कोड प्रविष्ट करा</h2>
+        <p class="font-body text-body-md text-on-surface-variant tabular-nums">
+          +91 ••••••४८१२ या क्रमांकावर एकवेळचा कोड पाठवला आहे.
+        </p>
+      </div>
+      <div class="grid grid-cols-6 gap-gutter-sm" role="group" aria-label="६ अंकी OTP कोड">
+        <input type="text" maxlength="1" value="4" aria-label="अंक १" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="0">
+        <input type="text" maxlength="1" value="8" aria-label="अंक २" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="1">
+        <input type="text" maxlength="1" value="2" aria-label="अंक ३" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="2">
+        <input type="text" maxlength="1" value="9" aria-label="अंक ४" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="3">
+        <input type="text" maxlength="1" value="1" aria-label="अंक ५" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="4">
+        <input type="text" maxlength="1" value="6" aria-label="अंक ६" class="h-12 text-center rounded-md bg-surface-container-lowest border border-primary font-title text-title-lg text-on-surface tabular-nums focus:ring-0" data-field="5">
+      </div>
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">पुन्हा पाठवण्यासाठी प्रतीक्षा: २८ सेकंद</span>
+          <button type="button" disabled="" class="font-label text-label-md text-on-surface-variant opacity-50 cursor-not-allowed" data-action="0">कोड पुन्हा पाठवा</button>
+        </div>
+        <div class="rounded-card bg-surface-container border border-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">security</span>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+            कालबाह्य किंवा आधी वापरलेला कोड नाकारला जाईल. यशस्वी पडताळणीनंतर तुमची अपेक्षित क्रिया नवीन अधिकारासह एकदाच पूर्ण होईल.
+          </p>
+        </div>
+      </div>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md z-20">
+      <a href="#P01" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink transition-colors duration-state-change" data-link="1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+        <span>पडताळणी पूर्ण करा</span>
+      </a>
+    </footer>
+  </div>
+</div>

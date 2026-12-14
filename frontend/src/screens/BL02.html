@@ -1,0 +1,111 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-24">
+    <header class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <a href="#VB09" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0" data-link="0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-headline text-headline-md text-on-surface truncate">सेवा सूची</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">सुनीता टेलर्स • सोनगाव</p>
+        </div>
+      </div>
+      <a href="#BL03" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label text-label-sm shrink-0" data-link="1">पूर्वदृश्य</a>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <section aria-label="नवीन सेवा जोडा" class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md text-on-surface">सेवा जोडा: कपडे दुरुस्ती व फिटिंग</h2>
+        <div class="flex items-center gap-gutter-md">
+          <img alt="शिवणकामाचा नमुना फोटो" class="w-16 h-16 rounded-md object-cover border border-outline-variant shrink-0" data-photo="15">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-sm text-on-surface">नमुना छायाचित्र जोडले आहे</span>
+            <span class="font-label text-label-sm text-primary">बदला किंवा नवीन निवडा</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">दर प्रकार</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" id="rate-range-btn" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm" data-action="0">अंदाजे ₹ श्रेणी</button>
+            <button type="button" id="rate-quote-btn" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-sm" data-action="1">फक्त कोटेशन</button>
+          </div>
+          <p id="rate-preview" class="font-title text-title-sm text-ink tabular-nums pt-gutter-xs">₹१५० – ₹३५० (अंदाजे दर)</p>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">कालावधी</span>
+            <span class="font-body text-body-sm text-on-surface">१ ते २ दिवस</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">सेवा गावे</span>
+            <span class="font-body text-body-sm text-on-surface">सोनगाव, हिंगणा</span>
+          </div>
+        </div>
+        <button type="button" class="w-full px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md" data-action="2">सेवा जतन करा</button>
+      </section>
+      <section aria-label="नोंदवलेल्या सेवा" class="flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">सध्याच्या सेवा</h2>
+        <div class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <h3 class="font-title text-title-sm text-on-surface">कपडे दुरुस्ती व फिटिंग</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">₹१५० – ₹३५० • १-२ दिवस</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs shrink-0">
+            <button type="button" aria-label="वर न्या" class="w-8 h-8 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center" data-action="3">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_upward</span>
+            </button>
+            <button type="button" aria-label="संपादित करा" class="w-8 h-8 rounded-full bg-surface-container text-primary inline-flex items-center justify-center" data-action="4">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">edit</span>
+            </button>
+          </div>
+        </div>
+        <div class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <h3 class="font-title text-title-sm text-on-surface">शालेय गणवेश व ब्लाउज शिवण</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">₹४०० पासून • ३ दिवस</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs shrink-0">
+            <button type="button" aria-label="खाली न्या" class="w-8 h-8 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center" data-action="5">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_downward</span>
+            </button>
+            <button type="button" aria-label="संपादित करा" class="w-8 h-8 rounded-full bg-surface-container text-primary inline-flex items-center justify-center" data-action="6">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">edit</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <nav aria-label="मुख्य नेव्हिगेशन" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm z-20">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#H01D" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary" data-link="2">
+            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">home</span>
+            <span class="font-label text-label-md">मुख्यपृष्ठ</span>
+          </a>
+        </li>
+        <li>
+          <a href="#C01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="3">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-md">दिनदर्शिका</span>
+          </a>
+        </li>
+        <li>
+          <a href="#V01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="4">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark</span>
+            <span class="font-label text-label-md">जतन केलेले</span>
+          </a>
+        </li>
+        <li>
+          <a href="#P01" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary" data-link="5">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-md">प्रोफाइल</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col justify-between pb-gutter-xl">
+    <div>
+      <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+        <a href="#JP03" aria-label="साधनेकडे परत जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0" data-link="0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-surface">साधना थांबवली आहे</h1>
+      </header>
+    </div>
+    <main class="px-page-margin flex-1 flex flex-col justify-center gap-section py-gutter-xl">
+      <section aria-label="सध्याची प्रगती" class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-marigold-container text-on-marigold-container">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">pause_circle</span>
+        </span>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">नमो तस्स</span>
+          <p class="font-display text-display-lg text-ink tabular-nums">२ / ९</p>
+          <p class="font-body text-body-md text-on-surface-variant tabular-nums">झालेला वेळ: ०१:१४ मिनिटे</p>
+        </div>
+        <div class="w-full border-t border-outline-variant pt-gutter-md flex items-center justify-center gap-gutter-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smartphone</span>
+          <p class="font-body text-body-sm">ही प्रगती फक्त तुमच्या या डिव्हाइसवर सुरक्षित राहते.</p>
+        </div>
+      </section>
+      <section aria-label="पुढील पर्याय" class="flex flex-col gap-gutter-md">
+        <a href="#JP03" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink transition-colors duration-state-change" data-link="1">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+          <span>२ / ९ पासून पुढे सुरू ठेवा</span>
+        </a>
+        <a href="#JP05" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-lowest text-primary border border-outline font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change" data-link="2">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+          <span>जतन करून पूर्ण करा</span>
+        </a>
+        <button id="discard-trigger" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full text-error font-label text-label-md hover:bg-error-container transition-colors duration-state-change" data-action="0">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">delete_outline</span>
+          <span>सध्याची साधना रद्द करा</span>
+        </button>
+        <div id="discard-confirm" class="rounded-card bg-error-container border border-error p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-error shrink-0" aria-hidden="true">warning</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-title text-title-sm text-on-error-container">साधना रद्द करायची का?</p>
+              <p class="font-body text-body-sm text-on-error-container">या सत्राची २ जपांची नोंद जतन केली जाणार नाही.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button id="cancel-discard" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest border border-outline font-label text-label-md text-on-surface" data-action="1">
+              परत जा
+            </button>
+            <a href="#JP01" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-error text-on-error font-label text-label-md" data-link="3">
+              होय, रद्द करा
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

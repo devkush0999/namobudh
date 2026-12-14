@@ -1,0 +1,68 @@
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 300, 'FILL' 0; }
+    .icon-filled { font-variation-settings: 'wght' 400, 'FILL' 1; }
+    [hidden] { display: none !important; }
+  </style>
+<div class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[100dvh] max-w-md mx-auto bg-surface flex flex-col pb-28">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant">
+      <a href="#VB04" aria-label="मागे जा" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container shrink-0" data-link="0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate">गाव, वेळ व गोपनीयता</h1>
+        <p class="font-body text-body-sm text-on-surface-variant truncate">टप्पा २ / २ • सोनगाव · नागपूर</p>
+      </div>
+    </header>
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="primVillage" class="font-label text-label-md text-on-surface">मुख्य गाव</label>
+          <input id="primVillage" type="text" value="सोनगाव · नागपूर" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0" data-field="0">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="otherVillages" class="font-label text-label-md text-on-surface">इतर सेवा गावे (ऐच्छिक)</label>
+          <input id="otherVillages" type="text" value="कामठी, येरखेडा" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="1">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="workDays" class="font-label text-label-md text-on-surface">उपलब्ध दिवस</label>
+            <input id="workDays" type="text" value="सोमवार – शनिवार" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="2">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="workHours" class="font-label text-label-md text-on-surface">कामाची वेळ (IST)</label>
+            <input id="workHours" type="text" value="स. १०:०० – सायं. ७:००" class="w-full rounded-md border border-outline bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0" data-field="3">
+          </div>
+        </div>
+      </section>
+      <section class="rounded-card bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary">संपर्क गोपनीयता निवड</span>
+        <label class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-primary-container border border-primary cursor-pointer">
+          <input type="radio" name="privacyMode" checked="" class="mt-1 text-primary focus:ring-0" data-field="4">
+          <div>
+            <span class="font-title text-title-sm text-on-primary-container">केवळ संपर्क विनंती (मूळ निवड)</span>
+            <p class="font-body text-body-sm text-on-primary-container">तुमचा फोन क्रमांक लपवलेला राहील; ग्राहक विनंती पाठवतील.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-surface-container-low border border-outline-variant cursor-pointer">
+          <input type="checkbox" class="mt-1 rounded-sm border-outline text-primary focus:ring-0" data-field="5">
+          <div>
+            <span class="font-title text-title-sm text-on-surface">व्यवसाय क्रमांक सार्वजनिक करा (ऐच्छिक)</span>
+            <p class="font-body text-body-sm text-on-surface-variant">सध्या बंद आहे. केवळ स्वतंत्र व्यवसाय क्रमांकासाठीच सुरू करा.</p>
+          </div>
+        </label>
+        <div class="rounded-md bg-surface-container p-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">home_pin</span>
+          <p class="font-label text-label-sm text-on-surface-variant">
+            घराचा अचूक पत्ता कधीही सार्वजनिक केला जात नाही.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface-container-lowest border-t border-outline-variant px-page-margin py-gutter-md z-20">
+      <a href="#VB06" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ink" data-link="1">
+        <span>सार्वजनिक पूर्वदृश्य पहा</span>
+      </a>
+    </footer>
+  </div>
+</div>
