@@ -1,0 +1,13 @@
+metric,unit,numerator_or_value,denominator,decision_rule,week_start,site_id,observed_value,observed_denominator,notes
+Routine publishing,sites,Active routine sites with primary and backup,Participating sites,At least 2 routine among 3 partners,,,,,
+Paired panel,households,Unique matched households,Recruited panel,At least 30 pairs,,,,,
+Baseline timely,percent,Correct by deadline at baseline,Matched households,Report baseline,,,,,
+Pilot timely,percent,Correct by deadline in pilot,Same matched households,At least 80 percent,,,,,
+Timely gain,percentage points,Pilot percent minus baseline percent,,At least 15 points,,,,,
+Missing follow-up,count,Unknown outcomes,Matched households,Report both periods,,,,,
+Repeat use,percent,Consulted service for a second distinct programme,Households with a second opportunity after first use,At least 40 percent with 20 eligible,,,,,
+Correction speed,percent,Published within 15 minutes of authorised receipt,Real changes received in staffed window,At least 90 percent with 10 changes,,,,,
+Out of hours,count,Changes outside staffed hours,All real changes,Record delay separately,,,,,
+Editor effort,minutes,Median active minutes per regular notice,,At most 5 minutes,,,,,
+Wrong access,count,Unresolved incorrect admission instructions,,Zero,,,,,
+Privacy,count,Unresolved private disclosures,,Zero,,,,,

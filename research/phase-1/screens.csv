@@ -1,0 +1,108 @@
+ID,Proposed screen,Release,Role,Acceptance check,Status
+H01,Home,A,Public,"Show latest changed times first within the area, then confirmed starts. Keep cancellations out of upcoming recommendations.",Proposed
+E01,Event details,A,Public,"Open without sign-in. Show status, time, room, spoken language, entry rules, authoritative application link and publisher timestamp.",Proposed
+E02,Choose a reminder,B,Reader,Show exact trigger and IST start. Hide past options. Explain that a reminder cannot secure admission.,Proposed
+E03,Reminder active,B,Reader,Confirm only after successful scheduling. Edit replaces same-device reminder. Remove leaves centre follow intact.,Proposed
+E04,Notification permission off,B,Reader,Offer list-only save. Recheck after settings and never claim delivery on denial.,Proposed
+E05,Share event,A,Public,Copy current permalink. Cancellation shares cancellation only. Closing the share sheet records no send.,Proposed
+E06,Report a correction,A,Public,Require category and 1–180 visible characters. Retain input after failure. Retry creates one report.,Proposed
+E07,Correction received,A,Public,Show case reference and pending status. Back restores caller. Published notice unchanged.,Proposed
+E08,Cancelled event,A,Public,Old URL shows dated cancellation and reason. Suppress application and reminder. Share current cancellation.,Proposed
+T01,Centre profile,A,Public,"Show preferred institution name, type, locality and publisher scope. Separate visitor hours from confirmed programmes.",Proposed
+T02,Centre alert settings,B,Reader,"Select changes only, weekly digest or all notices. Silent follow works with permission denied.",Proposed
+T03,Following centre,B,Reader,Confirm unfollow. Remove digest and change subscription while retaining independent event reminders.,Proposed
+L01,District selection,A,Public,Offer Nagpur district in Maharashtra. Show unsupported places honestly. Location permission optional.,Proposed
+L02,Local scope,A,Public,Apply replaces feed scope and preserves follows. Dismiss restores previous selection.,Proposed
+S01,Find a centre,A,Public,"Resolve Marathi, Hindi and Roman aliases. Distinguish namesakes by area, type and authorised name.",Proposed
+S02,Suggest missing centre,A,Public,Require centre and locality. Submission enters staff queue without automatic publication.,Proposed
+S03,Suggestion receipt,A,Public,Pending reference survives retry and returns to search. No verified badge.,Proposed
+N01,Updates,B,Reader,Open latest version on tap even from old change alert. Cancelled notice routes to E08.,Proposed
+D01,Drawer,A,Public,Expose only enabled roles. Dismiss restores current tab. Staff console never appears here.,Proposed
+D02,Language,A,Public,Switch Marathi and Hindi while preserving context. Keep source wording and show spoken language separately.,Proposed
+D03,Help and support,A,Public,Explain free service and confirmation. Support case uses E07 with no unrelated event attached.,Proposed
+C01,Programme calendar,A,Public,Filter confirmed occurrences by IST date. Separate observances from scheduled local events. Mark cancellations.,Proposed
+C02,Calendar filters,A,Public,"Combine centre, category, spoken language and entry rule. Reset restores all results in current locality.",Proposed
+V01,My saved list,B,Reader,Show reminders by trigger time and separate silent saves. Cancelled item cannot navigate to active E03.,Proposed
+P01,Profile,A,Public,Guest can browse without OTP. Verified user sees only permitted workspaces.,Proposed
+P02,Notification settings,B,Reader,"Show device permission, digest and muted centres. Global mute overrides send eligibility.",Proposed
+P03,Account and privacy,A,Account,Mask number. Confirm sign-out and clear protected views. Reverify removal request and issue receipt.,Proposed
+A01,Phone entry,A,Account,"Explain protected action. Normalize +91 number, reject invalid length. Back keeps public context.",Proposed
+A02,Verify mobile,A,Account,"Reject expired or reused code, enforce resend cooldown. Resume intended action once with fresh authorization.",Proposed
+F01,Family programmes,C,Host,"Require verified owner. Only own drafts and pending, approved or past programmes appear.",Proposed
+F02,Request a venue check,C,Host,"Check venue, locality, name, future IST time and private venue reference. Explain review scope.",Proposed
+F03,Audience,C,Host,"Approved guests preselected. Explain forwarding, public and venue-only consequences before continuing.",Proposed
+F04,Invitation preview,C,Host,Show actual audience copy without booking proof. Require explicit public approval. Double submit creates one review.,Proposed
+F05,Awaiting committee,C,Host,Block share until confirmed. Return reason preserves inputs. Venue-only ends without invite.,Proposed
+F06,Invitation manager,C,Host,Expose host counts only to owner. Allow share after required approvals. Revoke or rotate via F08.,Proposed
+F07,Guest requests,C,Host,Pending verified requester shows masked contact. Denial never reveals details. Revocation blocks next access.,Proposed
+F08,Revoke link,C,Host,Rotate link to invalidate old token or revoke access to invalidate grants. Explain both actions before confirmation.,Proposed
+G01,Private invitation gate,C,Guest,Logged-out and pending views stay generic. A repeated request does not create duplicate approvals.,Proposed
+G02,Guest invitation,C,Guest,Current approved guest sees own invitation and edits one yes/no reply. Never show other guests.,Proposed
+G03,Expired access,C,Guest,"Expired, revoked or invalid invitation returns neutral state. Back cannot reopen protected details.",Proposed
+M01,Committee authorization,A,Committee,"Collect evidence reference, institution, organiser role, authorisation scope, expiry and backup contact privately.",Proposed
+M02,Committee desk,A,Committee,Only assigned centres available. Frozen account cannot publish from an already open tab.,Proposed
+M03,Venue verification,C,Committee,"Limit review to venue, slot and booking reference. Guest details stay hidden. Approval does not authorise public promotion.",Proposed
+M04,Draft notice,A,Editor,"Separate session, hall, organiser, language, entry rule and local time. Incomplete drafts stay private.",Proposed
+M05,Publisher review,A,Publisher,"Check current authority, revision, entry wording and approved destination. Warn on missing language or unconfirmed start.",Proposed
+M06,Published notice,A,Publisher,Stable link and QR resolve to same occurrence. Printed card includes generation time and short ID.,Proposed
+M07,Time correction,A,Publisher,"Preview prior and current time, room or eligibility. Require a reason. Change only the selected occurrence and retire stale translations.",Proposed
+M08,Cancel programme,A,Publisher,Require public-safe reason and confirmation. Back has no effect. Retry commits one cancellation.,Proposed
+M09,Correction inbox,A,Committee,"Correct via M07, dismiss with reason or escalate W05. Viewer report alone never edits live content.",Proposed
+M10,Activity and delegates,A,Committee,Reauthenticate for delegation. Expired backup loses rights. Preserve last active owner and decision history.,Proposed
+W01,Staff sign-in,A,Staff,Require separate work identity and second factor. Restricted role cannot bypass by deep link.,Proposed
+W02,Operations overview,A,Staff,Only assigned districts in counts and detail. Include incoming suggestions. No sample metrics in live UI.,Proposed
+W03,Verification queue,A,Staff,Filter pending cases by district and owner. Suggestions require follow-up before claim approval. Mask identifiers.,Proposed
+W04,Centre claim review,A,Reviewer,"Independently confirm authority, venue, scope and expiry. Reject self-approval. Review organiser and venue permissions separately.",Proposed
+W05,Trust and safety,A,Reviewer,Freeze and restore require reason and actor. Withhold unreliable notice when required. No private guest details.,Proposed
+W06,Duplicate resolution,A,Reviewer,Flag possible duplicate for second review. Preserve both IDs until resolved. No unattended merge.,Proposed
+W07,Staff permissions,A,Admin,"Scope, expiry and reauthentication enforced. Cannot deactivate last owner. New sessions respect removal.",Proposed
+W08,Audit log,A,Auditor,"Record immutable scope, actor, reason, date and redacted diff. No guest content, full phone, proof or OTP.",Proposed
+W09,Pilot outcomes,B,Analyst,"Show paired deadlines, repeat use, eligibility failures and missing observations. Suppress shared groups under five.",Proposed
+H01B,Home with Babasaheb,A,Public,Show a portrait entry to B01 below the next programme without displacing urgent changes.,Proposed
+B01,Babasaheb hub,A,Public,"Open timeline, library and local commemorations as a guest. Hide resume when history is empty.",Proposed
+B02,Life and Dhamma timeline,A,Public,Cite each milestone. Link to the Nagpur centre only after matching its verified profile.,Proposed
+B03,Writings and speeches,A,Public,Search by title or volume. Label original language and separate saved works.,Proposed
+B04,Reading guide,A,Public,"Distinguish editorial Marathi from original English. Show source, printed page, save, share and report actions.",Proposed
+B05,Commemorations and local programmes,A,Public,Keep historical dates separate from local events. Only confirmed occurrences allow reminders.,Proposed
+H01C,Home with village shortcuts,A,Public,Reach village events and services while retaining Babasaheb and programme corrections.,Proposed
+VG01,My village,A,Public,"Show selected village, upcoming events and professional listings with both creation actions.",Proposed
+VG02,Village selection,A,Public,Distinguish villages by district and taluka and preserve existing follows when switching.,Proposed
+VG03,Village moderation,A,Reviewer,Scope event and listing reviews by assigned village and reject self-approval.,Proposed
+VE01,Village events,A,Public,Filter upcoming and joined events. Distinguish resident hosts from verified centre publishers.,Proposed
+VE02,Community event details,A,Public,"Show current entry rules and aggregate count. Prevent joining full, closed or cancelled events.",Proposed
+VE03,Participation confirmed,A,Participant,Show the confirmed RSVP and reminder control. Withdrawal releases one seat once.,Proposed
+VE04,Create village event,A,Resident,"Allow a signed-in resident to draft a public event with valid time, venue and optional capacity.",Proposed
+VE05,Community event preview,A,Resident,Preview exact public details and submit for review once. Keep draft edits private.,Proposed
+VE06,My events,A,Organiser,"Manage submissions, edit time and cancel on a stable link. Suppress superseded alerts.",Proposed
+VB01,Village professions and services,A,Public,Browse local trades or begin individual and business self-listing.,Proposed
+VB02,Professional search results,A,Public,Match skill aliases and service area. Widen the area only on request.,Proposed
+VB03,Professional profile,A,Public,"Present approved fields, service villages and contact request. Keep private phone hidden.",Proposed
+VB04,List skills and profession,A,Resident,Accept a profession without a shop and support custom skills.,Proposed
+VB05,Service area and privacy,A,Resident,Set hours and service villages. Use request-only contact by default.,Proposed
+VB06,Public listing preview,A,Resident,Require publication consent for visible fields before review submission.,Proposed
+VB07,Request contact,A,Requester,Preview the enquiry and consented contact channel. Prevent duplicate pending requests.,Proposed
+VB08,Contact requests,A,Member,"Accept, decline, withdraw or block. Restrict shared contact to consenting parties.",Proposed
+VB09,Manage listing,A,Owner,Edit and pause a listing. Removing it hides results including public deep links.,Proposed
+H01D,Four-module Home,A,Public,Keep corrections and Babasaheb reachable and expose all four destinations.,Proposed
+JP01,Practice library,A,Guest,Open reviewed text or silent time without network or login.,Proposed
+JP02,Practice setup,A,Guest,Choose count or duration and preview meaning and source.,Proposed
+JP03,Active practice,A,Guest,Count once per tap and prevent negative undo. Pause on interruption.,Proposed
+JP04,Paused practice,A,Guest,Recover last committed count after restart. Confirm discard.,Proposed
+JP05,Personal practice history,A,Guest,Distinguish partial sessions and delete opted-in local history.,Proposed
+ED01,Learning home,A,Guest,Open four tracks or resume saved content.,Proposed
+ED02,Course outline,A,Guest,"Identify reviewed lessons, progress and offline availability.",Proposed
+ED03,Lesson reader,A,Guest,"Open source, increase text size and retain position offline.",Proposed
+ED04,Knowledge check,A,Guest,Explain answer and allow a retry without public results.,Proposed
+ED05,School resources,A,Guest,"Choose grade, medium and subject. Distinguish external DIKSHA materials.",Proposed
+ED06,Scholarship guide,A,Guest,Show official portal and suppress stale claims. Never collect documents.,Proposed
+CM01,Village circles,A,Public,Open village events and topic circles under the current village.,Proposed
+CM02,Circle membership,A,Member,Request membership once. Keep event registration independent.,Proposed
+CM03,Joined circle,A,Member,"Read pinned resources, mute or leave. Enforce membership on each open.",Proposed
+CM04,Question or offer,A,Contributor,Show audience and rules. Reject exposed contacts before review.,Proposed
+CM05,Discussion and resolution,A,Member,"Resolve a question, report, block or request consented contact.",Proposed
+BL01,Service discovery,A,Public,Search active providers and expand geography only on request.,Proposed
+BL02,Service catalogue,A,Owner,"Validate price units, photo permissions and requested service areas.",Proposed
+BL03,Service profile,A,Public,"Label experience, rates and freshness. Protect private address and phone.",Proposed
+BL04,Estimate enquiry,A,Requester,Reject duplicate requests or paused services after stale page opens.,Proposed
+BL05,Provider inbox,A,Provider,Reply with scoped time-bound estimate or decline a private request.,Proposed
+BL06,Enquiry outcome,A,Requester,Request contact separately and close as helped or unresolved.,Proposed
