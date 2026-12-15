@@ -14,7 +14,7 @@ import {
   control,
   fontFamily,
   fontSize,
-  lineHeight,
+  theme,
   radius,
   spacing,
 } from "../../../theme";
@@ -88,7 +88,7 @@ export function AuthInput({
         <TextInput
           {...props}
           accessibilityLabel={label}
-          placeholderTextColor={colors.placeholder}
+          placeholderTextColor={theme.field.placeholder}
           style={authStyles.input}
           onFocus={(event) => {
             setFocused(true);
@@ -123,9 +123,8 @@ export function AuthButton({
       onPress={onPress}
       style={({ pressed }) => [
         ui.primaryButton,
-        authStyles.primary,
         secondary && authStyles.secondary,
-        pressed && { opacity: control.pressedOpacity },
+        pressed && { opacity: theme.button.pressedOpacity },
       ]}
     >
       <Text
@@ -148,31 +147,16 @@ export function AuthError({ message }: { message: string }) {
 export const authStyles = StyleSheet.create({
   page: {
     flexGrow: 1,
-    backgroundColor: colors.authCanvas,
+    backgroundColor: theme.screen.auth,
     padding: spacing.screen,
     gap: spacing.medium,
   },
-  back: { borderColor: colors.authBorder },
+  back: { borderColor: theme.border.strong },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
-  brand: {
-    color: colors.primary,
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.px22,
-  },
+  brand: theme.text.brand,
   intro: { gap: spacing.small, paddingTop: spacing.small },
-  title: {
-    color: colors.primaryDark,
-    fontFamily: fontFamily.bold,
-    fontSize: fontSize.px26,
-    lineHeight: lineHeight.px34,
-  },
-  body: {
-    color: colors.mutedText,
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.px14,
-    lineHeight: lineHeight.px21,
-    flexShrink: 1,
-  },
+  title: theme.text.display,
+  body: { ...theme.text.body, flexShrink: 1 },
   form: { gap: spacing.small },
   linkRow: {
     flexDirection: "row",
@@ -181,27 +165,15 @@ export const authStyles = StyleSheet.create({
     columnGap: spacing.medium,
   },
   field: { gap: spacing.xsmall },
-  label: {
-    color: colors.text,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.px14,
-    lineHeight: lineHeight.px20,
-  },
+  label: theme.text.label,
   inputRow: {
+    ...theme.field.base,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.small,
-    minHeight: control.fieldHeight,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: colors.authBorder,
-    backgroundColor: colors.authField,
     paddingHorizontal: spacing.medium,
   },
-  inputFocused: {
-    borderColor: colors.authFocus,
-    backgroundColor: colors.white,
-  },
+  inputFocused: theme.field.focused,
   input: {
     outlineWidth: 0,
     flex: 1,
@@ -213,30 +185,19 @@ export const authStyles = StyleSheet.create({
     fontSize: fontSize.px16,
   },
   buttonText: {
-    color: colors.white,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.px14,
-    lineHeight: lineHeight.px20,
+    ...theme.button.text.onPrimary,
     textAlign: "center",
     flexShrink: 1,
   },
-  primary: { backgroundColor: colors.primary },
   secondary: {
-    backgroundColor: colors.white,
-    borderColor: colors.authBorder,
-    borderWidth: 1,
+    ...theme.button.secondary,
     width: "auto",
     flex: 1,
     minHeight: control.touchTarget,
     paddingHorizontal: spacing.small,
   },
-  secondaryText: { color: colors.primary },
-  note: {
-    color: colors.mutedText,
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.px12,
-    lineHeight: lineHeight.px20,
-  },
+  secondaryText: theme.button.text.onSecondary,
+  note: theme.text.caption,
   error: {
     color: colors.dangerText,
     backgroundColor: colors.dangerSurface,
@@ -250,10 +211,5 @@ export const authStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  linkText: {
-    color: colors.primary,
-    fontFamily: fontFamily.semibold,
-    textAlign: "center",
-    fontSize: fontSize.px14,
-  },
+  linkText: { ...theme.text.link, textAlign: "center" },
 });

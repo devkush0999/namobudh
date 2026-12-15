@@ -8,7 +8,18 @@ Descriptive screen components live in `frontend/src/features/<feature>/screens`.
 
 Keep feature-specific components and rules near their screens. Practice controls, lesson content and reading guides now live in their own features. Shared controls stay in `components.tsx` and `controls.tsx`. Cross-feature records and storage stay shared.
 
-Use `frontend/src/theme.ts` for the light palette, font families and weights, text sizes, line heights, spacing, radii and control sizes. Use `styles.ts` for shared layouts. During a screen polish pass, give its local styles descriptive names and replace duplicated layouts where it makes the screen easier to maintain. Primary buttons use a 52-point minimum height. Shared icon controls use 44 points, and input layouts and OTP cells use 48 points where applied.
+The existing screen layouts are working references for features and navigation. Use the design roles in [theme.ts](../frontend/src/theme.ts) when polishing each screen. Use [styles.ts](../frontend/src/styles.ts) for shared layout and named feature styles for page-specific layout. Check other callers before replacing a numbered style.
+
+| Role | Use |
+| --- | --- |
+| `theme.screen` | Pale blue-gray canvas, near-white auth surface and dark immersive launch surface. |
+| `theme.card` | White cards with a fine border, 18 pt corners and 16 pt padding. Use the inset surface for nested details. |
+| `theme.text` | Brand, display, heading, title, body, label, caption and link styles. Use Noto Sans Devanagari for interface copy in both languages. |
+| `theme.button` | Royal blue primary action, outlined white secondary and gold emphasis where it supports the hierarchy. Shared primary buttons start at 52 pt. |
+| `theme.field` and `theme.icon` | 48 pt inputs with a visible focus state. Icons use central sizes and interactive icon controls start at 44 pt. |
+| `theme.border`, `theme.radius`, `theme.spacing` | Consistent border colors and widths, corner shapes and content spacing. |
+
+Use the same semantic role for the same job across screens. Keep raw colors and type measurements in the theme file. The earlier palette primitives remain available to existing screen variants while they are migrated. Keep photo treatments, CTA placement, and screen-specific layout in the feature.
 
 ## Redux and Redux Saga in the Expo app
 

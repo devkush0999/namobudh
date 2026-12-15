@@ -11,6 +11,7 @@ import {
   fontSize,
   radius,
   spacing,
+  theme,
 } from "../../../theme";
 import {
   AuthButton,
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
     gap: spacing.xsmall,
     padding: spacing.xsmall,
     borderRadius: radius.control,
-    backgroundColor: colors.authTrack,
+    backgroundColor: theme.field.track,
   },
   method: {
     flex: 1,

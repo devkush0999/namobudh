@@ -1,6 +1,6 @@
 import { OnboardingScreen } from "./src/features/launch/screens/OnboardingScreen";
 import { LaunchSplashScreen } from "./src/features/launch/screens/LaunchSplashScreen";
-import { colors, fontFamily, fontSize, fontAssets } from "./src/theme";
+import { colors, fontFamily, fontSize, fontAssets, theme } from "./src/theme";
 import { Provider } from "react-redux";
 import { store } from "./src/app/store/configureStore";
 import { useAppDispatch, useAppSelector } from "./src/app/store/hooks";
@@ -225,7 +225,9 @@ function Root() {
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor: isAuthScreen ? colors.authCanvas : colors.border,
+          backgroundColor: isAuthScreen
+            ? theme.screen.auth
+            : theme.border.default,
         }}
       >
         <StatusBar barStyle="dark-content" />
@@ -236,7 +238,9 @@ function Root() {
             width: "100%",
             maxWidth: id.startsWith("W") ? 1100 : 448,
             alignSelf: "center",
-            backgroundColor: isAuthScreen ? colors.authCanvas : colors.canvas,
+            backgroundColor: isAuthScreen
+              ? theme.screen.auth
+              : theme.screen.background,
           }}
         >
           <Page key={id} />

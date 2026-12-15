@@ -1,5 +1,6 @@
 import {
   control,
+  theme,
   radius,
   spacing,
   colors,
@@ -662,20 +663,8 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  card: {
-    backgroundColor: colors.white,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 18,
-    gap: 12,
-    padding: 16,
-  },
-  inset: {
-    backgroundColor: colors.canvas,
-    borderRadius: 12,
-    padding: 12,
-    gap: 8,
-  },
+  card: theme.card.base,
+  inset: theme.card.inset,
   text: { fontFamily: fontFamily.regular, color: colors.text },
   body: {
     fontFamily: fontFamily.regular,
@@ -687,12 +676,7 @@ const s = StyleSheet.create({
     fontSize: fontSize.px14,
     color: colors.primary,
   },
-  title: {
-    fontFamily: fontFamily.bold,
-    fontSize: fontSize.px18,
-    color: colors.text,
-    flexShrink: 1,
-  },
+  title: { ...theme.text.title, fontSize: fontSize.px18, flexShrink: 1 },
   tag: {
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.px12,
@@ -719,6 +703,6 @@ const s = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.infoSurface,
   },
-  primary: { backgroundColor: colors.primary },
+  primary: theme.button.primary,
   danger: { backgroundColor: colors.dangerSurface },
 });

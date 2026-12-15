@@ -1,4 +1,4 @@
-import { control, colors, fontFamily, fontSize, lineHeight } from "./theme";
+import { theme, colors, fontFamily, fontSize, lineHeight } from "./theme";
 import { readPhoto, storePhoto } from "./media";
 import { alerts } from "./reminders";
 import {
@@ -56,10 +56,8 @@ export function Copy({
       accessibilityRole={heading ? "header" : undefined}
       style={[
         {
-          fontFamily: fontFamily.regular,
-          fontSize: fontSize.px14,
-          lineHeight: lineHeight.px21,
-          color: colors.text,
+          ...theme.text.body,
+          color: theme.text.title.color,
           flexShrink: 1,
         },
         style,
@@ -83,8 +81,8 @@ export function Copy({
 }
 export function Glyph({
   name,
-  size = 22,
-  color = colors.primary,
+  size = theme.icon.size.regular,
+  color = theme.icon.color,
 }: {
   name: keyof typeof MaterialIcons.glyphMap;
   size?: number;
@@ -102,7 +100,7 @@ export function Glyph({
     <MaterialIcons
       name={name}
       size={size}
-      color={on ? colors.white : color}
+      color={on ? theme.icon.onPrimary : color}
       accessible={false}
     />
   );
@@ -275,8 +273,8 @@ export function Action({
           borderColor: on ? colors.primary : colors.strongBorder,
         },
         marked && { borderColor: colors.accent, borderWidth: 2 },
-        pressed && { opacity: control.pressedOpacity },
-        disabled && { opacity: control.disabledOpacity },
+        pressed && { opacity: theme.button.pressedOpacity },
+        disabled && { opacity: theme.button.disabledOpacity },
       ]}
     >
       <Selection.Provider value={on}>
