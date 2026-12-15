@@ -1,12 +1,13 @@
 ---
 import { translate, type Lang } from "../site";
+import { contactEmail, contactWhatsApp } from "../contact";
 import Heart from "@lucide/astro/icons/heart";
 interface Props {
   lang: Lang;
 }
 const { t } = translate(Astro.props.lang);
 const live = import.meta.env.PUBLIC_FORMS === "netlify" && import.meta.env.PROD;
-const contact = import.meta.env.PUBLIC_CONTACT_EMAIL;
+const contact = contactEmail;
 const options = [
   t("Notify me when the app launches", "अ‍ॅप लाँच झाल्यावर कळवा"),
   t("Help test the app", "अ‍ॅप चाचणीत मदत करा"),
@@ -15,13 +16,26 @@ const options = [
   t("Offer books or a venue", "पुस्तके किंवा जागा द्या"),
   t("Share an event", "कार्यक्रमाची माहिती द्या"),
   t("Suggest a correction", "दुरुस्ती सुचवा"),
+  t("Ask a question or get in touch", "प्रश्न विचारा किंवा संपर्क साधा"),
 ];
 ---
 
 <section class="wrap help">
   <div>
     <div class="eyebrow">Namo Budha</div>
-    <h1>{t("Get involved", "सहभागी व्हा")}</h1>
+    <h1>{t("Contact us", "आमच्याशी संपर्क साधा")}</h1>
+    <p>
+      {t(
+        "Have a question about Namo Budha or an idea for working together? Tell us what’s on your mind.",
+        "नमो बुद्धविषयी प्रश्न आहे किंवा एकत्र काम करण्याची कल्पना आहे? आम्हाला सांगा.",
+      )}
+    </p>
+    <p>
+      <a class="contact-email" href={"mailto:" + contact}>{contact}</a>
+    </p>
+    <a class="btn blue" href={contactWhatsApp}>
+      {t("Message us on WhatsApp", "व्हॉट्सअ‍ॅपवर संदेश पाठवा")}
+    </a>
     <p>
       {t(
         "Can you offer an hour, a meeting space or a few books? Tell us what you can share and where.",
@@ -62,10 +76,10 @@ const options = [
       />
     </label>
     <label>
-      {t("How would you like to help?", "तुम्हाला कशी मदत करायची आहे?")}
+      {t("What are you contacting us about?", "कशासाठी संपर्क साधत आहात?")}
       <select name="interest">
-        {options.map((x, i) => (
-          <option selected={i === 2}>{x}</option>
+        {options.map((x) => (
+          <option selected={x === options.at(-1)}>{x}</option>
         ))}
       </select>
     </label>

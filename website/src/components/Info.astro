@@ -1,4 +1,5 @@
 ---
+import { contactEmail, contactWhatsApp } from "../contact";
 import { translate, type Lang } from "../site";
 interface Props {
   lang: Lang;
@@ -6,7 +7,6 @@ interface Props {
 }
 const { privacy, lang } = Astro.props;
 const { link, t } = translate(lang);
-const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
 ---
 
 <article>
@@ -79,10 +79,10 @@ const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
     </>
   )}
   <p>
-    {email ? (
-      <a href={"mailto:" + email}>{email}</a>
-    ) : (
-      <a href={link("get-involved")}>{t("Contact options", "संपर्क पर्याय")} →</a>
-    )}
+    <a href={"mailto:" + contactEmail}>{contactEmail}</a>
+    {" · "}
+    <a href={contactWhatsApp}>WhatsApp</a>
+    {" · "}
+    <a href={link("get-involved")}>{t("Contact us", "आमच्याशी संपर्क साधा")}</a>
   </p>
 </article>
