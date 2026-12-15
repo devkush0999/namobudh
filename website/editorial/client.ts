@@ -1,3 +1,5 @@
+import { setupReport } from "./search-report";
+setupReport();
 export {};
 const el = (id: string) => document.getElementById(id)!;
 const field = (id: string) => el(id) as HTMLInputElement;

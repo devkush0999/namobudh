@@ -1,0 +1,73 @@
+---
+import { translate, type Lang } from "../site";
+interface Props {
+  lang: Lang;
+  privacy: boolean;
+}
+const { privacy, lang } = Astro.props;
+const { link, t } = translate(lang);
+const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
+---
+
+<article>
+  <div class="eyebrow">Namo Budha</div>
+  <h1>
+    {privacy
+      ? t("Privacy & data", "गोपनीयता व माहिती")
+      : t("About Namo Budha", "नमो बुद्धविषयी")}
+  </h1>
+  {privacy ? (
+    <>
+      <h2>{t("On your device", "तुमच्या उपकरणावर")}</h2>
+      <p>
+        {t(
+          "The chant counter and saved article list use this browser’s local storage. Clear site data in your browser to remove them. Reading notes and event invitations are prepared in this tab. Downloaded copies stay on your device.",
+          "नामजप मोजणी आणि जतन केलेल्या लेखांची यादी या ब्राउझरमध्ये राहते. ती हटवण्यासाठी ब्राउझरमधील या साइटची माहिती पुसा. नोंदी आणि निमंत्रणे या टॅबमध्ये तयार होतात. डाउनलोड केलेल्या प्रती तुमच्या उपकरणावर राहतात.",
+        )}
+      </p>
+      <h2>{t("Sharing and contact", "शेअरिंग आणि संपर्क")}</h2>
+      <p>
+        {t(
+          "Choosing WhatsApp passes your prepared text to WhatsApp. External sites and app stores handle visits under their own policies. The hosting service may log web requests.",
+          "व्हॉट्सअ‍ॅप निवडल्यावर तयार केलेला मजकूर व्हॉट्सअ‍ॅपकडे जातो. बाहेरील साइट आणि अ‍ॅप स्टोअरची स्वतःची धोरणे लागू होतात. होस्टिंग सेवा वेब विनंत्यांची नोंद करू शकते.",
+        )}
+      </p>
+      <p>
+        {t(
+          "A message marked as a preview stays on your device. If you send a form, the details you enter are used to respond to that request. To withdraw interest or ask us to remove an entry, contact us with the email you used.",
+          "पूर्वावलोकन म्हणून दाखवलेला संदेश तुमच्या उपकरणावर राहतो. पाठवलेल्या अर्जातील माहिती तुमच्या विनंतीला उत्तर देण्यासाठी वापरली जाते. विनंती मागे घेण्यासाठी किंवा नोंद काढण्यासाठी त्याच ईमेलवरून संपर्क साधा.",
+        )}
+      </p>
+    </>
+  ) : (
+    <>
+      <p>
+        {t(
+          "Namo Budha is an independent project for people exploring the Dhamma, reading Dr B. R. Ambedkar together and organising village activities. Our guides and tools are available in English and Marathi.",
+          "धम्माचा अभ्यास, डॉ. बाबासाहेब आंबेडकरांचे सामूहिक वाचन आणि गावातील उपक्रम यांसाठी नमो बुद्ध हा स्वतंत्र प्रकल्प आहे. लेख व साधने इंग्रजी आणि मराठीत उपलब्ध आहेत.",
+        )}
+      </p>
+      <h2>{t("How we publish", "आमची प्रकाशन पद्धत")}</h2>
+      <p>
+        {t(
+          "Our discussion prompts are original exercises. Follow links to the source text to check the author’s words. We use AI for drafting and illustration. Images and app examples are illustrative and do not document real events or imply an official affiliation.",
+          "चर्चेचे प्रश्न स्वतंत्र सरावासाठी आहेत. लेखकाचे मूळ शब्द तपासण्यासाठी दिलेल्या दुव्यांवरील ग्रंथ वाचा. मसुदे आणि चित्रांसाठी आम्ही कृत्रिम बुद्धिमत्तेचा वापर करतो. चित्रे आणि अ‍ॅपमधील उदाहरणे प्रातिनिधिक आहेत. ती प्रत्यक्ष कार्यक्रमाची नोंद किंवा अधिकृत संलग्नता दर्शवत नाहीत.",
+        )}
+      </p>
+      <h2>{t("Suggest a correction", "दुरुस्ती सुचवा")}</h2>
+      <p>
+        {t(
+          "Include the article link, the line you want to correct and the source or page number.",
+          "लेखाची लिंक, दुरुस्ती हवी असलेली ओळ आणि मूळ संदर्भ किंवा पान क्रमांक पाठवा.",
+        )}
+      </p>
+    </>
+  )}
+  <p>
+    {email ? (
+      <a href={"mailto:" + email}>{email}</a>
+    ) : (
+      <a href={link("get-involved")}>{t("Contact options", "संपर्क पर्याय")} →</a>
+    )}
+  </p>
+</article>

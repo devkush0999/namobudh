@@ -11,6 +11,9 @@ import X from "@lucide/astro/icons/x";
 import AppTour from "../components/AppTour.astro";
 import Smartphone from "@lucide/astro/icons/smartphone";
 import { destination, destinations } from "../features";
+import Toolkit from "../components/Toolkit.astro";
+import Info from "../components/Info.astro";
+import { tools, toolInfo } from "../tools";
 import Hero from "../components/Hero.astro";
 import Help from "../components/Help.astro";
 import {
@@ -49,7 +52,24 @@ const post = posts.find((p) => slug(p) === path);
 const section = post ? "blog" : (path as Section);
 const home = path === "";
 const other = translate(lang === "en" ? "mr" : "en").link(path);
+const tool = tools.find((x) => x === section);
+const info = toolInfo(lang);
 const desc = {
+  "naam-jaap": info["naam-jaap"].desc,
+  "reading-notes": info["reading-notes"].desc,
+  "event-invitation": info["event-invitation"].desc,
+  tools: t(
+    "Free Naam Jaap counter, reading sheets and village event invitations in English and Marathi.",
+    "मोफत नामजप मोजणी, वाचन नोंदी आणि गावातील कार्यक्रमांची निमंत्रणे.",
+  ),
+  about: t(
+    "Meet the independent Namo Budha project and learn how to suggest corrections.",
+    "स्वतंत्र नमो बुद्ध प्रकल्प आणि लेखांसाठी दुरुस्ती कशी सुचवावी हे जाणून घ्या.",
+  ),
+  privacy: t(
+    "How Namo Budha handles local storage, messages and sharing.",
+    "ब्राउझरमधील नोंदी, संदेश व शेअरिंगबद्दल माहिती.",
+  ),
   "": t(
     "Buddhist practice, Dr B. R. Ambedkar’s writings and ideas for village communities in English and Marathi.",
     "बौद्ध साधना, डॉ. बाबासाहेब आंबेडकरांचे लेखन आणि गावासाठी उपक्रम मराठी व इंग्रजीत.",
@@ -100,7 +120,11 @@ const title = home
 const description = post?.data.description ?? desc[section];
 const url = (path: string) => new URL(path, Astro.site).href;
 const canonical = url(link(path));
-const image = url("/images/" + (post?.data.image ?? "dawn") + ".jpg");
+const image = url(
+  "/images/" +
+    (post?.data.image ?? (tool ? info[tool].image : "dawn")) +
+    ".jpg",
+);
 const schema = {
   "@context": "https://schema.org",
   "@type": post ? "BlogPosting" : home ? "WebSite" : "WebPage",
@@ -118,6 +142,11 @@ const schema = {
     : {}),
 };
 const feature = post ? destination(post) : undefined;
+const relatedTool =
+  feature === "education"
+    ? "reading-notes"
+    : tools.find((k) => info[k].feature === feature);
+const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const Content = post ? (await render(post)).Content : null;
 ---
 
@@ -144,6 +173,23 @@ const Content = post ? (await render(post)).Content : null;
       href={link() + "feed.xml"}
       title="Namo Budha"
     />
+    {verification && (
+      <meta name="google-site-verification" content={verification} />
+    )}
+    {post && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { name: labels[""], item: url(link()) },
+            { name: labels[post.data.topic], item: url(link(post.data.topic)) },
+            { name: post.data.title, item: canonical },
+          ].map((v, i) => ({ "@type": "ListItem", position: i + 1, ...v })),
+        }).replace(/</g, "\\u003c")}
+      ></script>
+    )}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -164,7 +210,16 @@ const Content = post ? (await render(post)).Content : null;
         </a>
         <nav id="navigation">
           {sections
-            .filter((s) => s !== "app")
+            .filter((s) =>
+              [
+                "",
+                "teachings",
+                "babasaheb",
+                "community",
+                "blog",
+                "tools",
+              ].includes(s),
+            )
             .map((s) => (
               <a
                 href={link(s)}
@@ -173,6 +228,9 @@ const Content = post ? (await render(post)).Content : null;
                 {labels[s]}
               </a>
             ))}
+          <a class="mobile" href={link("get-involved")}>
+            {labels["get-involved"]}
+          </a>
           <a class="mobile" href={link("app")}>
             {labels.app}
           </a>
@@ -219,6 +277,12 @@ const Content = post ? (await render(post)).Content : null;
           <X />
         </button>
       </div>
+      {tools.map((k) => (
+        <a href={link(k)} data-desc={info[k].desc}>
+          <small>{labels.tools}</small>
+          {labels[k]}
+        </a>
+      ))}
       {posts.map((p) => (
         <a href={link(slug(p))} data-desc={p.data.description}>
           <small>{labels[p.data.topic]}</small>
@@ -235,7 +299,11 @@ const Content = post ? (await render(post)).Content : null;
     <main>
       {home && <Hero lang={lang} />}
       {home && <AppTour lang={lang} compact />}
-      {section === "app" ? (
+      {section === "about" || section === "privacy" ? (
+        <Info lang={lang} privacy={section === "privacy"} />
+      ) : section === "tools" || tool ? (
+        <Toolkit lang={lang} tool={tool} />
+      ) : section === "app" ? (
         <AppTour lang={lang} />
       ) : section === "get-involved" ? (
         <Help lang={lang} />
@@ -257,6 +325,19 @@ const Content = post ? (await render(post)).Content : null;
               )}
               <div class="row">
                 <span>Namo Budha · {date(post.data.date)}</span>
+                <button id="saveArticle" data-slug={path} aria-pressed="false">
+                  {t("Save", "जतन करा")}
+                </button>
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    "https://wa.me/?text=" +
+                    encodeURIComponent(post.data.title + " " + canonical)
+                  }
+                >
+                  WhatsApp ↗
+                </a>
                 <button id="share">
                   <Share size={17} />
                   {t("Share", "शेअर करा")}
@@ -275,6 +356,11 @@ const Content = post ? (await render(post)).Content : null;
                     "कृत्रिम बुद्धिमत्तेच्या मदतीने तयार केलेला आणि संपादकाने तपासलेला लेख.",
                   )}
                 </small>
+              )}
+              {relatedTool && (
+                <a class="inlineApp" href={link(relatedTool)}>
+                  {labels[relatedTool]} <ArrowRight size={16} />
+                </a>
               )}
               {feature && (
                 <aside class="postApp">
@@ -311,9 +397,41 @@ const Content = post ? (await render(post)).Content : null;
                 <p class="lead">{description}</p>
               </>
             )}
+            {section === "blog" && (
+              <div class="filterbar">
+                {(
+                  [
+                    "blog",
+                    "teachings",
+                    "babasaheb",
+                    "community",
+                    "saved",
+                  ] as const
+                ).map((k) => (
+                  <button data-filter={k} aria-pressed={k === "blog"}>
+                    {k === "blog"
+                      ? t("All", "सर्व")
+                      : k === "saved"
+                        ? t("Saved", "जतन केलेले")
+                        : labels[k]}
+                  </button>
+                ))}
+                <p hidden aria-live="polite">
+                  {t(
+                    "Save an article to find it here on this browser.",
+                    "जतन केलेले लेख या ब्राउझरमध्ये इथे दिसतील.",
+                  )}
+                </p>
+              </div>
+            )}
             <div class="grid">
               {list.map((p) => (
-                <a href={link(slug(p))} class="card">
+                <a
+                  href={link(slug(p))}
+                  class="card"
+                  data-slug={slug(p)}
+                  data-topic={p.data.topic}
+                >
                   <div class="cover">
                     <img
                       width="480"
@@ -334,6 +452,7 @@ const Content = post ? (await render(post)).Content : null;
               ))}
             </div>
           </section>
+          {home && <Toolkit lang={lang} compact />}
           <section class="wrap banner">
             <div>
               <h2>{t("Lend a hand", "मदतीचा हात द्या")}</h2>
@@ -354,6 +473,9 @@ const Content = post ? (await render(post)).Content : null;
           Namo Budha
         </a>
         <a href={link("blog")}>{labels.blog}</a>
+        <a href={link("tools")}>{labels.tools}</a>
+        <a href={link("about")}>{labels.about}</a>
+        <a href={link("privacy")}>{labels.privacy}</a>
         <a href={link("get-involved")}>{labels["get-involved"]}</a>
         <a href={link() + "feed.xml"}>RSS</a>
         <a href={other}>{t("मराठी", "English")}</a>
@@ -422,6 +544,68 @@ const Content = post ? (await render(post)).Content : null;
         });
         dialog.querySelector("p")!.hidden = !!found;
       };
+      const savedButton = document.getElementById("saveArticle");
+      const mr = document.documentElement.lang === "mr";
+      const storage = (slug: string) => "namo.saved." + slug;
+      const saved = (slug: string) => {
+        try {
+          return localStorage.getItem(storage(slug)) === "yes";
+        } catch {
+          return false;
+        }
+      };
+      if (savedButton) {
+        const key = savedButton.dataset.slug!;
+        const refresh = () => {
+          const value = saved(key);
+          savedButton.setAttribute("aria-pressed", String(value));
+          savedButton.textContent = value
+            ? mr
+              ? "जतन केले ✓"
+              : "Saved ✓"
+            : mr
+              ? "जतन करा"
+              : "Save";
+        };
+        refresh();
+        savedButton.onclick = () => {
+          try {
+            if (saved(key)) localStorage.removeItem(storage(key));
+            else localStorage.setItem(storage(key), "yes");
+            refresh();
+          } catch {
+            savedButton.textContent = mr ? "जतन झाले नाही" : "Could not save";
+          }
+        };
+      }
+      const filters =
+        document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+      filters.forEach(
+        (button) =>
+          (button.onclick = () => {
+            filters.forEach((f) =>
+              f.setAttribute("aria-pressed", String(f === button)),
+            );
+            const key = button.dataset.filter;
+            let count = 0;
+            document.querySelectorAll<HTMLElement>(".card").forEach((item) => {
+              item.hidden = !(
+                key === "blog" ||
+                key === item.dataset.topic ||
+                (key === "saved" && saved(item.dataset.slug!))
+              );
+              if (!item.hidden) count++;
+            });
+            document.querySelector<HTMLElement>(".filterbar p")!.hidden =
+              count > 0;
+          }),
+      );
+      if (location.search && location.pathname.includes("/get-involved/")) {
+        const langSwitch = details.querySelector("a")!;
+        const param = new URLSearchParams(location.search).get("interest");
+        if (param === "launch" || param === "test")
+          langSwitch.href += "?interest=" + param;
+      }
       const share = document.getElementById("share");
       if (share)
         share.onclick = async () => {

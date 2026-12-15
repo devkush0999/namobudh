@@ -86,6 +86,50 @@ try {
     await page.waitForSelector("#draft textarea");
     assert.match(await page.inputValue("#draft textarea"), /reading circle/);
   }
+  await page.goto(origin + "/naam-jaap/");
+  await page.click('[data-goal="27"]');
+  await page.click("#count");
+  await page.reload();
+  assert.equal(await page.innerText("#total"), "1");
+  await page.click("#undo");
+  await page.evaluate(() => {
+    for (let i = 0; i < 27; i++) document.querySelector("#count").click();
+  });
+  assert.equal(await page.isDisabled("#count"), true);
+  await page.click("#reset");
+  assert.equal(await page.innerText("#total"), "0");
+  for (const [url, items] of [
+    [
+      "/event-invitation/",
+      ["Reading group", "Town hall", "2099-12-25T10:00", "East gate"],
+    ],
+    ["/mr/reading-notes/", ["ग्रंथ", "१२", "वाचन", "प्रश्न"]],
+  ]) {
+    await page.goto(origin + url);
+    for (const [n, item] of items.entries())
+      await page.fill("[name=item" + n + "]", item);
+    await page.click("#make button.btn");
+    await page.waitForSelector("#result");
+    const message = await page.inputValue("#result textarea");
+    assert.ok(message.includes(items[0]) && message.includes(items[3]));
+    assert.equal(
+      new URL(await page.getAttribute("#whatsapp", "href")).searchParams.get(
+        "text",
+      ),
+      message,
+    );
+    await page.fill("[name=item0]", "Changed");
+    assert.ok(await page.isHidden("#result"));
+  }
+  await page.goto(origin + "/blog/three-breaths/");
+  await page.click("#saveArticle");
+  await page.goto(origin + "/mr/blog/");
+  await page.click("[data-filter=saved]");
+  assert.equal(await page.locator(".card:visible").count(), 1);
+  await page.goto(origin + "/app/");
+  await page.click('[data-panel=chanting] a[href*="interest=launch"]');
+  assert.match(await page.inputValue("textarea[name=message]"), /Email me/);
+
   assert.deepEqual(errors, []);
   console.log(
     "Navigation, search, language switch, form and layouts passed",

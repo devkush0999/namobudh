@@ -1,3 +1,4 @@
+import { tools, toolInfo } from "./tools";
 import { getCollection, type CollectionEntry } from "astro:content";
 export type Post = CollectionEntry<"posts">;
 export const languages = ["en", "mr"] as const;
@@ -8,6 +9,10 @@ export const sections = [
   "babasaheb",
   "community",
   "blog",
+  "tools",
+  "about",
+  "privacy",
+  ...tools,
   "app",
   "get-involved",
 ] as const;
@@ -20,6 +25,12 @@ export function translate(lang: Lang) {
     babasaheb: t("Babasaheb", "बाबासाहेब"),
     community: t("Community", "समुदाय"),
     blog: t("Blog", "ब्लॉग"),
+    tools: t("Tools", "साधने"),
+    about: t("About", "आमच्याविषयी"),
+    privacy: t("Privacy", "गोपनीयता"),
+    "naam-jaap": toolInfo(lang)["naam-jaap"].title,
+    "reading-notes": toolInfo(lang)["reading-notes"].title,
+    "event-invitation": toolInfo(lang)["event-invitation"].title,
     app: t("Mobile app", "मोबाइल अ‍ॅप"),
     "get-involved": t("Get involved", "सहभागी व्हा"),
   };

@@ -13,7 +13,7 @@ The home carousel links to three-breaths and village-book-exchange. Update those
 
 ## Deployment
 
-Use website as the base directory when deploying from the parent repo. Build with npm run build and publish dist. Set SITE_URL to the public HTTPS origin without a path. The default uses the Netlify URL environment variable if available, then localhost for development. Inspect canonical links, /sitemap.xml, /robots.txt, /feed.xml and /mr/feed.xml on the public host. Submit the sitemap after verifying domain ownership.
+Use website as the base directory when deploying from the parent repo. Build with npm run build and publish dist. Set SITE_URL to the public HTTPS origin without a path. The default is https://namobudh.com. Inspect canonical links, /sitemap.xml, /robots.txt, /feed.xml and /mr/feed.xml on the public host. Submit the sitemap after verifying domain ownership.
 
 Get involved defaults to local message preparation. To collect offers on Netlify, enable form detection, set PUBLIC_FORMS=netlify and redeploy. Confirm the volunteer form appears in the host dashboard and test a submission with fictional details. Configure restricted inbox access, notification recipients and retention before launch. Other hosts need an actual form handler. Never put private tokens in PUBLIC_ variables.
 
@@ -35,3 +35,11 @@ Open /admin/ on the localhost development server. This route is provided by a de
 Article metadata accepts feature values chanting, education, library, events and services. The website links to /app/?feature=library and equivalents, then sends namobudha://feature/library?lang=en on an explicit tap. Rebuild the Expo app with scheme support and verify both cold and warm opens on physical phones. Set PUBLIC_PLAY_STORE_URL and PUBLIC_APP_STORE_URL to verified live listings at build time when available. Until then the preview offers a link to volunteer.
 
 The browser emits namo:app events with action, source pathname, feature and language. An open_attempt only measures a tap. No analytics provider is connected and no visitor identifier is stored. Confirm opens and installs separately using app-side attribution before reporting results.
+
+## Existing domain and hosting
+
+Use a dedicated HTTPS origin, either the root domain or a subdomain. Paths below a subdirectory need a base-path migration. The canonical origin defaults to https://namobudh.com. Set PUBLIC_CONTACT_EMAIL in the build shell for email handoff. Without it the default form prepares a local draft only. Set PUBLIC_GOOGLE_SITE_VERIFICATION if using the Search Console HTML tag. Run npm run release on a machine with Chrome and zip installed. This builds, tests, checks canonical origins and creates a static ZIP in releases. Upload just the contents of that ZIP to the confirmed web root. Back up any existing site first. Configure 404.html as the error page and enable directory indexes. Keep the project, keys and editor off the web root.
+
+For ordinary static hosting, a public email enables a mailto handoff. Visitors must send the message in their email app. There is no automatic subscription database. Leave PUBLIC_FORMS unset unless hosting on a configured Netlify Forms site.
+
+After deployment check HTTPS redirects, /robots.txt, /sitemap.xml, /mr/, /app/ and an unknown URL. Submit the sitemap in the verified Search Console property. Import the Queries CSV with English headers in /admin/ on localhost to see totals for the loaded rows and group selected phrases. Imports stay in browser memory. No external analytics script is installed.

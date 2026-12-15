@@ -798,3 +798,37 @@ article .postApp a {
     gap: 10px;
   }
 }
+.filterbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filterbar button {
+  border: 1px solid #cbd7eb;
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.filterbar [aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.filterbar p {
+  width: 100%;
+  margin-top: 12px;
+}
+article .row {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+article .row span {
+  margin-right: auto;
+}
+article {
+  margin-bottom: 50px;
+}
+footer .row {
+  gap: 18px;
+}

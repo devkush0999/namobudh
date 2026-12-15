@@ -1,0 +1,319 @@
+---
+import { translate, type Lang } from "../site";
+import { tools, toolInfo, type Tool } from "../tools";
+import Arrow from "@lucide/astro/icons/arrow-right";
+import Undo from "@lucide/astro/icons/undo-2";
+import Smartphone from "@lucide/astro/icons/smartphone";
+interface Props {
+  lang: Lang;
+  tool?: Tool;
+  compact?: boolean;
+}
+const { lang, tool, compact } = Astro.props;
+const { t, link } = translate(lang);
+const info = toolInfo(lang);
+const notes = tool === "reading-notes";
+const labels = notes
+  ? [
+      t("Book and edition", "ग्रंथ व आवृत्ती"),
+      t("Page or chapter", "पान किंवा प्रकरण"),
+      t("What I understood in my own words", "माझ्या शब्दांत मला काय समजले"),
+      t("Question for the group", "गटासाठी प्रश्न"),
+    ]
+  : [
+      t("Event name", "कार्यक्रमाचे नाव"),
+      t("Vihara or venue and village", "विहार किंवा ठिकाण व गाव"),
+      t("Date and time in India", "भारतीय वेळेनुसार दिनांक व वेळ"),
+      t("Directions and access (optional)", "मार्ग व प्रवेशाची माहिती (ऐच्छिक)"),
+    ];
+---
+
+{!tool ? (
+  <section class="wrap kit">
+    <div class="eyebrow">{t("Use in your browser", "ब्राउझरमध्ये वापरा")}</div>
+    {compact ? (
+      <h2>{t("Try it here", "इथे वापरून पाहा")}</h2>
+    ) : (
+      <h1>{t("Free community tools", "समुदायासाठी मोफत साधने")}</h1>
+    )}
+    <div class="kitGrid">
+      {tools.map((k) => (
+        <a href={link(k)}>
+          <img
+            src={"/images/" + info[k].image + ".jpg"}
+            loading="lazy"
+            class={info[k].image}
+            alt=""
+          />
+          <div>
+            <h3>
+              {info[k].title} <Arrow size={18} />
+            </h3>
+            <p>{info[k].desc}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+) : (
+  <section class="wrap kit single">
+    <div>
+      <a class="eyebrow" href={link("tools")}>
+        {t("All tools", "सर्व साधने")}
+      </a>
+      <h1>{info[tool].title}</h1>
+      <p class="lead">{info[tool].desc}</p>
+      {tool === "naam-jaap" ? (
+        <p>
+          {t(
+            "Keep the rhythm comfortable. If you tap twice by mistake, undo one count. You can start a new round after reaching your goal.",
+            "तुमच्या गतीने जप करा. चुकून दोनदा स्पर्श झाल्यास एक मोजणी मागे घ्या. ध्येय पूर्ण झाल्यावर नवी फेरी सुरू करा.",
+          )}
+        </p>
+      ) : (
+        <p>
+          {notes
+            ? t(
+                "Record the edition before discussing an extract. Keep your own interpretation separate from the author’s words.",
+                "उताऱ्यावर चर्चा करण्याआधी आवृत्ती नोंदवा. तुमच्या विचारांची लेखकाच्या शब्दांपासून वेगळी नोंद ठेवा.",
+              )
+            : t(
+                "Confirm the venue with the organiser first. Leave private contact details out of public invitations.",
+                "प्रथम आयोजकांकडून ठिकाणाची खात्री करा. सार्वजनिक निमंत्रणात वैयक्तिक संपर्क माहिती देऊ नका.",
+              )}
+        </p>
+      )}
+      <a
+        href={link("app") + "?feature=" + info[tool].feature}
+        class="inlineApp"
+      >
+        <Smartphone size={17} />
+        {t("Explore this in the app", "अ‍ॅपमध्ये पाहा")} <Arrow size={16} />
+      </a>
+    </div>
+    {tool === "naam-jaap" ? (
+      <div class="practice" id="practice">
+        <div class="goals">
+          {[27, 54, 108].map((n) => (
+            <button data-goal={n}>{n.toLocaleString(lang)}</button>
+          ))}
+        </div>
+        <button id="count" aria-label={t("Count one chant", "एक जप मोजा")}>
+          <span>
+            <strong id="total">0</strong>
+            <span id="hint">{t("Tap to count", "मोजण्यासाठी स्पर्श करा")}</span>
+          </span>
+        </button>
+        <div class="goals">
+          <button id="undo">
+            <Undo size={16} /> {t("Undo", "मागे घ्या")}
+          </button>
+          <button id="reset">{t("New round", "नवी फेरी")}</button>
+        </div>
+        <output aria-live="polite"></output>
+      </div>
+    ) : (
+      <form id="make" data-mode={tool}>
+        {labels.map((label, i) => (
+          <label>
+            {label}
+            {i === 3 || (notes && i === 2) ? (
+              <textarea
+                maxlength="650"
+                required={notes}
+                rows="3"
+                name={"item" + i}
+              ></textarea>
+            ) : (
+              <input
+                type={i === 2 ? "datetime-local" : "text"}
+                maxlength="120"
+                required
+                name={"item" + i}
+              />
+            )}
+          </label>
+        ))}
+        <small>
+          {t(
+            "Prepared on this device. Review before sharing.",
+            "माहिती याच उपकरणावर तयार होते. पाठवण्यापूर्वी तपासा.",
+          )}
+        </small>
+        <button class="btn blue" disabled>
+          {notes
+            ? t("Prepare notes", "नोंदी तयार करा")
+            : t("Create invitation", "निमंत्रण तयार करा")}
+        </button>
+        <div id="result" hidden>
+          <textarea
+            readonly
+            rows="8"
+            aria-label={t("Preview", "पूर्वावलोकन")}
+          ></textarea>
+          <div class="goals">
+            <button type="button" id="copyText">
+              {t("Copy", "कॉपी करा")}
+            </button>
+            <a id="download" download={tool + ".txt"}>
+              {t("Download", "डाउनलोड")}
+            </a>
+            <a id="whatsapp" rel="noreferrer" target="_blank">
+              WhatsApp ↗
+            </a>
+          </div>
+        </div>
+        <output aria-live="polite"></output>
+      </form>
+    )}
+  </section>
+)}
+<script>
+  import "../toolkit";
+</script>
+<style>
+  .kit {
+    padding: 48px 0 68px;
+  }
+  .kit :is(h1, h2) {
+    margin: 12px 0 25px;
+  }
+  .kitGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .kitGrid a {
+    border: 1px solid #e2e7ee;
+    border-radius: 20px;
+    background: white;
+    overflow: hidden;
+  }
+  .kitGrid a:hover {
+    border-color: var(--blue);
+  }
+  .kitGrid img {
+    width: 100%;
+    aspect-ratio: 2.6;
+  }
+  .kitGrid a div {
+    padding: 22px;
+  }
+  .kitGrid h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 23px;
+  }
+  .kit p {
+    color: #53637a;
+    margin-top: 12px;
+  }
+  .single {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+    align-items: center;
+    min-height: 70vh;
+  }
+  .single > *,
+  #make > * {
+    min-width: 0;
+  }
+  .single h1 {
+    font-size: clamp(36px, 4vw, 58px);
+  }
+  .inlineApp {
+    margin-top: 24px;
+  }
+  .practice {
+    border-radius: 28px;
+    background:
+      linear-gradient(#071e3ac7, #061e3bf2),
+      url("/images/dawn.jpg") 75% center/cover;
+    color: white;
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .goals {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .goals :is(button, a) {
+    font-weight: 600;
+    border: 1px solid #97a9be;
+    padding: 8px 16px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .goals [aria-pressed="true"] {
+    background: #ffd084;
+    border-color: transparent;
+    color: #172e52;
+  }
+  .goals button:disabled {
+    opacity: 0.45;
+  }
+  #count {
+    width: min(78%, 272px);
+    aspect-ratio: 1;
+    margin: 28px auto;
+    border-radius: 50%;
+    padding: 9px;
+    background: conic-gradient(#ffcb72 var(--progress, 0%), #ffffff35 0);
+    touch-action: manipulation;
+    user-select: none;
+  }
+  #count > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    background: #102949;
+  }
+  #count:active {
+    transform: scale(0.98);
+  }
+  #total {
+    font: 600 70px var(--serif);
+  }
+  #hint {
+    font-size: 14px;
+    color: #ffdc9e;
+  }
+  .practice output {
+    display: block;
+    margin-top: 18px;
+  }
+  #result textarea {
+    margin-bottom: 16px;
+  }
+  @media (max-width: 780px) {
+    .kitGrid,
+    .single {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .kit {
+      padding: 32px 0;
+    }
+    .kit form {
+      padding: 16px;
+    }
+    .single .lead {
+      margin-bottom: 10px;
+    }
+    .inlineApp {
+      margin-bottom: 0;
+    }
+  }
+</style>

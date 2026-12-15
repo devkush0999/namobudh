@@ -89,9 +89,14 @@ const ios = store(import.meta.env.PUBLIC_APP_STORE_URL, "apps.apple.com");
             </a>
           )}
           {!android && !ios && (
-            <a class="store" href={link("get-involved")}>
-              {t("Help test the app", "अ‍ॅप चाचणीत सहभागी व्हा")} →
-            </a>
+            <div>
+              <a class="store" href={link("get-involved") + "?interest=launch"}>
+                {t("Request launch updates", "अ‍ॅप सुरू झाल्यावर कळवा")} →
+              </a>
+              <a class="store" href={link("get-involved") + "?interest=test"}>
+                {t("Help test the app", "अ‍ॅप चाचणीत सहभागी व्हा")} →
+              </a>
+            </div>
           )}
         </div>
       </div>

@@ -6,7 +6,10 @@ interface Props {
 }
 const { t } = translate(Astro.props.lang);
 const live = import.meta.env.PUBLIC_FORMS === "netlify" && import.meta.env.PROD;
+const contact = import.meta.env.PUBLIC_CONTACT_EMAIL;
 const options = [
+  t("Notify me when the app launches", "अ‍ॅप लाँच झाल्यावर कळवा"),
+  t("Help test the app", "अ‍ॅप चाचणीत मदत करा"),
   t("Volunteer locally", "स्थानिक स्वयंसेवा"),
   t("Translate or write", "भाषांतर किंवा लेखन"),
   t("Offer books or a venue", "पुस्तके किंवा जागा द्या"),
@@ -61,8 +64,8 @@ const options = [
     <label>
       {t("How would you like to help?", "तुम्हाला कशी मदत करायची आहे?")}
       <select name="interest">
-        {options.map((x) => (
-          <option>{x}</option>
+        {options.map((x, i) => (
+          <option selected={i === 2}>{x}</option>
         ))}
       </select>
     </label>
@@ -96,10 +99,15 @@ const options = [
             "By sending, you agree that Namo Budha can store your message via Netlify Forms and email you about your offer.",
             "संदेश पाठवल्यावर नेटलीफाय फॉर्म्सद्वारे माहिती साठवण्यास आणि या विषयावर ईमेल करण्यास तुम्ही संमती देता.",
           )
-        : t(
-            "Preview mode. Prepare a message to share with a local organiser. Nothing is sent automatically.",
-            "पूर्वावलोकन. स्थानिक आयोजकांना पाठवण्यासाठी संदेश तयार करा. आपोआप काहीही पाठवले जाणार नाही.",
-          )}
+        : contact
+          ? t(
+              "Prepare your message, then send it from your email app. We will use your email to respond to your request.",
+              "संदेश तयार करून ईमेल अ‍ॅपमधून पाठवा. विनंतीला उत्तर देण्यासाठी तुमचा ईमेल वापरला जाईल.",
+            )
+          : t(
+              "Preview mode. Prepare a message to share with a local organiser. Nothing is sent automatically.",
+              "पूर्वावलोकन. स्थानिक आयोजकांना पाठवण्यासाठी संदेश तयार करा. आपोआप काहीही पाठवले जाणार नाही.",
+            )}
     </small>
     <button class="btn blue" disabled>
       <Heart size={18} />
@@ -109,6 +117,16 @@ const options = [
     </button>
     <output aria-live="polite"></output>
     <div id="draft" hidden>
+      {contact && (
+        <a
+          id="emailDraft"
+          data-email={contact}
+          class="btn blue"
+          href={"mailto:" + contact}
+        >
+          {t("Open email app", "ईमेल अ‍ॅप उघडा")}
+        </a>
+      )}
       <textarea readonly aria-label={t("Draft", "मसुदा")} rows="7"></textarea>
       <button type="button" class="btn blue">
         {t("Copy message", "संदेश कॉपी करा")}
@@ -125,6 +143,25 @@ const options = [
   const draft = document.getElementById("draft")!;
   const text = draft.querySelector("textarea")!;
   const mr = document.documentElement.lang === "mr";
+  const interest = form.querySelector("select")!;
+  const message = form.querySelector<HTMLTextAreaElement>(
+    'textarea[name="message"]',
+  )!;
+  const launch = mr
+    ? "अ‍ॅप उपलब्ध झाल्यावर मला ईमेल पाठवा."
+    : "Email me when the app is available.";
+  const testing = mr
+    ? "मला अ‍ॅप चाचणीत सहभागी व्हायचे आहे."
+    : "I would like to join the app test.";
+  function sync() {
+    if (!message.value || [launch, testing].includes(message.value))
+      message.value = [launch, testing][interest.selectedIndex] || "";
+  }
+  const intent = new URLSearchParams(location.search).get("interest");
+  if (intent === "launch" || intent === "test")
+    interest.selectedIndex = intent === "test" ? 1 : 0;
+  sync();
+  interest.onchange = sync;
   submit.disabled = false;
   form.oninput = () => {
     draft.hidden = true;
@@ -150,6 +187,15 @@ const options = [
     ]
       .filter(Boolean)
       .join("\n");
+    const email = draft.querySelector<HTMLAnchorElement>("#emailDraft");
+    if (email)
+      email.href =
+        "mailto:" +
+        email.dataset.email +
+        "?subject=" +
+        encodeURIComponent("Namo Budha · " + interest.value) +
+        "&body=" +
+        encodeURIComponent(text.value);
     if (form.dataset.live !== "yes") {
       draft.hidden = false;
       text.focus();

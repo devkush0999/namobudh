@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "npm run check && npm run build && node smoke.mjs",
-    "format": "prettier --plugin prettier-plugin-astro --write src smoke.mjs astro.config.mjs"
+    "format": "prettier --plugin prettier-plugin-astro --write src smoke.mjs astro.config.mjs",
+    "release": "node release.mjs"
   },
   "keywords": [],
   "author": "",

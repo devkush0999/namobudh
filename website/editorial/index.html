@@ -186,6 +186,19 @@
           padding: 18px;
         }
       }
+      #report {
+        overflow: auto;
+      }
+      #report table {
+        width: 100%;
+        text-align: left;
+        margin: 18px 0;
+      }
+      #report td,
+      #report th {
+        padding: 9px;
+        border-bottom: 1px solid #dce3ee;
+      }
     </style>
   </head>
   <body>
@@ -208,6 +221,20 @@
           </select></label
         ><small id="count"></small>
       </div>
+      <details id="searchReport">
+        <summary>Search Console · Import query performance</summary>
+        <article>
+          <label
+            >Queries CSV<input type="file" id="csv" accept=".csv,text/csv"
+          /></label>
+          <small
+            >Use the Queries file exported with English headers. Processing
+            stays in this tab. Only include public search terms in briefs you
+            send to Claude.</small
+          >
+          <div id="report" aria-live="polite"></div>
+        </article>
+      </details>
       <details id="groups">
         <summary>Group a keyword list by app feature</summary>
         <article>
