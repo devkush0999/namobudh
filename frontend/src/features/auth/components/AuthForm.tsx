@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -42,7 +42,7 @@ export function AuthLayout({
             accessibilityRole="button"
             accessibilityLabel={t("Back", "मागे जा")}
             onPress={onBack}
-            style={ui.iconButton}
+            style={[ui.iconButton, authStyles.back]}
           >
             <Glyph name="arrow-back" size={20} />
           </Pressable>
@@ -71,22 +71,33 @@ export function AuthInput({
   label,
   leading,
   trailing,
+  onFocus,
+  onBlur,
   ...props
 }: TextInputProps & {
   label: string;
   leading?: ReactNode;
   trailing?: ReactNode;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={authStyles.field}>
       <Text style={authStyles.label}>{label}</Text>
-      <View style={authStyles.inputRow}>
+      <View style={[authStyles.inputRow, focused && authStyles.inputFocused]}>
         {leading}
         <TextInput
           {...props}
           accessibilityLabel={label}
           placeholderTextColor={colors.placeholder}
           style={authStyles.input}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
         />
         {trailing}
       </View>
@@ -112,6 +123,7 @@ export function AuthButton({
       onPress={onPress}
       style={({ pressed }) => [
         ui.primaryButton,
+        authStyles.primary,
         secondary && authStyles.secondary,
         pressed && { opacity: control.pressedOpacity },
       ]}
@@ -134,7 +146,13 @@ export function AuthError({ message }: { message: string }) {
 }
 
 export const authStyles = StyleSheet.create({
-  page: { flexGrow: 1, padding: spacing.screen, gap: spacing.medium },
+  page: {
+    flexGrow: 1,
+    backgroundColor: colors.white,
+    padding: spacing.screen,
+    gap: spacing.medium,
+  },
+  back: { borderColor: colors.authBorder },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   brand: {
     color: colors.primary,
@@ -143,7 +161,7 @@ export const authStyles = StyleSheet.create({
   },
   intro: { gap: spacing.small, paddingTop: spacing.small },
   title: {
-    color: colors.text,
+    color: colors.splashBackground,
     fontFamily: fontFamily.bold,
     fontSize: fontSize.px26,
     lineHeight: lineHeight.px34,
@@ -176,11 +194,16 @@ export const authStyles = StyleSheet.create({
     minHeight: control.fieldHeight,
     borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: colors.strongBorder,
-    backgroundColor: colors.white,
+    borderColor: colors.authBorder,
+    backgroundColor: colors.authField,
     paddingHorizontal: spacing.medium,
   },
+  inputFocused: {
+    borderColor: colors.authFocus,
+    backgroundColor: colors.white,
+  },
   input: {
+    outlineWidth: 0,
     flex: 1,
     minWidth: 0,
     minHeight: control.fieldHeight,
@@ -197,9 +220,10 @@ export const authStyles = StyleSheet.create({
     textAlign: "center",
     flexShrink: 1,
   },
+  primary: { backgroundColor: colors.splashBackground },
   secondary: {
     backgroundColor: colors.white,
-    borderColor: colors.strongBorder,
+    borderColor: colors.authBorder,
     borderWidth: 1,
     width: "auto",
     flex: 1,

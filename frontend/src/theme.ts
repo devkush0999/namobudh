@@ -1,11 +1,15 @@
 // Shared light theme for the native app and its web preview.
 export const colors = {
-  primary: "#123854",
+  primary: "#063ef6eb",
   splashBackground: "#050F25",
   onboardingTopScrim: "#050F25C9",
   onboardingMidScrim: "#050F2599",
   onboardingGlass: "#123854CC",
   onboardingMark: "#FFFFFF88",
+  authField: "#F6F8FB",
+  authTrack: "#ECF1F7",
+  authBorder: "#B6C4D4",
+  authFocus: "#9A6519",
   text: "#142D40",
   white: "#FFFFFF",
   border: "#E4E2DD",

@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     gap: spacing.xsmall,
     padding: spacing.xsmall,
     borderRadius: radius.control,
-    backgroundColor: colors.mutedSurface,
+    backgroundColor: colors.authTrack,
   },
   method: {
     flex: 1,
@@ -294,8 +294,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: spacing.small,
     borderRadius: radius.control,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.transparent,
   },
-  selected: { backgroundColor: colors.primary },
+  selected: {
+    backgroundColor: colors.splashBackground,
+    borderBottomColor: colors.accent,
+  },
   methodLabel: {
     color: colors.primary,
     fontFamily: fontFamily.semibold,

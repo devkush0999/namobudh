@@ -71,6 +71,7 @@ function Root() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const id = stack[stack.length - 1],
     Page = screens[id];
+  const isAuthScreen = id === "A01" || id === "A02";
   const data = model(id, v),
     { t, title } = data;
   function notify(s: string) {
@@ -221,7 +222,12 @@ function Root() {
   }
   return (
     <Context.Provider value={m}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.border }}>
+      <SafeAreaView
+        style={{
+          flex: 1,
+          backgroundColor: isAuthScreen ? colors.white : colors.border,
+        }}
+      >
         <StatusBar barStyle="dark-content" />
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -230,7 +236,7 @@ function Root() {
             width: "100%",
             maxWidth: id.startsWith("W") ? 1100 : 448,
             alignSelf: "center",
-            backgroundColor: colors.canvas,
+            backgroundColor: isAuthScreen ? colors.white : colors.canvas,
           }}
         >
           <Page key={id} />
