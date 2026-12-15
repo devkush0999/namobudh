@@ -18,3 +18,4 @@ India · 14 December 2026 · Research v1 · Product proposal
 | Approval, corrections, reminders aur family invitations kaise handle honge? | [Rules and acceptance](research/phase-1/rules.md) · [Engineering handoff](research/engineering.md) |
 
 Founder-supplied name **Namo Budha**. HinduGhar ke local programme model ko Buddhist communities ke liye adapt kiya gaya hai. Nagpur, language mix, free access aur rollout research recommendations hain. Koi site affiliation, field result, design approval ya live implementation claim nahi hai.
+# namobudh
