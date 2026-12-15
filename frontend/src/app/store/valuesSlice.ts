@@ -47,7 +47,11 @@ const localSlice = createSlice({
         state.storageIssue = null;
       })
       .addCase(appReset, (state) => {
-        state.values = state.values.lang ? { lang: state.values.lang } : {};
+        const { lang, onboardingVersion } = state.values;
+        state.values = {
+          ...(lang && { lang }),
+          ...(onboardingVersion && { onboardingVersion }),
+        };
       });
   },
 });

@@ -1,3 +1,4 @@
+import { OnboardingScreen } from "./src/features/launch/screens/OnboardingScreen";
 import { LaunchSplashScreen } from "./src/features/launch/screens/LaunchSplashScreen";
 import { colors, fontFamily, fontSize, fontAssets } from "./src/theme";
 import { Provider } from "react-redux";
@@ -54,6 +55,8 @@ function current(): Route {
 function Root() {
   const [fonts, error] = useFonts(fontAssets);
   const [launchComplete, setLaunchComplete] = useState(false);
+  const [initialLinkReady, setInitialLinkReady] = useState(web);
+  const [startTarget, setStartTarget] = useState<Route | null>(null);
   const dispatch = useAppDispatch();
   const ledger = useAppSelector(selectLedger);
   const v = useAppSelector(selectAppValues);
@@ -121,7 +124,10 @@ function Root() {
       .then((url) => {
         if (url && !disposed && !received) follow(url);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!disposed) setInitialLinkReady(true);
+      });
     return () => {
       disposed = true;
       sub.remove();
@@ -145,6 +151,11 @@ function Root() {
       if (web) window.removeEventListener("popstate", sync);
     };
   }, [stack, v.lang]);
+  const readyToOpen = ready && initialLinkReady && (fonts || !!error);
+  useEffect(() => {
+    if (launchComplete && startTarget === null) setStartTarget(id);
+  }, [launchComplete, startTarget, id]);
+
   const m: AppModel = {
     ...data,
     ledger,
@@ -180,11 +191,21 @@ function Root() {
       go("JP05", { seconds: "0", count: "0" }, true);
     },
   };
-  if (!launchComplete || !ready || (!fonts && !error)) {
+  if (!launchComplete || startTarget === null) {
     return (
       <LaunchSplashScreen
         brandFontReady={fonts}
+        readyToOpen={readyToOpen}
         onComplete={setLaunchComplete}
+      />
+    );
+  }
+  if (startTarget === "H01D" && id === "H01D" && v.onboardingVersion !== "1") {
+    return (
+      <OnboardingScreen
+        en={data.en}
+        onLanguage={() => set({ lang: data.en ? "mr" : "en" })}
+        onComplete={() => set({ onboardingVersion: "1" })}
       />
     );
   }

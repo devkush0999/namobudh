@@ -14,6 +14,7 @@
 | Date | Batch and routes | Changes and evidence | Native or other gaps | Resume with |
 | --- | --- | --- | --- | --- |
 | 15 Dec 2026 | Baseline | Guidebook records all routes and links to the current code. | Physical-device verification is pending. | A1 / JP01 |
-| 15 Dec 2026 | Launch splash | Added startup artwork and a brief handoff to Home or the incoming route. The splash sits before the existing route registry. | Check the system-to-app transition in Android and iOS release builds. | A1 / JP01 |
+| 15 Dec 2026 | Launch splash | Added startup artwork before the route registry. Android, iOS and web exports and the 214-screen browser suite passed. Checked 320 px and 390 px with visual inspection and successful handoff to Home and Library. | Check the system-to-app transition in Android and iOS release builds. | A1 / JP01 |
+| 15 Dec 2026 | Animated launch and onboarding | Added splash entrance and exit, four bilingual product slides, horizontal paging, Back, Continue, Skip and a versioned completion flag. Checked browser widths 320 px and 390 px, reduced motion, returning users and direct Library startup. | Confirm native animations and touch gestures on Android and iOS. | A1 / JP01 |
 
 Append a row after each completed session. Keep known gaps specific to the route and platform. Mark a result as browser verified or device verified only after running that check. If a batch spans multiple sessions, record its last verified route and next unchecked route here.

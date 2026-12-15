@@ -17,13 +17,14 @@ try {
     if (m.type() === "error") console.log(current, m.text().slice(0, 125));
   });
   const root = path.resolve("dist");
-  await page.route("http://localhost/**", async (route) => {
+  const serveExport = async (route) => {
     const p = decodeURIComponent(new URL(route.request().url()).pathname);
     const file = path.resolve(root, "." + (p === "/" ? "/index.html" : p));
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file))
       return route.abort();
     return route.fulfill({ path: file });
-  });
+  };
+  await page.route("http://localhost/**", serveExport);
   const test = (id) => page.getByTestId(id);
   async function open(id) {
     current = id;
@@ -44,6 +45,37 @@ try {
     .getByRole("heading", { name: "Namo Budha" })
     .waitFor();
   await test("startup-splash").waitFor({ state: "detached" });
+  await test("onboarding").waitFor();
+  await page.getByRole("heading", { name: "नामजपासाठी वेळ काढा" }).waitFor();
+  await click("onboarding-language");
+  await page
+    .getByRole("heading", { name: "Make time for Naam Jaap" })
+    .waitFor();
+  await click("onboarding-next");
+  await page.getByRole("heading", { name: "Learn with Babasaheb" }).waitFor();
+  await page.getByRole("button", { name: "Previous slide" }).click();
+  await page
+    .getByRole("heading", { name: "Make time for Naam Jaap" })
+    .waitFor();
+  // Exercise horizontal scrolling independently of the Continue control.
+  await test("onboarding-pager").hover();
+  await page.mouse.wheel(390, 0);
+  await page.getByRole("heading", { name: "Learn with Babasaheb" }).waitFor();
+  await click("onboarding-next");
+  await page
+    .getByRole("heading", { name: "Connect with your village" })
+    .waitFor();
+  await click("onboarding-next");
+  await page.getByRole("heading", { name: "Find local services" }).waitFor();
+  await click("onboarding-language");
+  assert.match(await test("onboarding-progress").innerText(), /४/);
+  await click("onboarding-next");
+  await page.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem("namo.native.v1"))?.v
+        ?.onboardingVersion === "1",
+  );
+  await page.reload();
   await test("screen-H01D").waitFor({ timeout: 10000 });
   for (const lang of ["mr", "en"]) {
     await page.evaluate(() => document.fonts.ready);
@@ -359,8 +391,29 @@ try {
     );
   });
   assert.deepEqual(errors, []);
+  const fresh = await browser.newPage({
+    viewport: { width: 320, height: 600 },
+    reducedMotion: "reduce",
+  });
+  await fresh.route("http://localhost/**", serveExport);
+  await fresh.goto("http://localhost/#B03");
+  await fresh.getByTestId("screen-B03").waitFor();
+  assert.equal(await fresh.getByTestId("onboarding").count(), 0);
+  await fresh.goto("http://localhost/");
+  await fresh.reload();
+  await fresh.getByTestId("onboarding").waitFor();
+  assert.equal(
+    await fresh.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await fresh.getByTestId("onboarding-skip").click();
+  await fresh.getByTestId("screen-H01D").waitFor();
+  await fresh.reload();
+  await fresh.getByTestId("screen-H01D").waitFor();
+  assert.equal(await fresh.getByTestId("onboarding").count(), 0);
+  await fresh.close();
   console.log(
-    "Interactions, persistence, legacy Redux hydration and reset passed",
+    "Interactions, persistence, legacy Redux hydration, reset and onboarding passed",
   );
 } finally {
   await browser.close();

@@ -21,7 +21,6 @@
         }
       ],
       "expo-notifications",
-      "expo-splash-screen",
       [
         "expo-splash-screen",
         {
