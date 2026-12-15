@@ -1,0 +1,20 @@
+# Namo Budha pillars
+
+Baseline from the mobile audit on 15 December 2026. Complete the mobile frontend and verify its core journeys on Android and iOS before starting backend development. The website stays on Vercel. The backend is planned for Oracle Cloud.
+
+| Pillar | Current state | What to verify or complete |
+| --- | --- | --- |
+| 01 · Mobile foundation and profile | Expo TypeScript, English and Marathi, navigation, profile, preferences and website deep-link handling are implemented. Authentication uses a demo OTP. | Verify onboarding, returning users, language persistence, back navigation and deep links on phones. Cover empty, error and permission states. |
+| 02 · Naam Jaap and Vandana | Counter, timer, pause and resume, history, streaks, speech and local reminder logic are implemented. | Check offline use, interruption and restart recovery, speech availability and notification delivery on phones. |
+| 03 · Education and Babasaheb | Lessons, quizzes, reading guides, bookmarks and original PDF links are implemented. | Review the starter content in both languages and verify saved progress, offline behavior and unavailable external links. |
+| 04 · Community and village events | Posts, comments, draft and approval flows, event creation, joining and saving work with local data. | Verify the organiser and participant journeys. Audit unfinished family, committee and staff routes, and decide which belong in the first release. |
+| 05 · Business and local services | Listing creation, photos, search, enquiries and replies work with local data. | Verify the provider and requester journeys, empty results, photo permission denial and changes to listings. |
+| 06 · Mobile QA and Expo delivery | 107 screen components. Fresh Android, iOS and web exports passed. Chrome reported 214 English and Marathi screen renders and passed interaction and persistence checks. | Confirm EAS project linkage. Build installable previews and run physical-device checks for permissions, accessibility, resume behavior and deep links. |
+| 07 · Website, SEO and outreach | Public website, bilingual blog, tools, and email and WhatsApp contact are live. The editorial studio runs locally. | Track website work here, including the web-to-app journey and publication status. |
+| 08 · Backend and production integration | Planned for Oracle Cloud. Mobile community and business flows currently use local data. | Start after the mobile frontend is signed off. Define API contracts from the verified flows, then implement authentication, PostgreSQL, multi-user records, permissions and delivery. |
+
+## How to update this
+
+Start with one index. Create a separate page for a pillar when its notes outgrow the table. Record what works, how it was verified, what remains, and which decisions were made. Mark sample, local, browser-tested, device-tested and live behavior separately so later sessions know what each check proves.
+
+[Expo setup](../frontend/README.md) · [Screen inventory](../research/phase-1/screens.csv) · [Product research](../research/phase-1/launch.md) · [Proposed backend contract](../research/phase-1/build.md) · [Website publishing](../website/README.md)
