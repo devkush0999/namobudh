@@ -13,7 +13,6 @@ import {
 } from "./model";
 
 const required: Partial<Record<Route, [number, number[]]>> = {
-  A01: [1, [0]],
   S02: [1, [0, 1]],
   D03: [1, [0]],
   E06: [1, [0]],
@@ -113,13 +112,6 @@ export function follow(m: AppModel, to: string, n: number) {
     });
   if (id === "VB01" && n === 13) return go("BL03", { provider: "1" });
   if (id === "VB02" && to === "VB03") changes.localPerson = String(n);
-  if (id === "A01" && n === 1 && !/^[6-9]\d{9}$/.test(latin(read(0))))
-    return invalid();
-  if (id === "A02" && n === 1) {
-    if (fields.A02.map((_, i) => latin(read(i))).join("") !== "482916")
-      return notify(t("Demo code · 482916", "नमुना कोड · ४८२९१६"));
-    changes.signed = "1";
-  }
   if (id === "P01" && n === 1 && v.signed === "1") return go("P03");
   if (id === "P03" && n === 1) changes.signed = "0";
   if (id === "P03" && n === 2)
@@ -336,8 +328,6 @@ export function press(m: AppModel, i: number) {
     void task.catch(() => notify(message));
   }
   switch (id) {
-    case "A02":
-      return notify(t("Demo code · 482916", "नमुना कोड · ४८२९१६"));
     case "B04":
       void Linking.openURL(guides[Number(v.guideIndex || 0)].url).catch(() =>
         notify(t("Could not open the original", "मूळ ग्रंथ उघडता आला नाही")),

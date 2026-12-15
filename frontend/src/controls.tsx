@@ -498,8 +498,7 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
         </Modal>
       </>
     );
-  const numeric =
-    ["number", "tel"].includes(f.type) || m.id === "A02" || f.key === "evCap";
+  const numeric = ["number", "tel"].includes(f.type) || f.key === "evCap";
   return (
     <TextInput
       testID={"field-" + index}
@@ -519,7 +518,6 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
             ? "email-address"
             : "default"
       }
-      selectTextOnFocus={m.id === "A02"}
       multiline={f.type === "textarea"}
       onSubmitEditing={() => {
         if (m.id.startsWith("H"))

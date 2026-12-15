@@ -213,9 +213,64 @@ try {
   await page.getByText("Save profile", { exact: true }).click();
   await open("BL01");
   assert.match(await page.innerText("body"), /New provider/);
-  await open("A01");
-  await link(1, "A02");
+  // Bilingual render checks above include both auth routes. Activity below
+  // verifies the demo journeys in English and credential validation.
+  await open("P01");
+  await link(1, "A01");
+  await click("auth-email-submit");
+  await page
+    .getByText("Enter a valid email address.", { exact: true })
+    .waitFor();
+  await click("auth-email-mode");
+  await test("auth-email").fill("demo@example.com");
+  await test("auth-password").fill("sample-password");
+  await test("auth-confirm-password").fill("different-password");
+  await click("auth-email-submit");
+  await page
+    .getByText("The passwords need to match.", { exact: true })
+    .waitFor();
+  await test("auth-confirm-password").fill("sample-password");
+  await click("auth-email-submit");
+  await test("screen-P01").waitFor();
+  await link(1, "P03");
   await link(1, "P01");
+  await link(1, "A01");
+  await test("auth-email").fill("demo@example.com");
+  await test("auth-password").fill("sample-password");
+  await click("auth-email-submit");
+  await test("screen-P01").waitFor();
+  for (const [provider, label] of [
+    ["google", "Google"],
+    ["apple", "Apple"],
+  ]) {
+    await open("A01");
+    await click("auth-" + provider);
+    await page
+      .getByText("Try the " + label + " sign-in preview?", { exact: false })
+      .waitFor();
+    await page.getByText("Confirm", { exact: true }).click();
+    await test("screen-P01").waitFor();
+  }
+  await open("A01");
+  await page.setViewportSize({ width: 320, height: 720 });
+  await click("auth-method-phone");
+  await click("link-1");
+  await page
+    .getByText("Enter a valid 10-digit Indian mobile number.", { exact: true })
+    .waitFor();
+  await test("auth-phone").fill("9876543210");
+  await link(1, "A02");
+  await page.getByText(/••••••3210/).waitFor();
+  await test("auth-otp").fill("123456");
+  await click("link-1");
+  await page
+    .getByText("Enter the six-digit demo code to continue.", { exact: true })
+    .waitFor();
+  await click("auth-show-code");
+  await page.getByText("Demo code · 482916", { exact: true }).waitFor();
+  await test("auth-otp").fill("४८२९१६");
+  await link(1, "P01");
+  await page.setViewportSize({ width: 390, height: 844 });
   await open("ED02");
   await link(4, "ED03");
   assert.match(await page.innerText("body"), /Five Precepts/);

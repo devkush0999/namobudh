@@ -184,14 +184,12 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {["A01", "A02", "W01"].includes(id) && (
+        {id === "W01" && (
           <Text style={[s.text, s.notice]}>
-            {id === "A02"
-              ? t("Demo code · 482916", "नमुना कोड · ४८२९१६")
-              : t(
-                  "Preview · Use sample details only",
-                  "नमुना · फक्त नमुना माहिती वापरा",
-                )}
+            {t(
+              "Preview · Use sample details only",
+              "नमुना · फक्त नमुना माहिती वापरा",
+            )}
           </Text>
         )}
         {id === "N01" && <Notices />}

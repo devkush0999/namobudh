@@ -1,3 +1,4 @@
+import { useApp } from "../../../model";
 import { colors } from "../../../theme";
 import { ProfileEditor } from "../../../Activity";
 import { View } from "react-native";
@@ -5,6 +6,7 @@ import { SvgXml } from "react-native-svg";
 import { ui } from "../../../styles";
 import { Screen, Copy, Action, Glyph } from "../../../components";
 export default function ProfileScreen() {
+  const { t, v } = useApp();
   return (
     <Screen tabs>
       <View style={ui.page}>
@@ -40,7 +42,14 @@ export default function ProfileScreen() {
               <Glyph name="login" size={16} color={colors.white} />
               <Copy
                 style={ui.flexOnPrimary}
-                value={"मोबाईल क्रमांकाने साइन इन करा"}
+                value={
+                  v.signed === "1"
+                    ? t("My account", "माझे खाते")
+                    : t(
+                        "Sign in or create an account",
+                        "साइन इन करा किंवा खाते तयार करा",
+                      )
+                }
               />
             </Action>
           </View>

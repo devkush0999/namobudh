@@ -25,7 +25,7 @@ The exports are Metro bundles. Signed APK and IPA packages require separate buil
 - Try Chanting → Three Refuges → Start. Tap the counter, undo, pause, resume and finish. History shows local sessions from the last seven days.
 - Use Education to explore the three short Dhamma lessons, reader settings, quiz and study guides.
 - Create an event or business listing, preview it and submit it for local review. Under Profile → Village moderation, approve the corresponding item. Open Village events or Business to see the local entry.
-- Use sample details only. Demo OTP is 482916. To clear the demo, go to Profile → Account and privacy → Delete and confirm.
+- From Profile, try the email sign-in or account creation, Google or Apple preview, or Indian mobile number and OTP. Use sample details. Demo OTP is 482916. To clear the demo, go to Profile → Account and privacy → Delete and confirm.
 
 ## Architecture and boundaries
 

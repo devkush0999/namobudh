@@ -36,7 +36,7 @@ Start backend work after mobile frontend sign-off. Use the verified user journey
 
 | Route | Updated screen | Change |
 | --- | --- | --- |
-| A01 and A02 | Phone entry and verification | Clear demo wording, balanced OTP fields and shared action sizing. |
+| A01 and A02 | Authentication entry and mobile verification | Email sign-in and registration, Google and Apple previews, and Indian mobile OTP. The finish action sets the local demo membership flag. Passwords and codes stay in component state. The phone draft uses an excluded route key. |
 | B02 | Life Journey | Aligned timeline markers and a rail for milestones. |
 | B03 | Library | Search field fits the available width, filters wrap, empty state explains how to recover. |
 

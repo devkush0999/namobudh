@@ -1,4 +1,4 @@
-import PhoneEntryScreen from "./features/auth/screens/PhoneEntryScreen";
+import AuthEntryScreen from "./features/auth/screens/AuthEntryScreen";
 import VerifyPhoneScreen from "./features/auth/screens/VerifyPhoneScreen";
 import BabasahebHomeScreen from "./features/babasaheb/screens/BabasahebHomeScreen";
 import LifeJourneyScreen from "./features/babasaheb/screens/LifeJourneyScreen";
@@ -106,7 +106,7 @@ import StaffPermissionsScreen from "./features/staff/screens/StaffPermissionsScr
 import AuditLogScreen from "./features/staff/screens/AuditLogScreen";
 import PilotOutcomesScreen from "./features/staff/screens/PilotOutcomesScreen";
 export const screens = {
-  A01: PhoneEntryScreen,
+  A01: AuthEntryScreen,
   A02: VerifyPhoneScreen,
   B01: BabasahebHomeScreen,
   B02: LifeJourneyScreen,

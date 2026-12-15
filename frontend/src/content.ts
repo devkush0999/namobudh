@@ -329,7 +329,6 @@ export function copy(m: AppModel, s: string, name?: string) {
     return v.profileName;
   if (id === "P01" && v.signed === "1") {
     if (s === "अतिथी वापरकर्ता") return t("Demo member", "नमुना सदस्य");
-    if (s.startsWith("मोबाईल क्रमांकाने")) return t("My account", "माझे खाते");
   }
   if (id === "E01" && name === "reminderText" && v.reminder)
     return t("Reminder active", "स्मरणपत्र सक्रिय");
