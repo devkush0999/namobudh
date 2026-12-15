@@ -23,13 +23,13 @@ import { ui } from "../../../styles";
 export function AuthLayout({
   title,
   detail,
-  icon,
+  note,
   onBack,
   children,
 }: {
   title: string;
-  detail: string;
-  icon: "lock-outline" | "verified-user";
+  detail?: string;
+  note?: string;
   onBack: () => void;
   children: ReactNode;
 }) {
@@ -49,21 +49,16 @@ export function AuthLayout({
           <Text style={authStyles.brand}>Namo Budha</Text>
         </View>
         <View style={authStyles.intro}>
-          <View style={authStyles.emblem}>
-            <Glyph name={icon} size={26} />
-          </View>
           <Text accessibilityRole="header" style={authStyles.title}>
             {title}
           </Text>
-          <Text style={authStyles.body}>{detail}</Text>
-        </View>
-        <View style={authStyles.notice}>
-          <Glyph name="info-outline" size={17} />
+          {detail && <Text style={authStyles.body}>{detail}</Text>}
           <Text style={authStyles.note}>
-            {t(
-              "Demo preview. Use sample details. No data is sent to an authentication service.",
-              "नमुना आवृत्ती. नमुना माहिती वापरा. कोणत्याही पडताळणी सेवेकडे माहिती पाठवली जात नाही.",
-            )}
+            {note ??
+              t(
+                "Demo · Use sample details.",
+                "नमुना · उदाहरणातील माहिती वापरा.",
+              )}
           </Text>
         </View>
         {children}
@@ -103,13 +98,11 @@ export function AuthButton({
   label,
   onPress,
   secondary,
-  icon,
   testID,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
-  icon?: ReactNode;
   testID?: string;
 }) {
   return (
@@ -123,7 +116,6 @@ export function AuthButton({
         pressed && { opacity: control.pressedOpacity },
       ]}
     >
-      {icon}
       <Text
         style={[authStyles.buttonText, secondary && authStyles.secondaryText]}
       >
@@ -142,7 +134,7 @@ export function AuthError({ message }: { message: string }) {
 }
 
 export const authStyles = StyleSheet.create({
-  page: { flexGrow: 1, padding: spacing.screen, gap: spacing.large },
+  page: { flexGrow: 1, padding: spacing.screen, gap: spacing.medium },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   brand: {
     color: colors.primary,
@@ -150,14 +142,6 @@ export const authStyles = StyleSheet.create({
     fontSize: fontSize.px22,
   },
   intro: { gap: spacing.small, paddingTop: spacing.small },
-  emblem: {
-    width: control.primaryHeight,
-    height: control.primaryHeight,
-    borderRadius: radius.card,
-    backgroundColor: colors.accentSurface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   title: {
     color: colors.text,
     fontFamily: fontFamily.bold,
@@ -171,13 +155,12 @@ export const authStyles = StyleSheet.create({
     lineHeight: lineHeight.px21,
     flexShrink: 1,
   },
-  card: {
-    backgroundColor: colors.white,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: spacing.large,
-    gap: spacing.medium,
+  form: { gap: spacing.small },
+  linkRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: spacing.medium,
   },
   field: { gap: spacing.xsmall },
   label: {
@@ -218,16 +201,14 @@ export const authStyles = StyleSheet.create({
     backgroundColor: colors.white,
     borderColor: colors.strongBorder,
     borderWidth: 1,
+    width: "auto",
+    flex: 1,
+    minHeight: control.touchTarget,
+    paddingHorizontal: spacing.small,
   },
   secondaryText: { color: colors.primary },
-  notice: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.small,
-  },
   note: {
     color: colors.mutedText,
-    flex: 1,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.px12,
     lineHeight: lineHeight.px20,

@@ -105,13 +105,8 @@ export default function AuthEntryScreen() {
       title={
         creating && method === "email"
           ? t("Create an account", "खाते तयार करा")
-          : t("Welcome to Namo Budha", "नमो बुद्धमध्ये स्वागत")
+          : t("Sign in", "साइन इन करा")
       }
-      detail={t(
-        "Sign in to access your profile and saved activity.",
-        "प्रोफाइल आणि जतन केलेले उपक्रम पाहण्यासाठी साइन इन करा.",
-      )}
-      icon="lock-outline"
       onBack={() => go("P01", { "A01.phone": "", "A01.method": "" })}
     >
       <View style={styles.methods}>
@@ -126,11 +121,6 @@ export default function AuthEntryScreen() {
               onPress={() => switchMethod(item)}
               style={[styles.method, active && styles.selected]}
             >
-              <Glyph
-                name={item === "email" ? "mail-outline" : "phone-iphone"}
-                size={16}
-                color={active ? colors.white : colors.primary}
-              />
               <Text
                 style={[styles.methodLabel, active && styles.selectedLabel]}
               >
@@ -142,7 +132,7 @@ export default function AuthEntryScreen() {
           );
         })}
       </View>
-      <View style={authStyles.card}>
+      <View style={authStyles.form}>
         {method === "phone" ? (
           <>
             <AuthInput
@@ -160,12 +150,6 @@ export default function AuthEntryScreen() {
               returnKeyType="go"
               onSubmitEditing={submit}
             />
-            <Text style={authStyles.body}>
-              {t(
-                "Use a sample Indian mobile number to try the OTP flow.",
-                "OTP चा प्रवाह वापरून पाहण्यासाठी नमुना भारतीय मोबाईल क्रमांक टाका.",
-              )}
-            </Text>
           </>
         ) : (
           <>
@@ -241,8 +225,8 @@ export default function AuthEntryScreen() {
             method === "phone"
               ? t("Continue to OTP", "OTP कडे जा")
               : creating
-                ? t("Create demo account", "नमुना खाते तयार करा")
-                : t("Sign in to demo", "नमुना खात्यात साइन इन करा")
+                ? t("Create account", "खाते तयार करा")
+                : t("Sign in", "साइन इन करा")
           }
           onPress={submit}
         />
@@ -261,27 +245,24 @@ export default function AuthEntryScreen() {
           >
             <Text style={authStyles.linkText}>
               {creating
-                ? t("Already have an account? Sign in", "खाते आहे? साइन इन करा")
-                : t("New here? Create an account", "नवीन आहात? खाते तयार करा")}
+                ? t("Sign in instead", "साइन इन करा")
+                : t("Create an account", "खाते तयार करा")}
             </Text>
           </Pressable>
         )}
       </View>
       {method === "email" && (
         <View style={styles.providers}>
-          <Text style={styles.providerHeading}>
-            {t("Try another sign-in method", "साइन इनचा दुसरा मार्ग वापरून पहा")}
-          </Text>
           <AuthButton
             testID="auth-google"
             secondary
-            label={t("Continue with Google", "Google सह पुढे जा")}
+            label={"Google"}
             onPress={() => previewProvider("Google")}
           />
           <AuthButton
             testID="auth-apple"
             secondary
-            label={t("Continue with Apple", "Apple सह पुढे जा")}
+            label={"Apple"}
             onPress={() => previewProvider("Apple")}
           />
         </View>
@@ -322,11 +303,5 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   selectedLabel: { color: colors.white },
-  providers: { gap: spacing.small },
-  providerHeading: {
-    color: colors.mutedText,
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.px13,
-    textAlign: "center",
-  },
+  providers: { flexDirection: "row", gap: spacing.small },
 });

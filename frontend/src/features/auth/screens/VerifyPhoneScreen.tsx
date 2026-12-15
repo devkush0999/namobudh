@@ -50,10 +50,10 @@ export default function VerifyPhoneScreen() {
               "पडताळणी सुरू करण्यासाठी मोबाईल क्रमांक टाका.",
             )
       }
-      icon="verified-user"
+      note={t("Demo · No SMS is sent.", "नमुना · एसएमएस पाठवला जात नाही.")}
       onBack={editNumber}
     >
-      <View style={authStyles.card}>
+      <View style={authStyles.form}>
         {hasPhone ? (
           <>
             <AuthInput
@@ -81,6 +81,10 @@ export default function VerifyPhoneScreen() {
                 {t("Demo code", "नमुना कोड")} · {demoCode}
               </Text>
             )}
+          </>
+        ) : null}
+        <View style={authStyles.linkRow}>
+          {hasPhone && (
             <Pressable
               testID="auth-show-code"
               accessibilityRole="button"
@@ -93,20 +97,20 @@ export default function VerifyPhoneScreen() {
                   : t("Show demo code", "नमुना कोड पहा")}
               </Text>
             </Pressable>
-          </>
-        ) : null}
-        <Pressable
-          testID="link-0"
-          accessibilityRole="button"
-          onPress={editNumber}
-          style={authStyles.link}
-        >
-          <Text style={authStyles.linkText}>
-            {hasPhone
-              ? t("Change mobile number", "मोबाईल क्रमांक बदला")
-              : t("Enter mobile number", "मोबाईल क्रमांक टाका")}
-          </Text>
-        </Pressable>
+          )}
+          <Pressable
+            testID="link-0"
+            accessibilityRole="button"
+            onPress={editNumber}
+            style={authStyles.link}
+          >
+            <Text style={authStyles.linkText}>
+              {hasPhone
+                ? t("Change mobile number", "मोबाईल क्रमांक बदला")
+                : t("Enter mobile number", "मोबाईल क्रमांक टाका")}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </AuthLayout>
   );
