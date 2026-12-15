@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import { Screen, Copy, Photo, Action, Glyph, Shade } from "../components";
@@ -17,6 +18,7 @@ export default function VG01() {
           </Action>
         </View>
         <View style={ui.contentLarge}>
+          <Entries />
           <View style={ui.s220}>
             <Photo
               index={2}

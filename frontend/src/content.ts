@@ -1,3 +1,4 @@
+import { guideText } from "./library";
 import { clock, fields, type AppModel } from "./model";
 export function visible(m: AppModel, name: string, search = "") {
   const { id, v, value, tr } = m;
@@ -44,7 +45,8 @@ export function visible(m: AppModel, name: string, search = "") {
       tr(search);
     if (term && !haystack.toLowerCase().includes(term)) return false;
   }
-  if (name.startsWith("book")) return !tab || !i;
+  if (name.startsWith("book"))
+    return !tab || v[(tab === 1 ? "savedGuide" : "reading") + i] === "1";
   if (name.startsWith("circle")) return !tab || !i;
   if (name.startsWith("vihara")) return !tab || i === [0, 0, 1, 3][tab];
   if (name.startsWith("provider"))
@@ -113,7 +115,26 @@ export function copy(m: AppModel, s: string, name?: string) {
     count,
     seconds,
   } = m;
-  if (id === "H01D" && s === "सोनगाव · नागपूर" && v.village === "2")
+  if (id === "B04") return guideText(m, s);
+  if (id === "B03" && s.startsWith("जतन केलेले"))
+    return (
+      t("Saved", "जतन केलेले") +
+      " (" +
+      digits([0, 1, 2].filter((i) => v["savedGuide" + i] === "1").length) +
+      ")"
+    );
+  if (id === "B03" && s.startsWith("पृष्ठ ३०६"))
+    return t("Start at page 306", "पृष्ठ ३०६ पासून वाचा");
+  if (id === "P02" && s === "सध्या सुरू आहे")
+    return t("Manage on your phone", "फोनवर व्यवस्थापित करा");
+  if (id === "P02" && s.startsWith("दर शनिवारी"))
+    return t(
+      "Saturdays at 6 PM local time",
+      "दर शनिवारी सायं. ६ वाजता स्थानिक वेळ",
+    );
+  if (id === "E03" && s.startsWith("सध्याच्या डिव्हाइसवर"))
+    return t("Reminder preference saved", "स्मरणपत्राची पसंती जतन केली");
+  if (s === "सोनगाव · नागपूर" && v.village === "2")
     return t("Songaon · Hingna", "सोनगाव · हिंगणा");
   if (id === "BL02") {
     const first = v.reverse === "1" ? 1 : 0;
@@ -304,6 +325,8 @@ export function copy(m: AppModel, s: string, name?: string) {
     if (s.startsWith("विशेषता") || s.startsWith("कपडे दुरुस्ती"))
       return n === 3 ? display("VB04", 2) : job;
   }
+  if (id === "P01" && s === "अतिथी वापरकर्ता" && v.profileName)
+    return v.profileName;
   if (id === "P01" && v.signed === "1") {
     if (s === "अतिथी वापरकर्ता") return t("Demo member", "नमुना सदस्य");
     if (s.startsWith("मोबाईल क्रमांकाने")) return t("My account", "माझे खाते");

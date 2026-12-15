@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import { Screen, Copy, Photo, Action, Glyph, Field, Slot } from "../components";
@@ -69,6 +70,7 @@ export default function BL01() {
                 <Copy style={ui.s78} value={"माझी चौकशी पहा"} />
               </Action>
             </View>
+            <Entries />
             <Slot
               name="provider0"
               search={"सुनीता टेलर्स आज उपलब्ध शिंपी • दुकान • सोनगाव"}

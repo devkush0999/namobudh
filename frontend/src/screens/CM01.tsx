@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import { Screen, Copy, Photo, Action, Glyph, Shade, Slot } from "../components";
@@ -18,6 +19,7 @@ export default function CM01() {
           </Action>
         </View>
         <View style={ui.content}>
+          <Entries />
           <View style={ui.s220}>
             <Photo
               index={11}

@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { readPhoto, storePhoto } from "./media";
+import { alerts } from "./reminders";
+import {
+  useEffect,
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Image,
   Modal,
@@ -110,7 +118,10 @@ async function selectPhoto(m: ReturnType<typeof useApp>, key: string) {
       mediaTypes: ["images"],
       quality: 0.8,
     });
-    if (!result.canceled) m.set({ [key]: result.assets[0].uri });
+    if (!result.canceled) {
+      const a = result.assets[0];
+      m.set({ [key]: await storePhoto(a.uri, a.width, a.height) });
+    }
   } catch {
     m.notify(m.t("Unable to select image", "चित्र निवडता आले नाही"));
   }
@@ -134,6 +145,39 @@ export function ChangePhoto({ index }: { index: number }) {
     </Pressable>
   );
 }
+function usePhoto(key?: string) {
+  const [uri, set] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    set(null);
+    if (key)
+      readPhoto(key)
+        .then((x) => {
+          if (live) set(x);
+        })
+        .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return uri;
+}
+export function StoredPhoto({
+  source,
+  label,
+}: {
+  source: string;
+  label: string;
+}) {
+  const uri = usePhoto(source);
+  return uri ? (
+    <Image
+      source={{ uri }}
+      accessibilityLabel={label}
+      style={{ height: 110, borderRadius: 12, flex: 1 }}
+    />
+  ) : null;
+}
 export function Photo({
   style,
   index,
@@ -153,7 +197,9 @@ export function Photo({
         : "business") +
     index;
   const picker = ["VB04", "VE04", "BL02"].includes(m.id);
-  const uri = picker || ["VE05", "VB06"].includes(m.id) ? m.v[key] : undefined;
+  const uri = usePhoto(
+    picker || ["VE05", "VB06"].includes(m.id) ? m.v[key] : undefined,
+  );
   if (m.id === "T01" && m.v.vihara) index = [8, 10, 13, 14][Number(m.v.vihara)];
   const picture = (
     <Image
@@ -265,12 +311,34 @@ export function Toggle({
       accessibilityLabel={m.tr(label)}
       trackColor={{ true: "#123854", false: "#C8C6C1" }}
       value={(m.v[key] ?? String(initial)) === "true"}
-      onValueChange={(on) => m.set({ [key]: String(on) })}
+      onValueChange={(on) =>
+        key === "JP05.switch0"
+          ? alerts(m, key, String(on))
+          : m.set({ [key]: String(on) })
+      }
     />
   );
 }
 function check(m: ReturnType<typeof useApp>, index: number) {
   const f = fields[m.id][index];
+  if (m.id === "P02")
+    return alerts(
+      m,
+      index === 0 ? "P02.0" : "P02.1",
+      String(m.value(m.id, index) !== "true"),
+    );
+  if (m.id === "VE03")
+    return alerts(
+      m,
+      (["eventAlert0", "eventAlert1", "eventAlert2"] as const)[
+        Number(m.v.event || 0)
+      ],
+      String(m.value(m.id, index) !== "true"),
+    );
+  if (m.id === "VB05" && index === 5)
+    return m.notify(
+      m.t("Business phone sharing is disabled", "व्यवसाय क्रमांक दाखवणे बंद आहे"),
+    );
   if (f.type === "radio") m.set({ [m.id + ".radio"]: String(index) });
   else m.set({ [m.id + "." + f.key]: String(m.value(m.id, index) !== "true") });
 }

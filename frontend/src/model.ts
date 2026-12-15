@@ -55,6 +55,7 @@ export function model(id: Route, v: Values) {
   const lang = language(v.lang === "en");
   const { tr, t } = lang;
   function value(route: Route, index: number) {
+    if (route === "VE03") return v["eventAlert" + (v.event || 0)] || "false";
     const spec = fields[route][index];
     if (!spec) return "";
     if (spec.type === "radio")
@@ -108,7 +109,8 @@ export function model(id: Route, v: Values) {
     seconds,
   };
 }
-export interface AppModel extends ReturnType<typeof model> {
+import type { Records } from "./records";
+export interface AppModel extends ReturnType<typeof model>, Records {
   set: (changes: Values) => void;
   go: (to: Route, changes?: Values, replace?: boolean) => void;
   back: () => void;
@@ -130,7 +132,7 @@ export const persisted = (v: Values) =>
   Object.fromEntries(
     Object.entries(v).filter(
       ([key]) =>
-        !/^(A0|W0|F0|M0|G0|S0|BL0|VB07|CM04|D03|E06|photo|image|query|dialog|shared)/.test(
+        !/^(A0|W0|F0|M0|G0|S0|BL0|VB07|CM04|D03|E06|image|query|dialog|shared)/.test(
           key,
         ),
     ),

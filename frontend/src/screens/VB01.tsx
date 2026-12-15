@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import { Screen, Copy, Photo, Action, Glyph, Field, Slot } from "../components";
@@ -17,6 +18,7 @@ export default function VB01() {
           </Action>
         </View>
         <View style={ui.contentLarge}>
+          <Entries />
           <View style={ui.section}>
             <View style={ui.s70}>
               <Glyph name="search" size={18} color="#496176" />

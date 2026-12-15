@@ -1,3 +1,6 @@
+import { alerts } from "./reminders";
+import { guides } from "./library";
+import { start, submit } from "./records";
 import { Linking, Share } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import {
@@ -53,11 +56,23 @@ export function follow(m: AppModel, to: string, n: number) {
   )
     return invalid();
   const changes: Values = {};
+  if (to === "B04") {
+    const index = id === "B03" ? Math.max(0, n - 2) : 0;
+    changes.guideIndex = String(index);
+    changes["reading" + index] = "1";
+  }
   if (to === "E05") changes.shared = id;
   if (id === "E05" && isRoute(v.shared)) return go(v.shared);
   if (id === "ED02" && to === "ED03")
     changes.study = n === 3 ? "1" : n === 4 ? "3" : "2";
-  if (id === "ED04" && n === 1) changes.done2 = "1";
+  if (id === "ED04" && n === 1) {
+    if (v.answer !== "1")
+      return notify(
+        t("Choose the correct answer first", "प्रथम योग्य उत्तर निवडा"),
+      );
+    changes.done2 = "1";
+  }
+  if (id === "ED03" && to === "ED04") changes.answer = "";
   if (id === "VB01" && to === "VB02" && n !== 4)
     return go("BL01", {
       "BL01.0":
@@ -125,8 +140,12 @@ export function follow(m: AppModel, to: string, n: number) {
     return go("JP01", { count: "0", seconds: "0", discard: "0" }, true);
   if (id === "VE04" && n === 1 && read(6) && !/^[1-9]\d*$/.test(latin(read(6))))
     return invalid();
-  if (id === "VE05" && n === 3) changes.eventReview = "pending";
-  if (id === "VB06" && n === 3) changes.businessReview = "pending";
+  if (id === "VE05" && n === 3) return submit(m, "event");
+  if (id === "VB06" && n === 3) return submit(m, "business");
+  if (to === "VE04" && id !== "VE05") return start(m, "event");
+  if (to === "VB04" && !["VB05", "VB06"].includes(id))
+    return start(m, "business");
+  if (to === "CM04") return start(m, "post");
   if (id === "VG02" && n) changes.village = String(n);
   if (to === "VE02" && id !== "VE03")
     changes.event = id === "VE01" ? String(n - 2) : "0";
@@ -143,8 +162,18 @@ export function follow(m: AppModel, to: string, n: number) {
   if (id === "S01" && to === "T01") changes.vihara = String(n - 1);
   if (id === "T02" && n === 1) changes.follow = "1";
   if (id === "T03" && n === 1) changes.follow = "0";
-  if (id === "E02" && n === 1) changes.reminder = v["E02.radio"] || "1";
-  if (id === "E03" && n === 2) changes.reminder = "";
+  if (id === "E02" && n === 1)
+    return alerts(m, "reminder", v["E02.radio"] || "1", () => go("E03"));
+  if (id === "E03" && n === 2)
+    return alerts(m, "reminder", "", () => go("E01"));
+  if (id === "VE03" && n === 3)
+    alerts(
+      m,
+      (["eventAlert0", "eventAlert1", "eventAlert2"] as const)[
+        Number(v.event || 0)
+      ],
+      "false",
+    );
   if (id === "C02" && n === 1)
     for (let i = 0; i < 4; i++) changes["filter" + i] = "";
   if (id === "F08" && n === 1)
@@ -206,11 +235,6 @@ function option(id: Route, i: number): [string, string] | undefined {
       if (i < 2) return ["VB08.tab", String(i)];
       if (i < 5) return ["requestDecision", String(i)];
       break;
-    case "VG03":
-      return [
-        i < 3 ? "eventReview" : "businessReview",
-        ["approved", "returned", "paused"][i % 3],
-      ];
     case "C02":
       return ["filter" + (i < 3 ? 0 : i < 6 ? 1 : i < 9 ? 2 : 3), String(i)];
     case "ED04":
@@ -264,11 +288,18 @@ export function selected(m: AppModel, i: number) {
   return undefined;
 }
 export function active(m: AppModel, i: number) {
+  if (m.id === "B04" && i === 0)
+    return m.v["savedGuide" + (m.v.guideIndex || 0)] === "1";
   return m.v[flags[m.id + "." + i]] === "1";
 }
 export function press(m: AppModel, i: number) {
   const { id, v, set, t, go, notify, confirm, title, value } = m;
   const done = () => notify(t("Saved on this device", "या डिव्हाइसवर जतन केले"));
+  if (id === "N01") m.dispatch({ type: "read" });
+  if (id === "B04" && i === 0) {
+    set({ ["savedGuide" + (v.guideIndex || 0)]: active(m, i) ? "0" : "1" });
+    return done();
+  }
   const flag = flags[id + "." + i];
   if (flag) {
     set({ [flag]: v[flag] === "1" ? "0" : "1" });
@@ -289,7 +320,10 @@ export function press(m: AppModel, i: number) {
     return;
   }
   function share(route: Route, copy = false) {
-    const message = "Namo Budha · " + title(route) + " · #" + route;
+    const message =
+      route === "B04"
+        ? guides[Number(v.guideIndex || 0)].url
+        : "Namo Budha · " + title(route) + " · #" + route;
     const task = copy
       ? Clipboard.setStringAsync(message).then(() =>
           notify(t("Copied", "कॉपी केले")),
@@ -301,7 +335,10 @@ export function press(m: AppModel, i: number) {
     case "A02":
       return notify(t("Demo code · 482916", "नमुना कोड · ४८२९१६"));
     case "B04":
-      return set({ originalNote: "1" });
+      void Linking.openURL(guides[Number(v.guideIndex || 0)].url).catch(() =>
+        notify(t("Could not open the original", "मूळ ग्रंथ उघडता आला नाही")),
+      );
+      return;
     case "JP04":
       return set({ discard: i ? "0" : "1" });
     case "JP05":
@@ -309,10 +346,7 @@ export function press(m: AppModel, i: number) {
     case "ED04":
       return set({ answer: "" });
     case "CM04":
-      if (!value(id, 0).trim() || !value(id, 1).trim())
-        return notify(t("Complete both fields", "दोन्ही तपशील भरा"));
-      set({ submitted: "1" });
-      return done();
+      return submit(m, "post");
     case "S01":
       return go("S02");
     case "VB01":
@@ -325,7 +359,7 @@ export function press(m: AppModel, i: number) {
         return notify(t("Demo · Calls unavailable", "नमुना · कॉल उपलब्ध नाही"));
       return set({ contactSent: "0" });
     case "VE04":
-      return done();
+      return submit(m, "event", true);
     case "VE02":
       void Linking.openURL(
         "https://www.google.com/maps/search/?api=1&query=Songaon+Nagpur",
@@ -366,7 +400,10 @@ export function press(m: AppModel, i: number) {
         ? go(v.reminder ? "E03" : "E02")
         : go("E05", { shared: id });
     case "E04":
-      return notify(t("Demo · Device alerts disabled", "नमुना · सूचना बंद आहेत"));
+      void Linking.openSettings().catch(() =>
+        notify(t("Use phone settings", "फोन सेटिंग्ज वापरा")),
+      );
+      return;
     case "E05":
       return share(isRoute(v.shared) ? v.shared : "E01", i === 0);
     case "F06":

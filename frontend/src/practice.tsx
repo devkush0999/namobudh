@@ -1,3 +1,4 @@
+import * as Speech from "expo-speech";
 import { useEffect, useRef, useState } from "react";
 import {
   AppState,
@@ -13,6 +14,13 @@ import { Glyph } from "./controls";
 export function Counter() {
   const m = useApp(),
     { v, mode, goal, t, practice, chants, digits, go } = m;
+  const [speaking, speak] = useState(false);
+  useEffect(
+    () => () => {
+      void Speech.stop().catch(() => {});
+    },
+    [],
+  );
   const silent = mode === 2;
   const [seconds, tick] = useState(m.seconds);
   const [count, update] = useState(m.count);
@@ -37,7 +45,7 @@ export function Counter() {
   }, [seconds]);
   useEffect(() => {
     const sub = AppState.addEventListener("change", (s) => {
-      if (s === "background") pause();
+      if (s === "background" && !silent) pause();
     });
     return () => sub.remove();
   }, [count, seconds]);
@@ -89,6 +97,33 @@ export function Counter() {
         >
           {chants[mode]}
         </Text>
+        {!silent && (
+          <Pressable
+            style={s.round}
+            accessibilityLabel={t("Read chant aloud", "वंदना ऐका")}
+            onPress={() => {
+              if (speaking) {
+                void Speech.stop();
+                speak(false);
+                return;
+              }
+              speak(true);
+              const stop = () => speak(false);
+              Speech.speak(chants[mode], {
+                language: m.en ? "en-IN" : "mr-IN",
+                rate: 0.78,
+                onStopped: stop,
+                onDone: stop,
+                onError: () => {
+                  stop();
+                  m.notify(t("Voice unavailable", "आवाज उपलब्ध नाही"));
+                },
+              });
+            }}
+          >
+            <Glyph name={speaking ? "stop" : "volume-up"} />
+          </Pressable>
+        )}
         <View
           style={{
             width: 240,
@@ -195,9 +230,22 @@ export function Counter() {
 }
 export function History() {
   const { sessions, t, digits, practice, en } = useApp();
+  const day = (date: Date) =>
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+  const today = day(new Date());
+  const days = new Set(sessions.map((x) => day(new Date(x.date))));
+  let streak = 0;
+  for (let i = today - (days.has(today) ? 0 : 1); days.has(i); i--) streak++;
+  const total = sessions
+    .filter((x) => day(new Date(x.date)) === today)
+    .reduce((n, x) => n + x.count, 0);
   const recent = sessions.filter((x) => Date.now() - x.date < 604800000);
   return (
     <View style={{ gap: 10 }}>
+      <Text style={s.text}>
+        {t("Today", "आज")} · {digits(total)} {t("chants", "जप")} ·{" "}
+        {digits(streak)} {t("day streak", "दिवस सलग")}
+      </Text>
       {!recent.length && (
         <Text style={s.text}>{t("No sessions yet", "अद्याप साधना नाही")}</Text>
       )}

@@ -1,3 +1,4 @@
+import { ProfileEditor } from "../Activity";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { ui } from "../styles";
@@ -22,6 +23,7 @@ export default function P01() {
           </Action>
         </View>
         <View style={ui.contentLarge}>
+          <ProfileEditor />
           <View style={ui.card}>
             <View style={ui.s145}>
               <View style={ui.s561}>

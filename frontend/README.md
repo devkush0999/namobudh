@@ -31,6 +31,10 @@ The exports are Metro bundles. Signed APK and IPA packages require separate buil
 
 The entry point is index.tsx. src/routes.ts maps IDs to TSX screens. src/controls.tsx and src/components.tsx contain shared React Native components. src/model.ts owns the local state model, field definitions and language helpers. src/actions.ts binds navigation, validation and demo actions. src/content.ts resolves dynamic labels and list filters. Screen action, field and link numbers are local to their screen and should stay stable when editing layouts.
 
-AsyncStorage persists language, practice history, some drafts, and demo choices locally without encryption. Selected photos last for the current session. The previous WebView demo used a separate storage key. Some lists, detail views, counts, administrative records, reminders and share references are sample data. OTP, identity checks, permissions, messaging, calls, background reminders, remote publishing and multi-device sync are simulated or unavailable. External websites require connectivity.
+Each community post, business and village event has a local ID. Use the owner view to edit drafts and submitted records. Open a card to join or leave events, comment on posts or send business enquiries. Open the owner's business card to reply. Village moderation works on the same device. These interactions exercise multiple roles with one local profile.
 
-The smoke suite checks routes and selected interactions on the Expo web export. Review text wrapping, accessibility, device back behavior, camera roll permissions and layout fidelity on physical devices before release.
+AsyncStorage holds local records, compressed listing photos, practice sessions and preferences without encryption. Use fictional data. Authentication, staff and some directory flows use samples. There is no server, multi-device sync or real message delivery.
+
+Chanting uses system speech synthesis. Voice availability depends on installed languages. The three Babasaheb reading guides link to external PDFs that require internet access. Native reminders cover daily practice, a weekly reminder and selected sample events. Web stores the preference only. Rebuild the native app with the notifications plugin before testing permission denial, mute and delivery on phones.
+
+Run npm run build followed by npm test. The Chrome suite covers both languages, reading, practice, local moderation, event participation, enquiries and state after reload. Verify layout, accessibility, back navigation and photo permissions on Android and iOS before release.

@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import { Screen, Copy, Photo, Action, Glyph, Slot } from "../components";
@@ -35,6 +36,7 @@ export default function VE01() {
               <Copy style={ui.s73} value={"मी सहभागी"} />
             </Action>
           </View>
+          <Entries />
           <Slot
             name="card0"
             search={

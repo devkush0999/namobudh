@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { ui } from "../styles";
@@ -88,6 +89,9 @@ export default function V01() {
             </Action>
           </View>
         </View>
+      </View>
+      <View style={{ paddingHorizontal: 18 }}>
+        <Entries />
       </View>
     </Screen>
   );

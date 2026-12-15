@@ -42,10 +42,7 @@ export default function CM04() {
           <View style={ui.s252}>
             <View style={ui.s75}>
               <Glyph name="visibility" size={16} color="#123854" />
-              <Copy
-                style={ui.s121}
-                value={"कोणाला दिसेल: वाचन मंडळ, सोनगाव (१९ सदस्य)"}
-              />
+              <Copy style={ui.s121} value={"तपासणीनंतर तुमच्या गावात दिसेल"} />
             </View>
             <View style={ui.s251}>
               <Glyph name="shield" size={16} color="#432C00" />

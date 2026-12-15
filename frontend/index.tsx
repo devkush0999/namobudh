@@ -1,3 +1,7 @@
+import { photoKeys, removePhotos } from "./src/media";
+import { resetAlerts } from "./src/reminders";
+import { useReducer } from "react";
+import { empty, migrate, reduceLedger } from "./src/records";
 import { registerRootComponent } from "expo";
 import { useFonts } from "expo-font";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -42,6 +46,9 @@ function Root() {
     Noto700: require("@expo-google-fonts/noto-sans-devanagari/700Bold/NotoSansDevanagari_700Bold.ttf"),
     Brand: require("@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf"),
   });
+  const [ledger, dispatch] = useReducer(reduceLedger, empty);
+  const previous = useRef(new Set<string>());
+  const writes = useRef(Promise.resolve());
   const [v, update] = useState<Values>({}),
     [sessions, log] = useState<Session[]>([]),
     [ready, readySet] = useState(false);
@@ -88,6 +95,10 @@ function Root() {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.v && Array.isArray(parsed.sessions)) {
+            dispatch({
+              type: "replace",
+              data: parsed.ledger ?? migrate(parsed.v),
+            });
             update(parsed.v);
             log(parsed.sessions);
           }
@@ -98,11 +109,18 @@ function Root() {
   }, []);
   useEffect(() => {
     if (ready)
-      AsyncStorage.setItem(
-        key,
-        JSON.stringify({ v: persisted(v), sessions }),
-      ).catch(() => message(t("Changes not saved", "बदल जतन झाले नाहीत")));
-  }, [v, sessions, ready]);
+      writes.current = writes.current
+        .then(async () => {
+          await AsyncStorage.setItem(
+            key,
+            JSON.stringify({ v: persisted(v), sessions, ledger }),
+          );
+          const keys = photoKeys(ledger, v);
+          await removePhotos(previous.current, keys);
+          previous.current = keys;
+        })
+        .catch(() => message(t("Changes not saved", "बदल जतन झाले नाहीत")));
+  }, [v, sessions, ready, ledger]);
   useEffect(() => {
     if (web) {
       document.title = title(id) + " · Namo Budha";
@@ -123,6 +141,8 @@ function Root() {
   }, [stack, v.lang]);
   const m: AppModel = {
     ...data,
+    ledger,
+    dispatch,
     set,
     go,
     back,
@@ -134,8 +154,10 @@ function Root() {
       open(true);
     },
     reset: () => {
+      resetAlerts();
       update({ lang: v.lang });
       log([]);
+      dispatch({ type: "replace", data: empty });
       go("H01D", {}, true);
     },
     clear: () => log([]),

@@ -97,16 +97,61 @@ try {
   await link(2, "ED04");
   await click("action-1");
   await open("H01D");
+  await open("B03");
+  await link(3, "B04");
+  assert.match(await page.innerText("body"), /Who gets to choose their work/);
+  await click("action-0");
+  await link(0, "B03");
+  await link(4, "B04");
+  assert.match(await page.innerText("body"), /What keeps democracy alive/);
+  await open("H01D");
+  const card = (name) =>
+    page.locator('[data-testid^="record-"]').filter({ hasText: name }).first();
+  const act = async (name, label) =>
+    card(name).getByText(label, { exact: true }).click();
+  const fill = async (i, text) => test("field-" + i).fill(text);
   await link(9, "CM01");
   await link(4, "CM04");
+  await fill(0, "Book exchange");
+  await fill(1, "Looking for Marathi books");
   await click("action-2");
-  await open("VE04");
+  await test("screen-CM01").waitFor();
+  await open("VG03");
+  await act("Book exchange", "Approve");
+  await open("CM01");
+  await act("Book exchange", "Book exchange");
+  await card("Book exchange")
+    .getByPlaceholder("Add a comment")
+    .fill("Saturday morning");
+  await act("Book exchange", "Post");
+  await act("Book exchange", "Like ♡");
+  await open("VE01");
+  await link(1, "VE04");
+  await fill(3, "Library");
+  await fill(4, "2027-01-26");
+  await fill(5, "17:30");
+  await fill(7, "Village study meet");
   await test("field-0").fill("Village Learning Day");
   await link(1, "VE05");
   assert.match(await page.innerText("body"), /Village Learning Day/);
   await link(3, "VE06");
   await open("VG03");
+  await act("Village Learning Day", "Approve");
+  await open("VE01");
+  await act("Village Learning Day", "Village Learning Day");
+  await act("Village Learning Day", "Join event");
+  await act("Village Learning Day", "Save");
+  await link(1, "VE04");
+  await fill(0, "Another event");
   await click("action-0");
+  await test("screen-VE06").waitFor();
+  await act("Another event", "Edit");
+  await fill(0, "New draft");
+  await click("action-0");
+  await test("screen-VE06").waitFor();
+  await act("New draft", "Delete");
+  await page.getByText("Confirm", { exact: true }).click();
+  await card("New draft").waitFor({ state: "detached" });
   await open("VE01");
   assert.match(await page.innerText("body"), /Village Learning Day/);
   await link(2, "VE02");
@@ -116,13 +161,32 @@ try {
   await link(10, "BL01");
   await link(1, "VB04");
   await test("field-0").fill("New provider");
+  await fill(2, "Alterations");
+  await fill(4, "Local services");
   await link(1, "VB05");
+  await fill(2, "Weekdays");
+  await fill(3, "10 AM - 4 PM");
   await link(1, "VB06");
   assert.match(await page.innerText("body"), /New provider/);
   await page.getByRole("checkbox").first().click();
   await link(3, "VB09");
   await open("VG03");
-  await click("action-3");
+  await act("New provider", "Approve");
+  await open("BL01");
+  await act("New provider", "New provider");
+  await card("New provider")
+    .getByPlaceholder("Describe your request")
+    .fill("Shirt fitting");
+  await act("New provider", "Enquire");
+  await open("VB09");
+  await card("New provider")
+    .getByPlaceholder("Price and availability")
+    .fill("200 INR tomorrow");
+  await act("New provider", "Reply");
+  await open("P01");
+  await page.getByText("Edit profile", { exact: true }).click();
+  await page.getByPlaceholder("Display name").fill("Anita");
+  await page.getByText("Save profile", { exact: true }).click();
   await open("BL01");
   assert.match(await page.innerText("body"), /New provider/);
   await open("A01");
@@ -135,6 +199,18 @@ try {
   await test("field-0").fill("Pravin");
   assert.match(await page.innerText("body"), /Pravin/);
   assert.doesNotMatch(await page.innerText("body"), /Sunita Tailors/);
+  await page.reload();
+  await test("screen-BL01").waitFor();
+  await act("New provider", "New provider");
+  assert.match(await card("New provider").innerText(), /200 INR tomorrow/);
+  await open("CM01");
+  await act("Book exchange", "Book exchange");
+  assert.match(await card("Book exchange").innerText(), /Saturday morning/);
+  await open("V01");
+  await act("Village Learning Day", "Village Learning Day");
+  assert.match(await card("Village Learning Day").innerText(), /Leave event/);
+  await open("P01");
+  assert.match(await page.innerText("body"), /Anita/);
   await open("D02");
   await page.getByRole("radio").first().click();
   await link(1, "H01D");

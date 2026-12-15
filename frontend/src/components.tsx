@@ -1,3 +1,6 @@
+import { guides } from "./library";
+import { Entries, Notices } from "./Activity";
+import { eventDate } from "./records";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View, Text, StyleSheet } from "react-native";
 import { Glyph } from "./controls";
@@ -111,26 +114,22 @@ function Additional() {
     for (const [flag, r] of Object.entries({
       lesson: "ED03",
       guide: "ED06",
-      book: "B04",
+
       offline: "ED02",
       professional: "BL03",
       sunita: "VB03",
       ramesh: "VB03",
     }))
       if (v[flag] === "1") rows.push(<Row key={flag} to={r as Route} />);
-  if (id === "VE01" && v.eventReview === "approved" && !v.eventCancelled)
-    rows.push(
-      <Row action={() => go("VE02", { event: "3" })} key="event">
-        {display("VE04", 0)} · {display("VE04", 3)}
-      </Row>,
-    );
-  if (id === "BL01" && v.businessReview === "approved" && v.paused !== "1")
-    rows.push(
-      <Row action={() => go("BL03", { provider: "3" })} key="business">
-        {display("VB04", 0)} · {display("VB04", 1)}
-      </Row>,
-    );
-  if (id === "CM01" && v.submitted) info(pending + " · " + display("CM04", 0));
+  if (id === "V01")
+    guides.forEach((g, i) => {
+      if (v["savedGuide" + i] === "1")
+        rows.push(
+          <Row key={g.name} action={() => go("B04", { guideIndex: String(i) })}>
+            {m.tr(g.name)}
+          </Row>,
+        );
+    });
   if (id === "CM03" && v.member) info(pending);
   if (id === "F06" && v.invite)
     info(
@@ -157,19 +156,6 @@ function Additional() {
     info([0, 1, 2, 3].map((i) => display("M07", i)).join(" · "));
   if (id === "F04" || id === "F05")
     info([2, 0, 1, 3, 4].map((i) => display("F02", i)).join(" · "));
-  if (v.eventReview && ["VG03", "VE06"].includes(id))
-    info(display("VE04", 0) + " · " + review(v.eventReview));
-  if (v.businessReview && ["VG03", "VB09"].includes(id))
-    info(display("VB04", 0) + " · " + review(v.businessReview));
-  function review(x: string) {
-    return x === "approved"
-      ? t("Approved", "मंजूर")
-      : x === "returned"
-        ? t("Returned", "परत पाठवले")
-        : x === "paused"
-          ? t("Paused", "स्थगित")
-          : pending;
-  }
   if (!list.length && !rows.length) return null;
   return (
     <View style={{ gap: 8, padding: 18 }}>
@@ -207,6 +193,7 @@ export function Screen({
                 )}
           </Text>
         )}
+        {id === "N01" && <Notices />}
         {children}
         <Additional />
       </ScrollView>
@@ -216,7 +203,7 @@ export function Screen({
   );
 }
 export function HomeHeader() {
-  const { en, t, v, set, go, directory } = useApp();
+  const { en, t, v, set, go, directory, ledger } = useApp();
   return (
     <View style={s.header}>
       <Pressable
@@ -278,7 +265,7 @@ export function HomeHeader() {
         style={[s.pill, { width: 36, height: 36 }]}
       >
         <Glyph name="notifications-none" size={19} />
-        {v.read !== "1" && (
+        {(v.read !== "1" || ledger.notices.some((n) => !n.read)) && (
           <View
             style={{
               position: "absolute",
@@ -333,7 +320,7 @@ export function StaffMenu() {
   );
 }
 export function Calendar() {
-  const { t, en, digits, v } = useApp();
+  const { t, en, digits, v, ledger } = useApp();
   const [date, set] = useState(new Date(2027, 0, 17));
   const month = date.getMonth(),
     year = date.getFullYear();
@@ -439,7 +426,15 @@ export function Calendar() {
       {events && filters.every((f) => ["0", "2", "7", "10"].includes(f)) && (
         <Row to="T01">{t("5 PM · Discussion", "सायं. ५ · चर्चा")}</Row>
       )}
-      {!events && <Text>{t("No events", "कार्यक्रम नाहीत")}</Text>}
+      <Entries day={date} />
+      {!events &&
+        !ledger.entries.some(
+          (e) =>
+            e.kind === "event" &&
+            e.status === "approved" &&
+            e.village === (v.village || "1") &&
+            eventDate(e)?.toDateString() === date.toDateString(),
+        ) && <Text>{t("No events", "कार्यक्रम नाहीत")}</Text>}
     </View>
   );
 }

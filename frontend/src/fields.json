@@ -662,7 +662,7 @@
       "type": "checkbox",
       "label": "साप्ताहिक सारांश",
       "options": [],
-      "initial": "true"
+      "initial": "false"
     }
   ],
   "P03": [],
@@ -932,14 +932,16 @@
       "type": "text",
       "label": "तारीख (IST)",
       "options": [],
-      "initial": "२४ जानेवारी २०२७"
+      "initial": "२४ जानेवारी २०२७",
+      "placeholder": "YYYY-MM-DD"
     },
     {
       "key": "evTime",
       "type": "text",
       "label": "वेळ (IST)",
       "options": [],
-      "initial": "सायं. ५:०० IST"
+      "initial": "सायं. ५:०० IST",
+      "placeholder": "17:00"
     },
     {
       "key": "evCap",

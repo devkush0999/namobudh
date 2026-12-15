@@ -1,3 +1,4 @@
+import { Entries } from "../Activity";
 import { View } from "react-native";
 import { ui } from "../styles";
 import {
@@ -153,6 +154,9 @@ export default function H01D() {
             </Action>
           </View>
         </View>
+      </View>
+      <View style={{ paddingHorizontal: 18 }}>
+        <Entries />
       </View>
     </Screen>
   );

@@ -54,7 +54,6 @@ export default function B03() {
                         style={ui.s79}
                         value={"मूळ इंग्रजी • मराठी मार्गदर्शक"}
                       />
-                      <Glyph name="bookmark" size={16} color="#123854" />
                     </View>
                     <Copy
                       style={ui.title}
