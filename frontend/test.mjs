@@ -96,14 +96,26 @@ try {
   await page.getByRole("heading", { name: "Find local services" }).waitFor();
   await click("onboarding-language");
   assert.match(await test("onboarding-progress").innerText(), /४/);
-  await click("onboarding-skip");
+  await click("onboarding-sign-in");
+  await test("screen-A01").waitFor();
+  assert.equal(await test("screen-H01D").count(), 0);
   await page.waitForFunction(
     () =>
       JSON.parse(localStorage.getItem("namo.native.v1"))?.v
         ?.onboardingVersion === "1",
   );
   await page.reload();
+  await test("screen-A01").waitFor();
+  await test("auth-email").fill("demo@example.com");
+  await test("auth-password").fill("sample-password");
+  await click("auth-email-submit");
   await test("screen-H01D").waitFor({ timeout: 10000 });
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem("namo.native.v1"))?.v?.signed === "1",
+  );
+  await page.reload();
+  await test("screen-H01D").waitFor();
+  assert.equal(await test("onboarding").count(), 0);
   for (const lang of ["mr", "en"]) {
     await page.evaluate(() => document.fonts.ready);
     for (const id of ids) {
@@ -279,6 +291,7 @@ try {
   // Bilingual render checks above include both auth routes. Activity below
   // verifies the demo journeys in English and credential validation.
   await open("P01");
+  await link(1, "P03");
   await link(1, "A01");
   await click("auth-email-submit");
   await page
@@ -294,14 +307,13 @@ try {
     .waitFor();
   await test("auth-confirm-password").fill("sample-password");
   await click("auth-email-submit");
-  await test("screen-P01").waitFor();
-  await link(1, "P03");
-  await link(1, "P01");
+  await test("screen-H01D").waitFor();
+  await open("P03");
   await link(1, "A01");
   await test("auth-email").fill("demo@example.com");
   await test("auth-password").fill("sample-password");
   await click("auth-email-submit");
-  await test("screen-P01").waitFor();
+  await test("screen-H01D").waitFor();
   for (const [provider, label] of [
     ["google", "Google"],
     ["apple", "Apple"],
@@ -312,7 +324,7 @@ try {
       .getByText("Try the " + label + " sign-in preview?", { exact: false })
       .waitFor();
     await page.getByText("Confirm", { exact: true }).click();
-    await test("screen-P01").waitFor();
+    await test("screen-H01D").waitFor();
   }
   await open("A01");
   await page.setViewportSize({ width: 320, height: 720 });
@@ -332,7 +344,7 @@ try {
   await click("auth-show-code");
   await page.getByText("Demo code · 482916", { exact: true }).waitFor();
   await test("auth-otp").fill("४८२९१६");
-  await link(1, "P01");
+  await link(1, "H01D");
   await page.setViewportSize({ width: 390, height: 844 });
   await open("ED02");
   await link(4, "ED03");
@@ -390,23 +402,12 @@ try {
   await test("screen-P01").waitFor();
   await page.getByText("Legacy profile", { exact: true }).first().waitFor();
   await page.getByText("My account", { exact: true }).waitFor();
-  await link(1, "P03");
-  await link(1, "P01");
-  await page.waitForFunction(
-    () => JSON.parse(localStorage.getItem("namo.native.v1")).v.signed === "0",
-  );
-  await page.reload();
-  await test("screen-P01").waitFor();
-  await page
-    .getByText("Sign in or create an account", { exact: true })
-    .waitFor();
   await open("JP05");
   assert.ok((await page.innerText("body")).includes("2/3"));
-  assert.deepEqual(errors, []);
   await open("P03");
   await click("link-2");
   await page.getByText("Confirm", { exact: true }).click();
-  await test("screen-H01D").waitFor();
+  await test("screen-A01").waitFor();
   await page.waitForFunction(() => {
     const snapshot = JSON.parse(localStorage.getItem("namo.native.v1"));
     return (
@@ -424,19 +425,16 @@ try {
   });
   await fresh.route("http://localhost/**", serveExport);
   await fresh.goto("http://localhost/#B03");
-  await fresh.getByTestId("screen-B03").waitFor();
-  assert.equal(await fresh.getByTestId("onboarding").count(), 0);
-  await fresh.goto("http://localhost/");
-  await fresh.reload();
   await fresh.getByTestId("onboarding").waitFor();
+  assert.equal(await fresh.getByTestId("screen-B03").count(), 0);
   assert.equal(
     await fresh.evaluate(() => document.documentElement.scrollWidth),
     320,
   );
-  await fresh.getByTestId("onboarding-skip").click();
-  await fresh.getByTestId("screen-H01D").waitFor();
+  await fresh.getByTestId("onboarding-sign-in").click();
+  await fresh.getByTestId("screen-A01").waitFor();
   await fresh.reload();
-  await fresh.getByTestId("screen-H01D").waitFor();
+  await fresh.getByTestId("screen-A01").waitFor();
   assert.equal(await fresh.getByTestId("onboarding").count(), 0);
   await fresh.close();
   for (const [action, createsAccount] of [

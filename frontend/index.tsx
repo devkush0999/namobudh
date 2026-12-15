@@ -56,7 +56,6 @@ function Root() {
   const [fonts, error] = useFonts(fontAssets);
   const [launchComplete, setLaunchComplete] = useState(false);
   const [initialLinkReady, setInitialLinkReady] = useState(web);
-  const [startTarget, setStartTarget] = useState<Route | null>(null);
   const dispatch = useAppDispatch();
   const ledger = useAppSelector(selectLedger);
   const v = useAppSelector(selectAppValues);
@@ -69,8 +68,11 @@ function Root() {
     [query, search] = useState("");
   const [prompt, ask] = useState<{ text: string; action: () => void }>();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const id = stack[stack.length - 1],
-    Page = screens[id];
+  const requestedRoute = stack[stack.length - 1];
+  const signedIn = v.signed === "1";
+  const needsOnboarding = !signedIn && v.onboardingVersion !== "1";
+  const id = !signedIn && requestedRoute !== "A02" ? "A01" : requestedRoute;
+  const Page = screens[id];
   const isAuthScreen = id === "A01" || id === "A02";
   const data = model(id, v),
     { t, title } = data;
@@ -142,7 +144,12 @@ function Root() {
     const sync = () => push([current()]);
     if (web) window.addEventListener("popstate", sync);
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (id === "H01D") return false;
+      if (needsOnboarding || id === "H01D" || (!signedIn && id === "A01"))
+        return false;
+      if (!signedIn && id === "A02") {
+        go("A01", { "A01.method": "phone" }, true);
+        return true;
+      }
       if (id === "JP03") go("JP04");
       else back();
       return true;
@@ -151,12 +158,8 @@ function Root() {
       sub.remove();
       if (web) window.removeEventListener("popstate", sync);
     };
-  }, [stack, v.lang]);
+  }, [stack, id, needsOnboarding, signedIn, v.lang]);
   const readyToOpen = ready && initialLinkReady && (fonts || !!error);
-  useEffect(() => {
-    if (launchComplete && startTarget === null) setStartTarget(id);
-  }, [launchComplete, startTarget, id]);
-
   const m: AppModel = {
     ...data,
     ledger,
@@ -174,7 +177,7 @@ function Root() {
     },
     reset: () => {
       dispatch(appReset());
-      go("H01D", {}, true);
+      go("A01", {}, true);
     },
     clear: () => dispatch(practiceHistoryCleared()),
     finish: (seconds, count) => {
@@ -192,7 +195,7 @@ function Root() {
       go("JP05", { seconds: "0", count: "0" }, true);
     },
   };
-  if (!launchComplete || startTarget === null) {
+  if (!launchComplete) {
     return (
       <LaunchSplashScreen
         brandFontReady={fonts}
@@ -201,22 +204,22 @@ function Root() {
       />
     );
   }
-  if (startTarget === "H01D" && id === "H01D" && v.onboardingVersion !== "1") {
+  if (needsOnboarding) {
     return (
       <OnboardingScreen
         en={data.en}
         onLanguage={() => set({ lang: data.en ? "mr" : "en" })}
-        onComplete={(mode) => {
-          if (mode) {
-            go("A01", {
+        onComplete={(mode) =>
+          go(
+            "A01",
+            {
               onboardingVersion: "1",
               "A01.method": "email",
               "A01.mode": mode,
-            });
-          } else {
-            set({ onboardingVersion: "1" });
-          }
-        }}
+            },
+            true,
+          )
+        }
       />
     );
   }

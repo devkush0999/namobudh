@@ -33,7 +33,11 @@ export default function VerifyPhoneScreen() {
       return;
     }
     dispatch(demoSignInCompleted());
-    go("P01", { "A01.phone": "", "A01.method": "" }, true);
+    go(
+      "H01D",
+      { onboardingVersion: "1", "A01.phone": "", "A01.method": "" },
+      true,
+    );
   }
 
   return (

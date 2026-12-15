@@ -30,7 +30,7 @@ export function AuthLayout({
   title: string;
   detail?: string;
   note?: string;
-  onBack: () => void;
+  onBack?: () => void;
   children: ReactNode;
 }) {
   const { t } = useApp();
@@ -38,14 +38,16 @@ export function AuthLayout({
     <Screen>
       <View style={authStyles.page}>
         <View style={authStyles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("Back", "मागे जा")}
-            onPress={onBack}
-            style={[ui.iconButton, authStyles.back]}
-          >
-            <Glyph name="arrow-back" size={20} />
-          </Pressable>
+          {onBack && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("Back", "मागे जा")}
+              onPress={onBack}
+              style={[ui.iconButton, authStyles.back]}
+            >
+              <Glyph name="arrow-back" size={20} />
+            </Pressable>
+          )}
           <Text style={authStyles.brand}>Namo Budha</Text>
         </View>
         <View style={authStyles.intro}>

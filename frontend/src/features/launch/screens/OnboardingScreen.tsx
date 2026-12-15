@@ -39,7 +39,7 @@ export function OnboardingScreen({
 }: {
   en: boolean;
   onLanguage: () => void;
-  onComplete: (mode?: EmailMode) => void;
+  onComplete: (mode: EmailMode) => void;
 }) {
   const [active, setActive] = useState(0);
   const [footerHeight, setFooterHeight] = useState(176);
@@ -286,16 +286,6 @@ export function OnboardingScreen({
           >
             <Text style={styles.signInText}>{t("Sign in", "साइन इन करा")}</Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            testID="onboarding-skip"
-            onPress={() => onComplete()}
-            style={styles.guest}
-          >
-            <Text style={styles.guestText}>
-              {t("Explore as a guest", "अतिथी म्हणून पहा")}
-            </Text>
-          </Pressable>
         </View>
       </SafeAreaView>
     </View>
@@ -455,17 +445,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.px15,
     textAlign: "center",
     flexShrink: 1,
-  },
-  guest: {
-    minHeight: control.touchTarget,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  guestText: {
-    color: colors.infoSurface,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.px13,
-    textAlign: "center",
   },
   pressed: { opacity: control.pressedOpacity },
 });

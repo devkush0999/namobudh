@@ -46,7 +46,11 @@ export default function AuthEntryScreen() {
 
   function finishPreview() {
     dispatch(demoSignInCompleted());
-    go("P01", { "A01.method": "", "A01.phone": "" }, true);
+    go(
+      "H01D",
+      { onboardingVersion: "1", "A01.method": "", "A01.phone": "" },
+      true,
+    );
   }
 
   function submit() {
@@ -108,7 +112,11 @@ export default function AuthEntryScreen() {
           ? t("Create an account", "खाते तयार करा")
           : t("Sign in", "साइन इन करा")
       }
-      onBack={() => go("P01", { "A01.phone": "", "A01.method": "" })}
+      onBack={
+        v.signed === "1"
+          ? () => go("P01", { "A01.phone": "", "A01.method": "" })
+          : undefined
+      }
     >
       <View style={styles.methods}>
         {(["email", "phone"] as const).map((item) => {
