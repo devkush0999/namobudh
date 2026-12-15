@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.transparent,
   },
   selected: {
-    backgroundColor: colors.splashBackground,
+    backgroundColor: colors.primary,
     borderBottomColor: colors.accent,
   },
   methodLabel: {

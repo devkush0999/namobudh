@@ -152,7 +152,7 @@ try {
     await test("action-0").evaluate(
       (button) => getComputedStyle(button).backgroundColor,
     ),
-    "rgb(18, 56, 84)",
+    "rgb(29, 64, 158)",
   );
   await test("field-0").fill("no matching book");
   await page.getByText("No reading guides here", { exact: true }).waitFor();

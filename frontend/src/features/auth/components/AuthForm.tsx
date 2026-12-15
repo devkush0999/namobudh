@@ -148,7 +148,7 @@ export function AuthError({ message }: { message: string }) {
 export const authStyles = StyleSheet.create({
   page: {
     flexGrow: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.authCanvas,
     padding: spacing.screen,
     gap: spacing.medium,
   },
@@ -161,7 +161,7 @@ export const authStyles = StyleSheet.create({
   },
   intro: { gap: spacing.small, paddingTop: spacing.small },
   title: {
-    color: colors.splashBackground,
+    color: colors.primaryDark,
     fontFamily: fontFamily.bold,
     fontSize: fontSize.px26,
     lineHeight: lineHeight.px34,
@@ -220,7 +220,7 @@ export const authStyles = StyleSheet.create({
     textAlign: "center",
     flexShrink: 1,
   },
-  primary: { backgroundColor: colors.splashBackground },
+  primary: { backgroundColor: colors.primary },
   secondary: {
     backgroundColor: colors.white,
     borderColor: colors.authBorder,

@@ -225,7 +225,7 @@ function Root() {
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor: isAuthScreen ? colors.white : colors.border,
+          backgroundColor: isAuthScreen ? colors.authCanvas : colors.border,
         }}
       >
         <StatusBar barStyle="dark-content" />
@@ -236,7 +236,7 @@ function Root() {
             width: "100%",
             maxWidth: id.startsWith("W") ? 1100 : 448,
             alignSelf: "center",
-            backgroundColor: isAuthScreen ? colors.white : colors.canvas,
+            backgroundColor: isAuthScreen ? colors.authCanvas : colors.canvas,
           }}
         >
           <Page key={id} />
