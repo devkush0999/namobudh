@@ -1,3 +1,4 @@
+import { control, colors, fontFamily, fontSize, lineHeight } from "./theme";
 import { readPhoto, storePhoto } from "./media";
 import { alerts } from "./reminders";
 import {
@@ -46,28 +47,31 @@ export function Copy({
 }) {
   const m = useApp(),
     on = useContext(Selection);
-  const size = [18, 22, 28][Number(m.v.size ?? 1)];
+  const size = [fontSize.px18, fontSize.px22, fontSize.px28][
+    Number(m.v.size ?? 1)
+  ];
   const text = copy(m, value, name);
   return (
     <Text
       accessibilityRole={heading ? "header" : undefined}
       style={[
         {
-          fontFamily: "Noto400",
-          fontSize: 14,
-          lineHeight: 21,
-          color: "#142D40",
+          fontFamily: fontFamily.regular,
+          fontSize: fontSize.px14,
+          lineHeight: lineHeight.px21,
+          color: colors.text,
           flexShrink: 1,
         },
         style,
-        style.fontFamily === "Brand" && !m.en && { fontFamily: "Noto700" },
-        on !== undefined && { color: on ? "white" : "#123854" },
+        style.fontFamily === fontFamily.display &&
+          !m.en && { fontFamily: fontFamily.bold },
+        on !== undefined && { color: on ? colors.white : colors.primary },
         reading && {
-          fontSize: m.v.font === "2" ? 21 : 16,
-          lineHeight: m.v.wide === "1" ? 38 : 29,
+          fontSize: m.v.font === "2" ? fontSize.px21 : fontSize.px16,
+          lineHeight: m.v.wide === "1" ? lineHeight.px38 : lineHeight.px29,
         },
         name === "chant" && {
-          fontFamily: "Noto600",
+          fontFamily: fontFamily.semibold,
           fontSize: size,
           lineHeight: size * 1.5,
         },
@@ -80,7 +84,7 @@ export function Copy({
 export function Glyph({
   name,
   size = 22,
-  color = "#123854",
+  color = colors.primary,
 }: {
   name: keyof typeof MaterialIcons.glyphMap;
   size?: number;
@@ -98,7 +102,7 @@ export function Glyph({
     <MaterialIcons
       name={name}
       size={size}
-      color={on ? "white" : color}
+      color={on ? colors.white : color}
       accessible={false}
     />
   );
@@ -107,7 +111,7 @@ export function Shade() {
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={["transparent", "rgba(18,56,84,0.48)", "#123854"]}
+      colors={[colors.transparent, colors.heroScrim, colors.primary]}
       style={StyleSheet.absoluteFill}
     />
   );
@@ -139,7 +143,13 @@ export function ChangePhoto({ index }: { index: number }) {
         )
       }
     >
-      <Text style={{ color: "#123854", fontFamily: "Noto600", fontSize: 13 }}>
+      <Text
+        style={{
+          color: colors.primary,
+          fontFamily: fontFamily.semibold,
+          fontSize: fontSize.px13,
+        }}
+      >
         {m.t("Change", "बदला")}
       </Text>
     </Pressable>
@@ -260,18 +270,20 @@ export function Action({
       style={({ pressed }) => [
         style,
         on !== undefined && {
-          backgroundColor: on ? "#123854" : "#fff",
+          backgroundColor: on ? colors.primary : colors.white,
           borderWidth: 1,
-          borderColor: on ? "#123854" : "#C8C6C1",
+          borderColor: on ? colors.primary : colors.strongBorder,
         },
-        marked && { borderColor: "#E9A834", borderWidth: 2 },
-        pressed && { opacity: 0.65 },
-        disabled && { opacity: 0.45 },
+        marked && { borderColor: colors.accent, borderWidth: 2 },
+        pressed && { opacity: control.pressedOpacity },
+        disabled && { opacity: control.disabledOpacity },
       ]}
     >
       <Selection.Provider value={on}>
         {children}
-        {marked && <Glyph name="check-circle" size={16} color="#E9A834" />}
+        {marked && (
+          <Glyph name="check-circle" size={16} color={colors.accent} />
+        )}
       </Selection.Provider>
     </Pressable>
   );
@@ -282,14 +294,14 @@ export function ServiceEditor() {
     <TextInput
       style={{
         borderWidth: 1,
-        borderColor: "#C8C6C1",
+        borderColor: colors.strongBorder,
         padding: 12,
         borderRadius: 12,
-        fontFamily: "Noto500",
-        color: "#123854",
+        fontFamily: fontFamily.medium,
+        color: colors.primary,
       }}
       placeholder={t("Service name", "सेवेचे नाव")}
-      placeholderTextColor="#496176"
+      placeholderTextColor={colors.mutedText}
       value={v.serviceDraft || ""}
       onChangeText={(serviceDraft) => set({ serviceDraft })}
     />
@@ -309,7 +321,7 @@ export function Toggle({
   return (
     <Switch
       accessibilityLabel={m.tr(label)}
-      trackColor={{ true: "#123854", false: "#C8C6C1" }}
+      trackColor={{ true: colors.primary, false: colors.strongBorder }}
       value={(m.v[key] ?? String(initial)) === "true"}
       onValueChange={(on) =>
         key === "JP05.switch0"
@@ -358,8 +370,8 @@ export function Choice({
       style={[
         style,
         radio && {
-          backgroundColor: on ? "#e8f2ff" : "white",
-          borderColor: on ? "#123854" : "#e4e2dd",
+          backgroundColor: on ? colors.infoSurface : colors.white,
+          borderColor: on ? colors.primary : colors.border,
         },
       ]}
     >
@@ -397,7 +409,7 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
               ? "check-box"
               : "check-box-outline-blank"
         }
-        color={on ? "#123854" : "#496176"}
+        color={on ? colors.primary : colors.mutedText}
         size={22}
       />
     );
@@ -431,7 +443,11 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
           ]}
         >
           <Text
-            style={{ fontFamily: "Noto500", color: "#123854", flexShrink: 1 }}
+            style={{
+              fontFamily: fontFamily.medium,
+              color: colors.primary,
+              flexShrink: 1,
+            }}
           >
             {m.display(m.id, index)}
           </Text>
@@ -441,7 +457,7 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
           <Pressable
             style={{
               flex: 1,
-              backgroundColor: "#12385466",
+              backgroundColor: colors.primaryScrim,
               justifyContent: "center",
               alignItems: "center",
             }}
@@ -453,7 +469,7 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
                 maxWidth: 420,
                 maxHeight: "80%",
                 borderRadius: 20,
-                backgroundColor: "white",
+                backgroundColor: colors.white,
                 padding: 18,
               }}
             >
@@ -468,10 +484,12 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
                     style={{
                       padding: 14,
                       backgroundColor:
-                        i === Number(value) ? "#e8f2ff" : "white",
+                        i === Number(value) ? colors.infoSurface : colors.white,
                     }}
                   >
-                    <Text style={{ fontFamily: "Noto600" }}>{m.tr(s)}</Text>
+                    <Text style={{ fontFamily: fontFamily.semibold }}>
+                      {m.tr(s)}
+                    </Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -489,7 +507,7 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
       onChangeText={(s) => update(numeric ? latin(s).replace(/\D/g, "") : s)}
       accessibilityLabel={label}
       placeholder={m.tr(f.placeholder || "")}
-      placeholderTextColor="#627585"
+      placeholderTextColor={colors.placeholder}
       editable={!f.readOnly}
       maxLength={f.limit ?? 1000}
       secureTextEntry={f.type === "password"}
@@ -510,9 +528,9 @@ export function Field({ index, style }: { index: number; style: TextStyle }) {
       style={[
         {
           padding: 8,
-          fontFamily: "Noto400",
-          color: "#142D40",
-          fontSize: 15,
+          fontFamily: fontFamily.regular,
+          color: colors.text,
+          fontSize: fontSize.px15,
           minHeight: 40,
           flexShrink: 1,
         },

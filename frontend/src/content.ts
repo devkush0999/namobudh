@@ -1,4 +1,4 @@
-import { guideText } from "./library";
+import { guideText } from "./features/babasaheb/readingGuides";
 import { clock, fields, type AppModel } from "./model";
 export function visible(m: AppModel, name: string, search = "") {
   const { id, v, value, tr } = m;

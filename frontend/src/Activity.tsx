@@ -1,3 +1,12 @@
+import {
+  control,
+  radius,
+  spacing,
+  colors,
+  fontFamily,
+  fontSize,
+  lineHeight,
+} from "./theme";
 import { useState } from "react";
 import {
   View,
@@ -42,14 +51,14 @@ function Button({
         s.btn,
         primary && s.primary,
         danger && s.danger,
-        pressed && { opacity: 0.6 },
+        pressed && { opacity: control.pressedOpacity },
       ]}
     >
       <Text
         style={[
           s.bold,
-          primary && { color: "white" },
-          danger && { color: "#981616" },
+          primary && { color: colors.white },
+          danger && { color: colors.dangerStrong },
         ]}
       >
         {label}
@@ -74,7 +83,7 @@ function Composer({
         maxLength={500}
         accessibilityLabel={placeholder}
         placeholder={placeholder}
-        placeholderTextColor="#496176"
+        placeholderTextColor={colors.mutedText}
         style={[s.input, { flex: 1, minWidth: 130 }]}
         value={value}
         onChangeText={set}
@@ -602,7 +611,7 @@ export function ProfileEditor() {
               maxLength={90}
               accessibilityLabel={String(label)}
               placeholder={String(label)}
-              placeholderTextColor="#496176"
+              placeholderTextColor={colors.mutedText}
               onChangeText={change as (s: string) => void}
             />
           ))}
@@ -654,49 +663,62 @@ const s = StyleSheet.create({
     gap: 8,
   },
   card: {
-    backgroundColor: "white",
-    borderColor: "#E4E2DD",
+    backgroundColor: colors.white,
+    borderColor: colors.border,
     borderWidth: 1,
     borderRadius: 18,
     gap: 12,
     padding: 16,
   },
-  inset: { backgroundColor: "#FAF8F2", borderRadius: 12, padding: 12, gap: 8 },
-  text: { fontFamily: "Noto400", color: "#142D40" },
-  body: { fontFamily: "Noto400", color: "#496176", lineHeight: 21 },
-  bold: { fontFamily: "Noto600", fontSize: 14, color: "#123854" },
+  inset: {
+    backgroundColor: colors.canvas,
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+  },
+  text: { fontFamily: fontFamily.regular, color: colors.text },
+  body: {
+    fontFamily: fontFamily.regular,
+    color: colors.mutedText,
+    lineHeight: lineHeight.px21,
+  },
+  bold: {
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.px14,
+    color: colors.primary,
+  },
   title: {
-    fontFamily: "Noto700",
-    fontSize: 18,
-    color: "#142D40",
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.px18,
+    color: colors.text,
     flexShrink: 1,
   },
   tag: {
-    fontFamily: "Noto600",
-    fontSize: 12,
-    color: "#1B6B46",
-    backgroundColor: "#E6F4EC",
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.px12,
+    color: colors.success,
+    backgroundColor: colors.successSurface,
     borderRadius: 10,
     padding: 6,
     flexShrink: 1,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#C8C6C1",
+    borderColor: colors.strongBorder,
     padding: 10,
-    fontFamily: "Noto400",
+    fontFamily: fontFamily.regular,
     borderRadius: 12,
-    color: "#142D40",
+    color: colors.text,
   },
   btn: {
-    minHeight: 40,
-    borderRadius: 22,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
+    minHeight: control.touchTarget,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.small,
+    paddingHorizontal: spacing.large,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#E8F2FF",
+    backgroundColor: colors.infoSurface,
   },
-  primary: { backgroundColor: "#123854" },
-  danger: { backgroundColor: "#FFEDEA" },
+  primary: { backgroundColor: colors.primary },
+  danger: { backgroundColor: colors.dangerSurface },
 });

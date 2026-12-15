@@ -1,3 +1,4 @@
+import { colors, fontFamily, fontSize, fontAssets } from "./src/theme";
 import { photoKeys, removePhotos } from "./src/media";
 import { resetAlerts } from "./src/reminders";
 import { useReducer } from "react";
@@ -41,13 +42,7 @@ function current(): Route {
   return isRoute(h) ? h : "H01D";
 }
 function Root() {
-  const [fonts, error] = useFonts({
-    Noto400: require("@expo-google-fonts/noto-sans-devanagari/400Regular/NotoSansDevanagari_400Regular.ttf"),
-    Noto500: require("@expo-google-fonts/noto-sans-devanagari/500Medium/NotoSansDevanagari_500Medium.ttf"),
-    Noto600: require("@expo-google-fonts/noto-sans-devanagari/600SemiBold/NotoSansDevanagari_600SemiBold.ttf"),
-    Noto700: require("@expo-google-fonts/noto-sans-devanagari/700Bold/NotoSansDevanagari_700Bold.ttf"),
-    Brand: require("@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf"),
-  });
+  const [fonts, error] = useFonts(fontAssets);
   const [ledger, dispatch] = useReducer(reduceLedger, empty);
   const previous = useRef(new Set<string>());
   const writes = useRef(Promise.resolve());
@@ -206,7 +201,7 @@ function Root() {
     return <ActivityIndicator style={{ flex: 1 }} />;
   return (
     <Context.Provider value={m}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#E4E2DD" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.border }}>
         <StatusBar barStyle="dark-content" />
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -215,7 +210,7 @@ function Root() {
             width: "100%",
             maxWidth: id.startsWith("W") ? 1100 : 448,
             alignSelf: "center",
-            backgroundColor: "#FAF8F2",
+            backgroundColor: colors.canvas,
           }}
         >
           <Page key={id} />
@@ -227,14 +222,14 @@ function Root() {
                 bottom: 92,
                 alignSelf: "center",
                 maxWidth: "90%",
-                backgroundColor: "#123854",
+                backgroundColor: colors.primary,
                 borderRadius: 14,
                 padding: 14,
               }}
             >
               <Text
                 accessibilityLiveRegion="polite"
-                style={{ color: "white", fontFamily: "Noto600" }}
+                style={{ color: colors.white, fontFamily: fontFamily.semibold }}
               >
                 {toast}
               </Text>
@@ -253,7 +248,7 @@ function Root() {
           <View
             style={{
               flex: 1,
-              backgroundColor: "#142D4090",
+              backgroundColor: colors.modalScrim,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -265,7 +260,7 @@ function Root() {
                 maxWidth: 440,
                 padding: 18,
                 borderRadius: 20,
-                backgroundColor: "#FAF8F2",
+                backgroundColor: colors.canvas,
                 gap: 12,
               }}
             >
@@ -275,25 +270,27 @@ function Root() {
                   ask(undefined);
                 }}
               >
-                <Text style={{ fontSize: 18, color: "#123854" }}>
+                <Text
+                  style={{ fontSize: fontSize.px18, color: colors.primary }}
+                >
                   × {t("Close", "बंद करा")}
                 </Text>
               </Pressable>
               {prompt ? (
                 <>
-                  <Text style={{ fontSize: 17 }}>{prompt.text}</Text>
+                  <Text style={{ fontSize: fontSize.px17 }}>{prompt.text}</Text>
                   <Pressable
                     onPress={() => {
                       ask(undefined);
                       prompt.action();
                     }}
                     style={{
-                      backgroundColor: "#123854",
+                      backgroundColor: colors.primary,
                       borderRadius: 12,
                       padding: 14,
                     }}
                   >
-                    <Text style={{ color: "white" }}>
+                    <Text style={{ color: colors.white }}>
                       {t("Confirm", "निश्चित करा")}
                     </Text>
                   </Pressable>
@@ -306,7 +303,7 @@ function Root() {
                     onChangeText={search}
                     style={{
                       padding: 10,
-                      backgroundColor: "white",
+                      backgroundColor: colors.white,
                       borderRadius: 12,
                     }}
                   />
@@ -324,7 +321,10 @@ function Root() {
                           style={{ paddingVertical: 12 }}
                         >
                           <Text
-                            style={{ fontFamily: "Noto600", color: "#123854" }}
+                            style={{
+                              fontFamily: fontFamily.semibold,
+                              color: colors.primary,
+                            }}
                           >
                             {r} · {title(r)}
                           </Text>

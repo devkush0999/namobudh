@@ -1,4 +1,5 @@
-import { guides } from "./library";
+import { colors, fontFamily, fontSize } from "./theme";
+import { guides } from "./features/babasaheb/readingGuides";
 import { Entries, Notices } from "./Activity";
 import { eventDate } from "./records";
 import { useState, type ReactNode } from "react";
@@ -6,7 +7,7 @@ import { Pressable, ScrollView, View, Text, StyleSheet } from "react-native";
 import { Glyph } from "./controls";
 import { type Route, useApp } from "./model";
 export * from "./controls";
-export { Counter, History } from "./practice";
+export { Counter, History } from "./features/practice/PracticeControls";
 
 const extras: Partial<Record<Route, Route[]>> = {
   P01: ["VG01", "VE06", "VB09", "F01", "M01", "M02", "VG03", "W01"],
@@ -46,14 +47,14 @@ function Tabs() {
               name={
                 (["home", "calendar-month", "bookmark", "person"] as const)[i]
               }
-              color={selected ? "#123854" : "#617486"}
+              color={selected ? colors.primary : colors.subtleText}
               size={23}
             />
             <Text
               style={{
-                fontFamily: "Noto600",
-                color: selected ? "#123854" : "#496176",
-                fontSize: 12,
+                fontFamily: fontFamily.semibold,
+                color: selected ? colors.primary : colors.mutedText,
+                fontSize: fontSize.px12,
               }}
             >
               {
@@ -212,14 +213,14 @@ export function HomeHeader() {
         onLongPress={directory}
         style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}
       >
-        <Glyph name="brightness-7" color="#E9A834" />
+        <Glyph name="brightness-7" color={colors.accent} />
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
           style={{
-            fontFamily: en ? "Brand" : "Noto700",
+            fontFamily: en ? fontFamily.display : fontFamily.bold,
             fontSize: en ? 17 : 21,
-            color: "#142D40",
+            color: colors.text,
             flexShrink: 1,
           }}
         >
@@ -240,7 +241,7 @@ export function HomeHeader() {
         style={[s.pill, { gap: 3, paddingHorizontal: 6 }]}
       >
         <Glyph name="place" size={14} />
-        <Text style={[s.text, { fontSize: 12 }]}>
+        <Text style={[s.text, { fontSize: fontSize.px12 }]}>
           {
             [
               t("Nagpur", "नागपूर"),
@@ -274,7 +275,7 @@ export function HomeHeader() {
               width: 7,
               height: 7,
               borderRadius: 5,
-              backgroundColor: "#E9A834",
+              backgroundColor: colors.accent,
             }}
           />
         )}
@@ -285,8 +286,14 @@ export function HomeHeader() {
 export function StaffMenu() {
   const { title, go, id, t } = useApp();
   return (
-    <View style={{ backgroundColor: "#123854", padding: 16, gap: 12 }}>
-      <Text style={{ fontFamily: "Brand", fontSize: 22, color: "white" }}>
+    <View style={{ backgroundColor: colors.primary, padding: 16, gap: 12 }}>
+      <Text
+        style={{
+          fontFamily: fontFamily.display,
+          fontSize: fontSize.px22,
+          color: colors.white,
+        }}
+      >
         Namo Budha · {t("Staff preview", "कर्मचारी नमुना")}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -307,8 +314,8 @@ export function StaffMenu() {
           <Pressable key={r} onPress={() => go(r)} style={{ padding: 10 }}>
             <Text
               style={{
-                fontFamily: "Noto600",
-                color: id === r ? "#E9A834" : "white",
+                fontFamily: fontFamily.semibold,
+                color: id === r ? colors.accent : colors.white,
               }}
             >
               {title(r)}
@@ -334,7 +341,7 @@ export function Calendar() {
       <View
         style={{
           borderRadius: 18,
-          backgroundColor: "white",
+          backgroundColor: colors.white,
           padding: 12,
           gap: 10,
         }}
@@ -375,8 +382,8 @@ export function Calendar() {
                 key={s}
                 style={{
                   flex: 1,
-                  fontFamily: "Noto600",
-                  fontSize: 12,
+                  fontFamily: fontFamily.semibold,
+                  fontSize: fontSize.px12,
                   textAlign: "center",
                 }}
               >
@@ -399,13 +406,13 @@ export function Calendar() {
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: 32,
-                  backgroundColor: on ? "#123854" : "white",
+                  backgroundColor: on ? colors.primary : colors.white,
                 }}
               >
                 <Text
                   style={{
-                    fontFamily: "Noto500",
-                    color: on ? "white" : "#142D40",
+                    fontFamily: fontFamily.medium,
+                    color: on ? colors.white : colors.text,
                   }}
                 >
                   {day > 0 ? digits(day) : ""}
@@ -441,9 +448,9 @@ export function Calendar() {
 const s = StyleSheet.create({
   tabs: {
     flexDirection: "row",
-    backgroundColor: "white",
+    backgroundColor: colors.white,
     borderTopWidth: 1,
-    borderColor: "#E4E2DD",
+    borderColor: colors.border,
   },
   header: {
     flexDirection: "row",
@@ -453,28 +460,36 @@ const s = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderColor: "#E4E2DD",
+    borderColor: colors.border,
   },
-  text: { fontFamily: "Noto600", fontSize: 14, color: "#123854" },
+  text: {
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.px14,
+    color: colors.primary,
+  },
   row: {
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#E4E2DD",
+    borderColor: colors.border,
     padding: 14,
-    backgroundColor: "white",
+    backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
   pill: {
-    backgroundColor: "white",
+    backgroundColor: colors.white,
     borderRadius: 24,
     paddingVertical: 5,
-    borderColor: "#E4E2DD",
+    borderColor: colors.border,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
-  notice: { backgroundColor: "#E8F2FF", padding: 12, borderRadius: 14 },
+  notice: {
+    backgroundColor: colors.infoSurface,
+    padding: 12,
+    borderRadius: 14,
+  },
 });

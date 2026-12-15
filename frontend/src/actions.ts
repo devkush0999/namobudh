@@ -1,5 +1,5 @@
 import { alerts } from "./reminders";
-import { guides } from "./library";
+import { guides } from "./features/babasaheb/readingGuides";
 import { start, submit } from "./records";
 import { Linking, Share } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -273,7 +273,11 @@ export function selected(m: AppModel, i: number) {
   const pair = option(m.id, i);
   if (pair) {
     const [k, x] = pair;
-    const val = m.v[k] ?? ({ mode: "0", size: "1", target: "9" } as Values)[k];
+    const val =
+      m.v[k] ??
+      (m.id === "B03" && k === "B03.tab"
+        ? "0"
+        : ({ mode: "0", size: "1", target: "9" } as Values)[k]);
     if (val === undefined)
       return [
         "answer",

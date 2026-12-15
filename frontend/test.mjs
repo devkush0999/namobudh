@@ -76,6 +76,30 @@ try {
     errors.slice(0, 10),
   );
   assert.deepEqual(errors, []);
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const id of ["A01", "A02", "B02", "B03"]) {
+    await open(id);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
+      id,
+    );
+  }
+  assert.equal(
+    await test("action-0").evaluate(
+      (button) => getComputedStyle(button).backgroundColor,
+    ),
+    "rgb(18, 56, 84)",
+  );
+  await test("field-0").fill("no matching book");
+  await page.getByText("No reading guides here", { exact: true }).waitFor();
+  await test("field-0").fill("");
+  await page
+    .getByText("The Buddha and His Dhamma", { exact: true })
+    .first()
+    .waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open("H01D");
   await link(7, "JP01");
   await click("action-1");
   await link(3, "JP02");

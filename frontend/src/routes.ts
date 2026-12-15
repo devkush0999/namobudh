@@ -1,216 +1,216 @@
-import A01 from "./screens/A01";
-import A02 from "./screens/A02";
-import B01 from "./screens/B01";
-import B02 from "./screens/B02";
-import B03 from "./screens/B03";
-import B04 from "./screens/B04";
-import B05 from "./screens/B05";
-import BL01 from "./screens/BL01";
-import BL02 from "./screens/BL02";
-import BL03 from "./screens/BL03";
-import BL04 from "./screens/BL04";
-import BL05 from "./screens/BL05";
-import BL06 from "./screens/BL06";
-import C01 from "./screens/C01";
-import C02 from "./screens/C02";
-import CM01 from "./screens/CM01";
-import CM02 from "./screens/CM02";
-import CM03 from "./screens/CM03";
-import CM04 from "./screens/CM04";
-import CM05 from "./screens/CM05";
-import D01 from "./screens/D01";
-import D02 from "./screens/D02";
-import D03 from "./screens/D03";
-import E01 from "./screens/E01";
-import E02 from "./screens/E02";
-import E03 from "./screens/E03";
-import E04 from "./screens/E04";
-import E05 from "./screens/E05";
-import E06 from "./screens/E06";
-import E07 from "./screens/E07";
-import E08 from "./screens/E08";
-import ED01 from "./screens/ED01";
-import ED02 from "./screens/ED02";
-import ED03 from "./screens/ED03";
-import ED04 from "./screens/ED04";
-import ED05 from "./screens/ED05";
-import ED06 from "./screens/ED06";
-import F01 from "./screens/F01";
-import F02 from "./screens/F02";
-import F03 from "./screens/F03";
-import F04 from "./screens/F04";
-import F05 from "./screens/F05";
-import F06 from "./screens/F06";
-import F07 from "./screens/F07";
-import F08 from "./screens/F08";
-import G01 from "./screens/G01";
-import G02 from "./screens/G02";
-import G03 from "./screens/G03";
-import H01 from "./screens/H01";
-import H01B from "./screens/H01B";
-import H01C from "./screens/H01C";
-import H01D from "./screens/H01D";
-import JP01 from "./screens/JP01";
-import JP02 from "./screens/JP02";
-import JP03 from "./screens/JP03";
-import JP04 from "./screens/JP04";
-import JP05 from "./screens/JP05";
-import L01 from "./screens/L01";
-import L02 from "./screens/L02";
-import M01 from "./screens/M01";
-import M02 from "./screens/M02";
-import M03 from "./screens/M03";
-import M04 from "./screens/M04";
-import M05 from "./screens/M05";
-import M06 from "./screens/M06";
-import M07 from "./screens/M07";
-import M08 from "./screens/M08";
-import M09 from "./screens/M09";
-import M10 from "./screens/M10";
-import N01 from "./screens/N01";
-import P01 from "./screens/P01";
-import P02 from "./screens/P02";
-import P03 from "./screens/P03";
-import S01 from "./screens/S01";
-import S02 from "./screens/S02";
-import S03 from "./screens/S03";
-import T01 from "./screens/T01";
-import T02 from "./screens/T02";
-import T03 from "./screens/T03";
-import V01 from "./screens/V01";
-import VB01 from "./screens/VB01";
-import VB02 from "./screens/VB02";
-import VB03 from "./screens/VB03";
-import VB04 from "./screens/VB04";
-import VB05 from "./screens/VB05";
-import VB06 from "./screens/VB06";
-import VB07 from "./screens/VB07";
-import VB08 from "./screens/VB08";
-import VB09 from "./screens/VB09";
-import VE01 from "./screens/VE01";
-import VE02 from "./screens/VE02";
-import VE03 from "./screens/VE03";
-import VE04 from "./screens/VE04";
-import VE05 from "./screens/VE05";
-import VE06 from "./screens/VE06";
-import VG01 from "./screens/VG01";
-import VG02 from "./screens/VG02";
-import VG03 from "./screens/VG03";
-import W01 from "./screens/W01";
-import W02 from "./screens/W02";
-import W03 from "./screens/W03";
-import W04 from "./screens/W04";
-import W05 from "./screens/W05";
-import W06 from "./screens/W06";
-import W07 from "./screens/W07";
-import W08 from "./screens/W08";
-import W09 from "./screens/W09";
+import PhoneEntryScreen from "./features/auth/screens/PhoneEntryScreen";
+import VerifyPhoneScreen from "./features/auth/screens/VerifyPhoneScreen";
+import BabasahebHomeScreen from "./features/babasaheb/screens/BabasahebHomeScreen";
+import LifeJourneyScreen from "./features/babasaheb/screens/LifeJourneyScreen";
+import LibraryScreen from "./features/babasaheb/screens/LibraryScreen";
+import ReadingGuideScreen from "./features/babasaheb/screens/ReadingGuideScreen";
+import CommemorationsScreen from "./features/babasaheb/screens/CommemorationsScreen";
+import DiscoverServicesScreen from "./features/business/screens/DiscoverServicesScreen";
+import ManageServiceCatalogueScreen from "./features/business/screens/ManageServiceCatalogueScreen";
+import PublicBusinessProfileScreen from "./features/business/screens/PublicBusinessProfileScreen";
+import CreateEnquiryScreen from "./features/business/screens/CreateEnquiryScreen";
+import ProviderEnquiriesScreen from "./features/business/screens/ProviderEnquiriesScreen";
+import CustomerEnquiryScreen from "./features/business/screens/CustomerEnquiryScreen";
+import CalendarScreen from "./features/calendar/screens/CalendarScreen";
+import CalendarFiltersScreen from "./features/calendar/screens/CalendarFiltersScreen";
+import CommunityHomeScreen from "./features/community/screens/CommunityHomeScreen";
+import CircleDetailsScreen from "./features/community/screens/CircleDetailsScreen";
+import JoinedCircleScreen from "./features/community/screens/JoinedCircleScreen";
+import CreateCommunityPostScreen from "./features/community/screens/CreateCommunityPostScreen";
+import DiscussionDetailsScreen from "./features/community/screens/DiscussionDetailsScreen";
+import NavigationDrawerScreen from "./features/navigation/screens/NavigationDrawerScreen";
+import LanguageSelectionScreen from "./features/navigation/screens/LanguageSelectionScreen";
+import HelpAndSupportScreen from "./features/navigation/screens/HelpAndSupportScreen";
+import ProgrammeDetailsScreen from "./features/programme/screens/ProgrammeDetailsScreen";
+import ChooseReminderScreen from "./features/programme/screens/ChooseReminderScreen";
+import ReminderConfirmedScreen from "./features/programme/screens/ReminderConfirmedScreen";
+import NotificationPermissionScreen from "./features/programme/screens/NotificationPermissionScreen";
+import ShareProgrammeScreen from "./features/programme/screens/ShareProgrammeScreen";
+import ReportCorrectionScreen from "./features/programme/screens/ReportCorrectionScreen";
+import CorrectionReceiptScreen from "./features/programme/screens/CorrectionReceiptScreen";
+import CancelledProgrammeScreen from "./features/programme/screens/CancelledProgrammeScreen";
+import EducationHomeScreen from "./features/education/screens/EducationHomeScreen";
+import CourseOutlineScreen from "./features/education/screens/CourseOutlineScreen";
+import LessonReaderScreen from "./features/education/screens/LessonReaderScreen";
+import KnowledgeCheckScreen from "./features/education/screens/KnowledgeCheckScreen";
+import SchoolResourcesScreen from "./features/education/screens/SchoolResourcesScreen";
+import ScholarshipGuideScreen from "./features/education/screens/ScholarshipGuideScreen";
+import FamilyProgrammesScreen from "./features/family/screens/FamilyProgrammesScreen";
+import RequestVenueCheckScreen from "./features/family/screens/RequestVenueCheckScreen";
+import ChooseAudienceScreen from "./features/family/screens/ChooseAudienceScreen";
+import InvitationPreviewScreen from "./features/family/screens/InvitationPreviewScreen";
+import AwaitingCommitteeScreen from "./features/family/screens/AwaitingCommitteeScreen";
+import InvitationManagerScreen from "./features/family/screens/InvitationManagerScreen";
+import GuestRequestsScreen from "./features/family/screens/GuestRequestsScreen";
+import RevokeInvitationScreen from "./features/family/screens/RevokeInvitationScreen";
+import PrivateInvitationGateScreen from "./features/invitation/screens/PrivateInvitationGateScreen";
+import GuestInvitationScreen from "./features/invitation/screens/GuestInvitationScreen";
+import ExpiredInvitationScreen from "./features/invitation/screens/ExpiredInvitationScreen";
+import OriginalHomeScreen from "./features/home/screens/OriginalHomeScreen";
+import BabasahebHomePreviewScreen from "./features/home/screens/BabasahebHomePreviewScreen";
+import UpdatedHomePreviewScreen from "./features/home/screens/UpdatedHomePreviewScreen";
+import HomeScreen from "./features/home/screens/HomeScreen";
+import PracticeHomeScreen from "./features/practice/screens/PracticeHomeScreen";
+import PracticeSetupScreen from "./features/practice/screens/PracticeSetupScreen";
+import ActivePracticeScreen from "./features/practice/screens/ActivePracticeScreen";
+import PausedPracticeScreen from "./features/practice/screens/PausedPracticeScreen";
+import PracticeHistoryScreen from "./features/practice/screens/PracticeHistoryScreen";
+import SelectDistrictScreen from "./features/location/screens/SelectDistrictScreen";
+import SelectLocalAreaScreen from "./features/location/screens/SelectLocalAreaScreen";
+import CommitteeAuthorizationScreen from "./features/committee/screens/CommitteeAuthorizationScreen";
+import CommitteeDeskScreen from "./features/committee/screens/CommitteeDeskScreen";
+import VerifyVenueScreen from "./features/committee/screens/VerifyVenueScreen";
+import DraftNoticeScreen from "./features/committee/screens/DraftNoticeScreen";
+import PublisherReviewScreen from "./features/committee/screens/PublisherReviewScreen";
+import PublishedNoticeScreen from "./features/committee/screens/PublishedNoticeScreen";
+import CorrectProgrammeTimeScreen from "./features/committee/screens/CorrectProgrammeTimeScreen";
+import CancelProgrammeScreen from "./features/committee/screens/CancelProgrammeScreen";
+import CorrectionInboxScreen from "./features/committee/screens/CorrectionInboxScreen";
+import ActivityAndDelegatesScreen from "./features/committee/screens/ActivityAndDelegatesScreen";
+import NotificationsScreen from "./features/notifications/screens/NotificationsScreen";
+import ProfileScreen from "./features/profile/screens/ProfileScreen";
+import NotificationSettingsScreen from "./features/profile/screens/NotificationSettingsScreen";
+import AccountAndPrivacyScreen from "./features/profile/screens/AccountAndPrivacyScreen";
+import SearchResultsScreen from "./features/search/screens/SearchResultsScreen";
+import SuggestViharaScreen from "./features/search/screens/SuggestViharaScreen";
+import SuggestionReceiptScreen from "./features/search/screens/SuggestionReceiptScreen";
+import ViharaProfileScreen from "./features/vihara/screens/ViharaProfileScreen";
+import ViharaAlertSettingsScreen from "./features/vihara/screens/ViharaAlertSettingsScreen";
+import FollowedViharasScreen from "./features/vihara/screens/FollowedViharasScreen";
+import SavedItemsScreen from "./features/saved/screens/SavedItemsScreen";
+import VillageServicesScreen from "./features/village-services/screens/VillageServicesScreen";
+import ProfessionResultsScreen from "./features/village-services/screens/ProfessionResultsScreen";
+import ProfessionalProfileScreen from "./features/village-services/screens/ProfessionalProfileScreen";
+import ListingBasicsScreen from "./features/village-services/screens/ListingBasicsScreen";
+import ListingAvailabilityScreen from "./features/village-services/screens/ListingAvailabilityScreen";
+import ListingPreviewScreen from "./features/village-services/screens/ListingPreviewScreen";
+import RequestContactScreen from "./features/village-services/screens/RequestContactScreen";
+import ContactRequestsScreen from "./features/village-services/screens/ContactRequestsScreen";
+import MyBusinessListingScreen from "./features/village-services/screens/MyBusinessListingScreen";
+import VillageEventsScreen from "./features/village-events/screens/VillageEventsScreen";
+import VillageEventDetailsScreen from "./features/village-events/screens/VillageEventDetailsScreen";
+import JoinEventConfirmationScreen from "./features/village-events/screens/JoinEventConfirmationScreen";
+import CreateVillageEventScreen from "./features/village-events/screens/CreateVillageEventScreen";
+import VillageEventPreviewScreen from "./features/village-events/screens/VillageEventPreviewScreen";
+import MyVillageEventsScreen from "./features/village-events/screens/MyVillageEventsScreen";
+import VillageHomeScreen from "./features/village/screens/VillageHomeScreen";
+import SelectVillageScreen from "./features/village/screens/SelectVillageScreen";
+import VillageModerationScreen from "./features/village/screens/VillageModerationScreen";
+import StaffSignInScreen from "./features/staff/screens/StaffSignInScreen";
+import OperationsOverviewScreen from "./features/staff/screens/OperationsOverviewScreen";
+import VerificationQueueScreen from "./features/staff/screens/VerificationQueueScreen";
+import CentreClaimReviewScreen from "./features/staff/screens/CentreClaimReviewScreen";
+import TrustAndSafetyScreen from "./features/staff/screens/TrustAndSafetyScreen";
+import ResolveDuplicatesScreen from "./features/staff/screens/ResolveDuplicatesScreen";
+import StaffPermissionsScreen from "./features/staff/screens/StaffPermissionsScreen";
+import AuditLogScreen from "./features/staff/screens/AuditLogScreen";
+import PilotOutcomesScreen from "./features/staff/screens/PilotOutcomesScreen";
 export const screens = {
-  A01,
-  A02,
-  B01,
-  B02,
-  B03,
-  B04,
-  B05,
-  BL01,
-  BL02,
-  BL03,
-  BL04,
-  BL05,
-  BL06,
-  C01,
-  C02,
-  CM01,
-  CM02,
-  CM03,
-  CM04,
-  CM05,
-  D01,
-  D02,
-  D03,
-  E01,
-  E02,
-  E03,
-  E04,
-  E05,
-  E06,
-  E07,
-  E08,
-  ED01,
-  ED02,
-  ED03,
-  ED04,
-  ED05,
-  ED06,
-  F01,
-  F02,
-  F03,
-  F04,
-  F05,
-  F06,
-  F07,
-  F08,
-  G01,
-  G02,
-  G03,
-  H01,
-  H01B,
-  H01C,
-  H01D,
-  JP01,
-  JP02,
-  JP03,
-  JP04,
-  JP05,
-  L01,
-  L02,
-  M01,
-  M02,
-  M03,
-  M04,
-  M05,
-  M06,
-  M07,
-  M08,
-  M09,
-  M10,
-  N01,
-  P01,
-  P02,
-  P03,
-  S01,
-  S02,
-  S03,
-  T01,
-  T02,
-  T03,
-  V01,
-  VB01,
-  VB02,
-  VB03,
-  VB04,
-  VB05,
-  VB06,
-  VB07,
-  VB08,
-  VB09,
-  VE01,
-  VE02,
-  VE03,
-  VE04,
-  VE05,
-  VE06,
-  VG01,
-  VG02,
-  VG03,
-  W01,
-  W02,
-  W03,
-  W04,
-  W05,
-  W06,
-  W07,
-  W08,
-  W09,
+  A01: PhoneEntryScreen,
+  A02: VerifyPhoneScreen,
+  B01: BabasahebHomeScreen,
+  B02: LifeJourneyScreen,
+  B03: LibraryScreen,
+  B04: ReadingGuideScreen,
+  B05: CommemorationsScreen,
+  BL01: DiscoverServicesScreen,
+  BL02: ManageServiceCatalogueScreen,
+  BL03: PublicBusinessProfileScreen,
+  BL04: CreateEnquiryScreen,
+  BL05: ProviderEnquiriesScreen,
+  BL06: CustomerEnquiryScreen,
+  C01: CalendarScreen,
+  C02: CalendarFiltersScreen,
+  CM01: CommunityHomeScreen,
+  CM02: CircleDetailsScreen,
+  CM03: JoinedCircleScreen,
+  CM04: CreateCommunityPostScreen,
+  CM05: DiscussionDetailsScreen,
+  D01: NavigationDrawerScreen,
+  D02: LanguageSelectionScreen,
+  D03: HelpAndSupportScreen,
+  E01: ProgrammeDetailsScreen,
+  E02: ChooseReminderScreen,
+  E03: ReminderConfirmedScreen,
+  E04: NotificationPermissionScreen,
+  E05: ShareProgrammeScreen,
+  E06: ReportCorrectionScreen,
+  E07: CorrectionReceiptScreen,
+  E08: CancelledProgrammeScreen,
+  ED01: EducationHomeScreen,
+  ED02: CourseOutlineScreen,
+  ED03: LessonReaderScreen,
+  ED04: KnowledgeCheckScreen,
+  ED05: SchoolResourcesScreen,
+  ED06: ScholarshipGuideScreen,
+  F01: FamilyProgrammesScreen,
+  F02: RequestVenueCheckScreen,
+  F03: ChooseAudienceScreen,
+  F04: InvitationPreviewScreen,
+  F05: AwaitingCommitteeScreen,
+  F06: InvitationManagerScreen,
+  F07: GuestRequestsScreen,
+  F08: RevokeInvitationScreen,
+  G01: PrivateInvitationGateScreen,
+  G02: GuestInvitationScreen,
+  G03: ExpiredInvitationScreen,
+  H01: OriginalHomeScreen,
+  H01B: BabasahebHomePreviewScreen,
+  H01C: UpdatedHomePreviewScreen,
+  H01D: HomeScreen,
+  JP01: PracticeHomeScreen,
+  JP02: PracticeSetupScreen,
+  JP03: ActivePracticeScreen,
+  JP04: PausedPracticeScreen,
+  JP05: PracticeHistoryScreen,
+  L01: SelectDistrictScreen,
+  L02: SelectLocalAreaScreen,
+  M01: CommitteeAuthorizationScreen,
+  M02: CommitteeDeskScreen,
+  M03: VerifyVenueScreen,
+  M04: DraftNoticeScreen,
+  M05: PublisherReviewScreen,
+  M06: PublishedNoticeScreen,
+  M07: CorrectProgrammeTimeScreen,
+  M08: CancelProgrammeScreen,
+  M09: CorrectionInboxScreen,
+  M10: ActivityAndDelegatesScreen,
+  N01: NotificationsScreen,
+  P01: ProfileScreen,
+  P02: NotificationSettingsScreen,
+  P03: AccountAndPrivacyScreen,
+  S01: SearchResultsScreen,
+  S02: SuggestViharaScreen,
+  S03: SuggestionReceiptScreen,
+  T01: ViharaProfileScreen,
+  T02: ViharaAlertSettingsScreen,
+  T03: FollowedViharasScreen,
+  V01: SavedItemsScreen,
+  VB01: VillageServicesScreen,
+  VB02: ProfessionResultsScreen,
+  VB03: ProfessionalProfileScreen,
+  VB04: ListingBasicsScreen,
+  VB05: ListingAvailabilityScreen,
+  VB06: ListingPreviewScreen,
+  VB07: RequestContactScreen,
+  VB08: ContactRequestsScreen,
+  VB09: MyBusinessListingScreen,
+  VE01: VillageEventsScreen,
+  VE02: VillageEventDetailsScreen,
+  VE03: JoinEventConfirmationScreen,
+  VE04: CreateVillageEventScreen,
+  VE05: VillageEventPreviewScreen,
+  VE06: MyVillageEventsScreen,
+  VG01: VillageHomeScreen,
+  VG02: SelectVillageScreen,
+  VG03: VillageModerationScreen,
+  W01: StaffSignInScreen,
+  W02: OperationsOverviewScreen,
+  W03: VerificationQueueScreen,
+  W04: CentreClaimReviewScreen,
+  W05: TrustAndSafetyScreen,
+  W06: ResolveDuplicatesScreen,
+  W07: StaffPermissionsScreen,
+  W08: AuditLogScreen,
+  W09: PilotOutcomesScreen,
 };

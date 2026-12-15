@@ -29,7 +29,7 @@ The exports are Metro bundles. Signed APK and IPA packages require separate buil
 
 ## Architecture and boundaries
 
-The entry point is index.tsx. src/routes.ts maps IDs to TSX screens. src/controls.tsx and src/components.tsx contain shared React Native components. src/model.ts owns the local state model, field definitions and language helpers. src/actions.ts binds navigation, validation and demo actions. src/content.ts resolves dynamic labels and list filters. Screen action, field and link numbers are local to their screen and should stay stable when editing layouts.
+The entry point is index.tsx. src/routes.ts maps stable route IDs to named screens under src/features. See [mobile structure and polish log](../docs/mobile-structure.md). src/controls.tsx and src/components.tsx contain shared React Native components. src/model.ts owns the local state model, field definitions and language helpers. src/actions.ts binds navigation, validation and demo actions. src/content.ts resolves dynamic labels and list filters. Screen action, field and link numbers are local to their screen and should stay stable when editing layouts.
 
 Each community post, business and village event has a local ID. Use the owner view to edit drafts and submitted records. Open a card to join or leave events, comment on posts or send business enquiries. Open the owner's business card to reply. Village moderation works on the same device. These interactions exercise multiple roles with one local profile.
 
