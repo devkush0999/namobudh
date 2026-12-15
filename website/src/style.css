@@ -832,3 +832,17 @@ article {
 footer .row {
   gap: 18px;
 }
+
+.mission {
+  margin-top: 48px;
+  margin-bottom: 0;
+}
+
+.mission-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -299,6 +299,28 @@ const Content = post ? (await render(post)).Content : null;
     <main>
       {home && <Hero lang={lang} />}
       {home && <AppTour lang={lang} compact />}
+      {home && (
+        <section class="wrap banner mission" aria-labelledby="mission-heading">
+          <div>
+            <h2 id="mission-heading">
+              {t("Why we’re building Namo Budha", "आम्ही नमो बुद्ध का घडवत आहोत?")}
+            </h2>
+            <p>
+              {t(
+                "We’re building Namo Budha for people and communities that have faced social barriers to education and opportunity. We want more people to find practical ways to learn, grow at their own pace, and contribute to their communities with confidence.",
+                "शिक्षण आणि संधी मिळवताना सामाजिक अडथळे अनुभवलेल्या व्यक्ती आणि समुदायांसाठी आम्ही नमो बुद्ध घडवत आहोत. प्रत्येकाला शिकण्याचे मार्ग सापडावेत, स्वतःच्या गतीने प्रगती करता यावी आणि आत्मविश्वासाने समाजासाठी योगदान देता यावे, हा आमचा उद्देश आहे.",
+              )}
+            </p>
+            <a class="mission-link" href={link("about")}>
+              {t("Read about our purpose", "आमचा उद्देश जाणून घ्या")}
+            </a>
+          </div>
+          <a class="btn blue" href={link("get-involved")}>
+            <Heart size={18} />
+            {t("Get involved", "सहभागी व्हा")}
+          </a>
+        </section>
+      )}
       {section === "about" || section === "privacy" ? (
         <Info lang={lang} privacy={section === "privacy"} />
       ) : section === "tools" || tool ? (
