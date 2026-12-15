@@ -14,5 +14,6 @@
 | Date | Batch and routes | Changes and evidence | Native or other gaps | Resume with |
 | --- | --- | --- | --- | --- |
 | 15 Dec 2026 | Baseline | Guidebook records all routes and links to the current code. | Physical-device verification is pending. | A1 / JP01 |
+| 15 Dec 2026 | Launch splash | Added startup artwork and a brief handoff to Home or the incoming route. The splash sits before the existing route registry. | Check the system-to-app transition in Android and iOS release builds. | A1 / JP01 |
 
 Append a row after each completed session. Keep known gaps specific to the route and platform. Mark a result as browser verified or device verified only after running that check. If a batch spans multiple sessions, record its last verified route and next unchecked route here.

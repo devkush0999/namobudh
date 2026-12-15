@@ -1,6 +1,7 @@
 // Shared light theme for the native app and its web preview.
 export const colors = {
   primary: "#123854",
+  splashBackground: "#050F25",
   text: "#142D40",
   white: "#FFFFFF",
   border: "#E4E2DD",

@@ -1,0 +1,7 @@
+# Launch artwork
+
+Created using the built-in ImageGen tool, with the app’s existing Babasaheb and Buddha artwork as references. `launch-artwork.jpg` is the bundled version. The title is rendered separately in React Native.
+
+## Generation prompt
+
+Portrait 9:16 edge-to-edge artwork for a refined mobile launch screen. Use attached images only as identity reference for Dr. B. R. Ambedkar and pose inspiration for the Buddha. In the upper background, a large, recognizable, dignified photographic portrait of Dr. Babasaheb Ambedkar in his blue suit, round glasses, white shirt and tie, looking straight ahead. His face occupies the upper-middle region and must be clearly recognizable while the shoulders blend gently into a deep midnight navy background. In the central foreground a serene, complete seated golden-bronze Gautama Buddha statue in meditation on a simple lotus base with finely detailed robes and soft warm light. Keep the Buddha's head and full seated figure within x=21–79% and y=39–76%, so the Buddha is the primary focal point while the portrait head remains separated above it. Use subdued gold lighting, dark navy on the sides and at the bottom with soft tonal transitions. Keep the lower 22% atmospheric but completely empty and dark for real UI typography later. No words, no letters, no logo, no framing borders, no extra people, no buildings, no other objects. Both subjects centered. Respectful and polished photorealistic compositing, subdued cinematic contrast.

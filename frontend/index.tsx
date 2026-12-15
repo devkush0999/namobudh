@@ -1,3 +1,4 @@
+import { LaunchSplashScreen } from "./src/features/launch/screens/LaunchSplashScreen";
 import { colors, fontFamily, fontSize, fontAssets } from "./src/theme";
 import { Provider } from "react-redux";
 import { store } from "./src/app/store/configureStore";
@@ -22,7 +23,6 @@ import { useFonts } from "expo-font";
 import { useEffect, useRef, useState } from "react";
 import {
   Linking,
-  ActivityIndicator,
   BackHandler,
   KeyboardAvoidingView,
   Modal,
@@ -53,6 +53,7 @@ function current(): Route {
 }
 function Root() {
   const [fonts, error] = useFonts(fontAssets);
+  const [launchComplete, setLaunchComplete] = useState(false);
   const dispatch = useAppDispatch();
   const ledger = useAppSelector(selectLedger);
   const v = useAppSelector(selectAppValues);
@@ -179,8 +180,14 @@ function Root() {
       go("JP05", { seconds: "0", count: "0" }, true);
     },
   };
-  if (!ready || (!fonts && !error))
-    return <ActivityIndicator style={{ flex: 1 }} />;
+  if (!launchComplete || !ready || (!fonts && !error)) {
+    return (
+      <LaunchSplashScreen
+        brandFontReady={fonts}
+        onComplete={setLaunchComplete}
+      />
+    );
+  }
   return (
     <Context.Provider value={m}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.border }}>

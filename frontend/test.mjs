@@ -40,6 +40,10 @@ try {
     current = r;
   };
   await page.goto("http://localhost/");
+  await test("startup-splash")
+    .getByRole("heading", { name: "Namo Budha" })
+    .waitFor();
+  await test("startup-splash").waitFor({ state: "detached" });
   await test("screen-H01D").waitFor({ timeout: 10000 });
   for (const lang of ["mr", "en"]) {
     await page.evaluate(() => document.fonts.ready);
