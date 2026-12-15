@@ -1,0 +1,186 @@
+---
+import { translate, type Lang } from "../site";
+import Heart from "@lucide/astro/icons/heart";
+interface Props {
+  lang: Lang;
+}
+const { t } = translate(Astro.props.lang);
+const live = import.meta.env.PUBLIC_FORMS === "netlify" && import.meta.env.PROD;
+const options = [
+  t("Volunteer locally", "स्थानिक स्वयंसेवा"),
+  t("Translate or write", "भाषांतर किंवा लेखन"),
+  t("Offer books or a venue", "पुस्तके किंवा जागा द्या"),
+  t("Share an event", "कार्यक्रमाची माहिती द्या"),
+  t("Suggest a correction", "दुरुस्ती सुचवा"),
+];
+---
+
+<section class="wrap help">
+  <div>
+    <div class="eyebrow">Namo Budha</div>
+    <h1>{t("Get involved", "सहभागी व्हा")}</h1>
+    <p>
+      {t(
+        "Can you offer an hour, a meeting space or a few books? Tell us what you can share and where.",
+        "एक तास, भेटीची जागा किंवा काही पुस्तके देऊ शकता? कसे आणि कुठे सहकार्य करू शकाल ते सांगा.",
+      )}
+    </p>
+    <p>
+      {t(
+        "You can also translate a post, suggest a correction or help a local reading group.",
+        "तुम्ही लेखाचे भाषांतर करू शकता, दुरुस्ती सुचवू शकता किंवा वाचन गटाला मदत करू शकता.",
+      )}
+    </p>
+    <small>
+      {t(
+        "Please leave out private addresses, ID numbers and payment details.",
+        "खासगी पत्ता, ओळखपत्र क्रमांक किंवा पैशांचे तपशील देऊ नका.",
+      )}
+    </small>
+  </div>
+  <form
+    name="volunteer"
+    method="post"
+    data-netlify="true"
+    data-netlify-honeypot="trap"
+    data-live={live ? "yes" : "no"}
+  >
+    <input type="hidden" name="form-name" value="volunteer" />
+    <input type="hidden" name="locale" value={Astro.props.lang} />
+    <input hidden tabindex="-1" name="trap" autocomplete="off" />
+    <label>
+      {t("Your name", "तुमचे नाव")}
+      <input
+        name="name"
+        autocomplete="name"
+        required
+        maxlength="70"
+        pattern=".*\S.*"
+      />
+    </label>
+    <label>
+      {t("How would you like to help?", "तुम्हाला कशी मदत करायची आहे?")}
+      <select name="interest">
+        {options.map((x) => (
+          <option>{x}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      {t("Village or city (optional)", "गाव किंवा शहर (ऐच्छिक)")}
+      <input name="town" maxlength="80" />
+    </label>
+    <label>
+      {t("Contact email", "ईमेल")}
+      <input
+        type="email"
+        name="email"
+        autocomplete="email"
+        required
+        maxlength="160"
+      />
+    </label>
+    <label>
+      {t("Your message", "तुमचा संदेश")}
+      <textarea
+        name="message"
+        rows="4"
+        minlength="10"
+        maxlength="1500"
+        required
+      ></textarea>
+    </label>
+    <small>
+      {live
+        ? t(
+            "By sending, you agree that Namo Budha can store your message via Netlify Forms and email you about your offer.",
+            "संदेश पाठवल्यावर नेटलीफाय फॉर्म्सद्वारे माहिती साठवण्यास आणि या विषयावर ईमेल करण्यास तुम्ही संमती देता.",
+          )
+        : t(
+            "Preview mode. Prepare a message to share with a local organiser. Nothing is sent automatically.",
+            "पूर्वावलोकन. स्थानिक आयोजकांना पाठवण्यासाठी संदेश तयार करा. आपोआप काहीही पाठवले जाणार नाही.",
+          )}
+    </small>
+    <button class="btn blue" disabled>
+      <Heart size={18} />
+      {live
+        ? t("Send offer", "संदेश पाठवा")
+        : t("Prepare message", "संदेश तयार करा")}
+    </button>
+    <output aria-live="polite"></output>
+    <div id="draft" hidden>
+      <textarea readonly aria-label={t("Draft", "मसुदा")} rows="7"></textarea>
+      <button type="button" class="btn blue">
+        {t("Copy message", "संदेश कॉपी करा")}
+      </button>
+    </div>
+  </form>
+</section>
+<script>
+  const form = document.querySelector(
+    "form[name=volunteer]",
+  ) as HTMLFormElement;
+  const submit = form.querySelector("button")!;
+  const status = form.querySelector("output")!;
+  const draft = document.getElementById("draft")!;
+  const text = draft.querySelector("textarea")!;
+  const mr = document.documentElement.lang === "mr";
+  submit.disabled = false;
+  form.oninput = () => {
+    draft.hidden = true;
+    status.textContent = "";
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const body = new URLSearchParams();
+    new FormData(form).forEach((value, key) =>
+      body.set(key, String(value).trim()),
+    );
+    if (!body.get("name") || body.get("message")!.length < 10) {
+      status.textContent = mr
+        ? "कृपया नाव आणि किमान १० अक्षरांचा संदेश लिहा."
+        : "Add your name and a message of at least 10 characters.";
+      return;
+    }
+    text.value = [
+      "Namo Budha",
+      ...["name", "town", "interest", "message", "email"].map((k) =>
+        body.get(k),
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    if (form.dataset.live !== "yes") {
+      draft.hidden = false;
+      text.focus();
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const res = await fetch("/", { method: "POST", body });
+      if (!res.ok) throw Error();
+      form.reset();
+      status.textContent = mr
+        ? "धन्यवाद! संदेश पाठवला."
+        : "Thank you. Your offer was submitted.";
+    } catch {
+      status.textContent = mr
+        ? "पाठवता आले नाही. पुन्हा प्रयत्न करा."
+        : "Could not send. Retry or copy your message.";
+      draft.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  draft.querySelector("button")!.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text.value);
+      status.textContent = mr ? "कॉपी केले" : "Copied";
+    } catch {
+      text.select();
+      status.textContent = mr
+        ? "निवडलेला मजकूर कॉपी करा"
+        : "Copy the selected text";
+    }
+  };
+</script>

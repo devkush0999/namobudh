@@ -1,0 +1,121 @@
+---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import Users from "@lucide/astro/icons/users";
+import { translate, type Lang } from "../site";
+interface Props {
+  lang: Lang;
+}
+const { t, link } = translate(Astro.props.lang);
+const slides = [
+  [
+    "dawn",
+    t("Welcome to Namo Budha", "नमो बुद्धमध्ये स्वागत"),
+    t("Rooted in Dhamma.", "धम्माचा आधार."),
+    t("United in purpose.", "एकतेची ताकद."),
+    t(
+      "Explore the teachings of Buddha, the wisdom of Babasaheb Ambedkar, and stories from our community.",
+      "बुद्धांची शिकवण, बाबासाहेब आंबेडकरांचे विचार आणि आपल्या समाजातील गोष्टी जाणून घ्या.",
+    ),
+    "blog",
+    t("Explore articles", "लेख वाचा"),
+  ],
+  [
+    "lotus",
+    t("Daily practice", "दैनंदिन साधना"),
+    t("Pause for a breath.", "क्षणभर थांबा."),
+    t("Choose your words.", "शब्द जपून निवडा."),
+    t(
+      "Before replying to a difficult message, try a simple practice with three quiet breaths.",
+      "कठीण संदेशाला उत्तर देण्याआधी तीन श्वासांचा छोटा सराव करा.",
+    ),
+    "blog/three-breaths",
+    t("Try the practice", "सराव करा"),
+  ],
+  [
+    "photo2",
+    t("Community", "समुदाय"),
+    t("Five books.", "पाच पुस्तके."),
+    t("A village library.", "गावचे वाचनालय."),
+    t(
+      "Bring neighbours together with a small book exchange after your next gathering.",
+      "पुढच्या भेटीत पुस्तकांच्या देवाणघेवाणीतून शेजाऱ्यांना एकत्र आणा.",
+    ),
+    "blog/village-book-exchange",
+    t("Read the guide", "मार्गदर्शक वाचा"),
+  ],
+];
+---
+
+<section class="hero" aria-label={t("Featured stories", "निवडक लेख")}>
+  <div aria-live="polite">
+    {slides.map(([image, kicker, title, line, body, to, label], i) => (
+      <div class="slide" hidden={i !== 0}>
+        <img
+          class="scene"
+          src={"/images/" + image + ".jpg"}
+          alt=""
+          fetchpriority={i === 0 ? "high" : "low"}
+        />
+        <div class="wrap heroText">
+          <div class="eyebrow">{kicker}</div>
+          {i === 0 ? (
+            <h1 class="headline">
+              {title}
+              <em>{line}</em>
+            </h1>
+          ) : (
+            <h2 class="headline">
+              {title}
+              <em>{line}</em>
+            </h2>
+          )}
+          <p>{body}</p>
+          <div class="actions">
+            <a class="btn gold" href={link(to)}>
+              {label}
+              <ArrowRight size={19} />
+            </a>
+            <a class="btn ghost" href={link("community")}>
+              <Users size={19} />
+              {t("Our community", "आपला समुदाय")}
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="wrap pagination">
+    <div class="dots">
+      {slides.map((s, i) => (
+        <button aria-label={s[2]} aria-pressed={i === 0}></button>
+      ))}
+    </div>
+    <div class="arrows">
+      <button aria-label={t("Previous", "मागे")}>
+        <ArrowLeft size={20} />
+      </button>
+      <button aria-label={t("Next", "पुढे")}>
+        <ArrowRight size={20} />
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  const slides = document.querySelectorAll<HTMLElement>(".slide");
+  const dots = document.querySelectorAll(".dots button");
+  let active = 0;
+  function select(n: number) {
+    active = (n + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== active;
+      dots[i].setAttribute("aria-pressed", String(i === active));
+    });
+  }
+  dots.forEach((dot, i) => dot.addEventListener("click", () => select(i)));
+  document
+    .querySelectorAll(".arrows button")
+    .forEach((button, i) =>
+      button.addEventListener("click", () => select(active + (i ? 1 : -1))),
+    );
+</script>
