@@ -33,7 +33,7 @@ The entry point is index.tsx. src/routes.ts maps stable route IDs to named scree
 
 Each community post, business and village event has a local ID. Use the owner view to edit drafts and submitted records. Open a card to join or leave events, comment on posts or send business enquiries. Open the owner's business card to reply. Village moderation works on the same device. These interactions exercise multiple roles with one local profile.
 
-AsyncStorage holds local records, compressed listing photos, practice sessions and preferences without encryption. Use fictional data. Authentication, staff and some directory flows use samples. There is no server, multi-device sync or real message delivery.
+Redux Toolkit holds shared app state. Redux Saga restores and serializes writes to AsyncStorage. Local records, compressed listing photos, practice sessions and preferences are stored without encryption. Use fictional data. Authentication, staff and some directory flows use samples. There is no server, multi-device sync or real message delivery.
 
 Chanting uses system speech synthesis. Voice availability depends on installed languages. The three Babasaheb reading guides link to external PDFs that require internet access. Native reminders cover daily practice, a weekly reminder and selected sample events. Web stores the preference only. Rebuild the native app with the notifications plugin before testing permission denial, mute and delivery on phones.
 

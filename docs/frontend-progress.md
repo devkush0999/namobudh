@@ -1,0 +1,18 @@
+# Mobile frontend progress
+
+[Frontend guidebook and screen checks](mobile-frontend-guidebook.md) · [Mobile architecture](mobile-structure.md)
+
+## Current baseline
+
+- Existing Expo frontend has 107 registered routes. Android, iOS and web exports and 214 bilingual browser render checks passed in the prior audit. That audit also covered representative local interactions, legacy storage hydration and reset.
+- Auth, phone verification, Life Journey and Library have an initial polish pass. They will be revisited against their current guidebook criteria.
+- Redux Toolkit and Redux Saga manage shared state and local persistence. Real API integration follows mobile frontend sign-off.
+- Start with **A1 / JP01**. No batch is marked device verified in this log.
+
+## Handoff history
+
+| Date | Batch and routes | Changes and evidence | Native or other gaps | Resume with |
+| --- | --- | --- | --- | --- |
+| 15 Dec 2026 | Baseline | Guidebook records all routes and links to the current code. | Physical-device verification is pending. | A1 / JP01 |
+
+Append a row after each completed session. Keep known gaps specific to the route and platform. Mark a result as browser verified or device verified only after running that check. If a batch spans multiple sessions, record its last verified route and next unchecked route here.

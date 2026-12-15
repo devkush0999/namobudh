@@ -340,7 +340,24 @@ try {
   await open("JP05");
   assert.ok((await page.innerText("body")).includes("2/3"));
   assert.deepEqual(errors, []);
-  console.log("Interactions, persistence and legacy Redux hydration passed");
+  await open("P03");
+  await click("link-2");
+  await page.getByText("Confirm", { exact: true }).click();
+  await test("screen-H01D").waitFor();
+  await page.waitForFunction(() => {
+    const snapshot = JSON.parse(localStorage.getItem("namo.native.v1"));
+    return (
+      snapshot.v.lang === "en" &&
+      !snapshot.v.profileName &&
+      snapshot.v.signed === "0" &&
+      snapshot.sessions.length === 0 &&
+      snapshot.ledger.entries.length === 0
+    );
+  });
+  assert.deepEqual(errors, []);
+  console.log(
+    "Interactions, persistence, legacy Redux hydration and reset passed",
+  );
 } finally {
   await browser.close();
 }

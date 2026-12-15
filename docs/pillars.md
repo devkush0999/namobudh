@@ -20,3 +20,5 @@ Start with one index. Create a separate page for a pillar when its notes outgrow
 [Expo setup](../frontend/README.md) · [Screen inventory](../research/phase-1/screens.csv) · [Product research](../research/phase-1/launch.md) · [Proposed backend contract](../research/phase-1/build.md) · [Website publishing](../website/README.md)
 
 [Mobile architecture and polish log](mobile-structure.md)
+
+[Page-by-page frontend guidebook](mobile-frontend-guidebook.md) · [Frontend progress and handoffs](frontend-progress.md)
