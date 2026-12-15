@@ -1,12 +1,11 @@
 import { photos } from "../../art";
-import { colors } from "../../theme";
 
 export const onboardingSlides = [
   {
     id: "practice",
     icon: "self-improvement",
     image: photos[4],
-    tint: colors.accentSurface,
+    label: ["Practice", "साधना"],
     title: ["Make time for Naam Jaap", "नामजपासाठी वेळ काढा"],
     body: [
       "Choose a vandana or a quiet practice. Use the counter to keep track as you go.",
@@ -17,7 +16,7 @@ export const onboardingSlides = [
     id: "education",
     icon: "menu-book",
     image: photos[1],
-    tint: colors.infoSurface,
+    label: ["Education", "शिक्षण"],
     title: ["Learn with Babasaheb", "बाबासाहेबांसोबत शिका"],
     body: [
       "Explore short Dhamma lessons, Babasaheb’s writings and reading guides in your language.",
@@ -28,7 +27,7 @@ export const onboardingSlides = [
     id: "community",
     icon: "groups",
     image: photos[2],
-    tint: colors.successSurface,
+    label: ["Community", "समुदाय"],
     title: ["Connect with your village", "आपल्या गावाशी जोडा"],
     body: [
       "Find local gatherings and reading circles. Join an activity or prepare an event for your village.",
@@ -39,7 +38,7 @@ export const onboardingSlides = [
     id: "services",
     icon: "storefront",
     image: photos[12],
-    tint: colors.accentSurface,
+    label: ["Local services", "स्थानिक सेवा"],
     title: ["Find local services", "स्थानिक सेवा शोधा"],
     body: [
       "Discover people who work nearby, or create a listing for the services you offer.",

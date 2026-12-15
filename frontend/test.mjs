@@ -57,9 +57,36 @@ try {
   await page
     .getByRole("heading", { name: "Make time for Naam Jaap" })
     .waitFor();
-  // Exercise horizontal scrolling independently of the Continue control.
-  await test("onboarding-pager").hover();
+  const pager = test("onboarding-pager");
+  const waitForSnap = (left) =>
+    page.waitForFunction(
+      (x) =>
+        Math.abs(
+          document.querySelector('[data-testid="onboarding-pager"]')
+            .scrollLeft - x,
+        ) < 2,
+      left,
+    );
+  await waitForSnap(0);
+  const dragSlide = async (distance) => {
+    const box = await pager.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.75, box.y + 90);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.75 - distance, box.y + 90, {
+      steps: 7,
+    });
+    await page.mouse.up();
+  };
+  await dragSlide(22);
+  await waitForSnap(0);
+  await dragSlide(220);
+  await waitForSnap(390);
+  await page.getByRole("heading", { name: "Learn with Babasaheb" }).waitFor();
+  await click("onboarding-dot-practice");
+  await waitForSnap(0);
+  await pager.hover();
   await page.mouse.wheel(390, 0);
+  await waitForSnap(390);
   await page.getByRole("heading", { name: "Learn with Babasaheb" }).waitFor();
   await click("onboarding-next");
   await page
