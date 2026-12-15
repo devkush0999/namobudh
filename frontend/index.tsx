@@ -205,7 +205,17 @@ function Root() {
       <OnboardingScreen
         en={data.en}
         onLanguage={() => set({ lang: data.en ? "mr" : "en" })}
-        onComplete={() => set({ onboardingVersion: "1" })}
+        onComplete={(mode) => {
+          if (mode) {
+            go("A01", {
+              onboardingVersion: "1",
+              "A01.method": "email",
+              "A01.mode": mode,
+            });
+          } else {
+            set({ onboardingVersion: "1" });
+          }
+        }}
       />
     );
   }

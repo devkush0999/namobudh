@@ -2,6 +2,10 @@
 export const colors = {
   primary: "#123854",
   splashBackground: "#050F25",
+  onboardingTopScrim: "#050F25C9",
+  onboardingMidScrim: "#050F2599",
+  onboardingGlass: "#123854CC",
+  onboardingMark: "#FFFFFF88",
   text: "#142D40",
   white: "#FFFFFF",
   border: "#E4E2DD",
@@ -30,33 +34,6 @@ export const colors = {
   modalScrim: "#142D4090",
   heroScrim: "rgba(18,56,84,0.48)",
   transparent: "transparent",
-} as const;
-
-export const onboardingPalette = {
-  practice: {
-    background: "#FFF7E9",
-    surface: "#FFE8C4",
-    edge: "#F7AB54",
-    ink: "#793817",
-  },
-  education: {
-    background: "#F1F5FF",
-    surface: "#DCE7FF",
-    edge: "#879FF7",
-    ink: "#284387",
-  },
-  community: {
-    background: "#EFFBF4",
-    surface: "#D9F5E8",
-    edge: "#67CDA6",
-    ink: "#115E4A",
-  },
-  services: {
-    background: "#FCF1F8",
-    surface: "#F8DDEA",
-    edge: "#DB86B5",
-    ink: "#763050",
-  },
 } as const;
 
 export const fontFamily = {

@@ -1,6 +1,6 @@
 import { demoSignInCompleted } from "../slice";
 import { useAppDispatch } from "../../../app/store/hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Glyph } from "../../../components";
 import { useApp } from "../../../model";
@@ -24,11 +24,17 @@ import { isEmail, isPhoneNumber, normalizeDigits } from "../validation";
 
 export default function AuthEntryScreen() {
   const dispatch = useAppDispatch();
-  const { t, v, go, confirm } = useApp();
+  const { t, v, go, confirm, set } = useApp();
   const [method, setMethod] = useState<AuthMethod>(
     v["A01.method"] === "phone" ? "phone" : "email",
   );
-  const [mode, setMode] = useState<EmailMode>("signIn");
+  const requestedMode = v["A01.mode"];
+  const [mode, setMode] = useState<EmailMode>(
+    requestedMode === "signUp" ? "signUp" : "signIn",
+  );
+  useEffect(() => {
+    if (requestedMode) set({ "A01.mode": "" });
+  }, [requestedMode, set]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");

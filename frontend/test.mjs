@@ -96,7 +96,7 @@ try {
   await page.getByRole("heading", { name: "Find local services" }).waitFor();
   await click("onboarding-language");
   assert.match(await test("onboarding-progress").innerText(), /४/);
-  await click("onboarding-next");
+  await click("onboarding-skip");
   await page.waitForFunction(
     () =>
       JSON.parse(localStorage.getItem("namo.native.v1"))?.v
@@ -439,6 +439,24 @@ try {
   await fresh.getByTestId("screen-H01D").waitFor();
   assert.equal(await fresh.getByTestId("onboarding").count(), 0);
   await fresh.close();
+  for (const [action, createsAccount] of [
+    ["onboarding-create-account", true],
+    ["onboarding-sign-in", false],
+  ]) {
+    const visitor = await browser.newPage({
+      viewport: { width: 320, height: 600 },
+      reducedMotion: "reduce",
+    });
+    await visitor.route("http://localhost/**", serveExport);
+    await visitor.goto("http://localhost/");
+    await visitor.getByTestId(action).click();
+    await visitor.getByTestId("screen-A01").waitFor();
+    const confirmPassword = visitor.getByTestId("auth-confirm-password");
+    await confirmPassword.waitFor({
+      state: createsAccount ? "visible" : "hidden",
+    });
+    await visitor.close();
+  }
   console.log(
     "Interactions, persistence, legacy Redux hydration, reset and onboarding passed",
   );
