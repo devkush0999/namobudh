@@ -42,18 +42,18 @@ export const colors = {
 } as const;
 
 export const fontFamily = {
-  regular: "Noto400",
-  medium: "Noto500",
-  semibold: "Noto600",
-  bold: "Noto700",
+  regular: "Mukta400",
+  medium: "Mukta500",
+  semibold: "Mukta600",
+  bold: "Mukta700",
   display: "Brand",
 } as const;
 
 export const fontAssets = {
-  [fontFamily.regular]: require("@expo-google-fonts/noto-sans-devanagari/400Regular/NotoSansDevanagari_400Regular.ttf"),
-  [fontFamily.medium]: require("@expo-google-fonts/noto-sans-devanagari/500Medium/NotoSansDevanagari_500Medium.ttf"),
-  [fontFamily.semibold]: require("@expo-google-fonts/noto-sans-devanagari/600SemiBold/NotoSansDevanagari_600SemiBold.ttf"),
-  [fontFamily.bold]: require("@expo-google-fonts/noto-sans-devanagari/700Bold/NotoSansDevanagari_700Bold.ttf"),
+  [fontFamily.regular]: require("@expo-google-fonts/mukta/400Regular/Mukta_400Regular.ttf"),
+  [fontFamily.medium]: require("@expo-google-fonts/mukta/500Medium/Mukta_500Medium.ttf"),
+  [fontFamily.semibold]: require("@expo-google-fonts/mukta/600SemiBold/Mukta_600SemiBold.ttf"),
+  [fontFamily.bold]: require("@expo-google-fonts/mukta/700Bold/Mukta_700Bold.ttf"),
   [fontFamily.display]: require("@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf"),
 };
 
@@ -144,8 +144,8 @@ export const theme = {
     brand: {
       color: colors.primaryDark,
       fontFamily: fontFamily.display,
-      fontSize: fontSize.px22,
-      lineHeight: lineHeight.px28,
+      fontSize: fontSize.px34,
+      lineHeight: lineHeight.px34,
     },
     display: {
       color: colors.primaryDark,

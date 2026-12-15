@@ -14,7 +14,7 @@ The existing screen layouts are working references for features and navigation. 
 | --- | --- |
 | `theme.screen` | Pale blue-gray canvas, near-white auth surface and dark immersive launch surface. |
 | `theme.card` | White cards with a fine border, 18 pt corners and 16 pt padding. Use the inset surface for nested details. |
-| `theme.text` | Brand, display, heading, title, body, label, caption and link styles. Use Noto Sans Devanagari for interface copy in both languages. |
+| `theme.text` | Brand, display, heading, title, body, label, caption and link styles. Use Mukta in 400, 500, 600 and 700 for English and Marathi interface copy. Keep Playfair Display for the Namo Budha wordmark. |
 | `theme.button` | Royal blue primary action, outlined white secondary and gold emphasis where it supports the hierarchy. Shared primary buttons start at 52 pt. |
 | `theme.field` and `theme.icon` | 48 pt inputs with a visible focus state. Icons use central sizes and interactive icon controls start at 44 pt. |
 | `theme.border`, `theme.radius`, `theme.spacing` | Consistent border colors and widths, corner shapes and content spacing. |
