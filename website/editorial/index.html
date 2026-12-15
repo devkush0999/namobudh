@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Editorial studio · Namo Budha</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6fa;
+        color: #142b4a;
+        font: 15px/1.5 system-ui;
+      }
+      main,
+      header div {
+        width: min(1240px, 92%);
+        margin: auto;
+      }
+      header div,
+      .actions,
+      header a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #dde4f0;
+        padding: 17px 0;
+      }
+      header a {
+        font: bold 24px Georgia;
+        color: #12346b;
+        text-decoration: none;
+      }
+      header small {
+        margin-left: auto;
+        color: #205944;
+        background: #e0f4ee;
+        padding: 7px 14px;
+        border-radius: 30px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, serif;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 32px 0 5px;
+      }
+      h2 {
+        font-size: 25px;
+        margin: 0 0 16px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #516581;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        align-items: start;
+        gap: 22px;
+        margin: 22px 0;
+      }
+      article,
+      aside {
+        background: white;
+        border: 1px solid #dce3ee;
+        border-radius: 18px;
+        padding: 25px;
+        min-width: 0;
+      }
+      select,
+      input,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #cdd7e5;
+        border-radius: 10px;
+        padding: 11px 13px;
+        background: white;
+      }
+      select,
+      input:not([type="checkbox"]),
+      textarea {
+        width: 100%;
+        display: block;
+        margin: 6px 0 14px;
+        font-weight: 400;
+      }
+      textarea {
+        resize: vertical;
+      }
+      label {
+        font-weight: 600;
+      }
+      button {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #164ca5;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .blue {
+        background: #174ca6;
+        color: white;
+      }
+      button#publish {
+        background: #173b32;
+        color: white;
+        margin-top: 14px;
+      }
+      #status {
+        position: sticky;
+        bottom: 12px;
+        border-radius: 12px;
+        background: #112e55;
+        color: white;
+        padding: 15px 22px;
+        margin: 18px 0;
+        z-index: 1;
+      }
+      #status:empty {
+        display: none;
+      }
+      #status a {
+        color: #ffda97;
+      }
+      #preview {
+        overflow-wrap: anywhere;
+      }
+      #preview div {
+        padding-top: 16px;
+        margin-top: 22px;
+        border-top: 1px solid #ccd7e7;
+      }
+      #preview h2 {
+        font-size: 28px;
+      }
+      small {
+        color: #455e7c;
+      }
+      #json {
+        font: 13px/1.5 monospace;
+      }
+      summary {
+        cursor: pointer;
+        margin: 16px 0;
+      }
+      #queue {
+        background: #e5edfc;
+        padding: 18px 22px;
+        border-radius: 14px;
+      }
+      #queue select {
+        margin-bottom: 0;
+      }
+      #queue small {
+        display: block;
+        margin-top: 8px;
+      }
+      @media (max-width: 780px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+        header small {
+          margin: 0;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        article,
+        aside {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <a href="/"><img width="38" src="/wheel.svg" alt="" />Namo Budha</a
+        ><small>Local workspace · Private preview</small>
+      </div>
+    </header>
+    <main>
+      <h1>Editorial studio</h1>
+      <p>
+        Start with one reader question. Review both languages, then add the
+        article to your site.
+      </p>
+      <div id="queue">
+        <label
+          >Content plan<select id="idea">
+            <option value="">Custom brief</option>
+          </select></label
+        ><small id="count"></small>
+      </div>
+      <details id="groups">
+        <summary>Group a keyword list by app feature</summary>
+        <article>
+          <label
+            >Paste search terms, one per line or separated by commas<textarea
+              id="terms"
+              rows="5"
+              maxlength="45000"
+              placeholder="Naam jaap counter, भीम जयंती कार्यक्रम, Buddha books, स्थानिक सेवा"
+            ></textarea>
+          </label>
+          <button id="group">Group terms</button>
+          <p>
+            <small
+              >Suggestions use word matches. Pick terms that answer the same
+              question. Unknown searches stay available for manual
+              review.</small
+            >
+          </p>
+          <div id="buckets"></div>
+        </article>
+      </details>
+      <section>
+        <article>
+          <h2>1. Search intent</h2>
+          <label>Reader question<input id="question" /></label>
+          <label
+            >Search phrases<textarea
+              rows="3"
+              id="keywords"
+              placeholder="Separate related phrases with commas or new lines"
+            ></textarea>
+          </label>
+          <label
+            >App destination<select id="feature">
+              <option value="chanting">Naam Jaap</option>
+              <option value="library">Babasaheb’s library</option>
+              <option value="events">Village events</option>
+              <option value="education">Dhamma lessons</option>
+              <option value="services">Local services</option>
+            </select></label
+          >
+          <label
+            >URL slug<input id="slug" placeholder="morning-chanting"
+          /></label>
+          <label
+            >Verified source (optional)<input
+              type="url"
+              id="source"
+              placeholder="https://"
+          /></label>
+          <label
+            >Original notes and verified facts<textarea
+              id="notes"
+              rows="5"
+              placeholder="Add a specific example or activity. Claude only receives these notes and the brief. Avoid personal details."
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button id="prompt">Prepare prompt</button
+            ><button class="blue" id="generate" disabled>
+              Draft with Claude
+            </button>
+          </div>
+          <p><small id="api"></small></p>
+          <div id="manual" hidden>
+            <textarea readonly rows="7" id="instructions"></textarea
+            ><button id="copy">Copy prompt</button>
+            <a target="_blank" rel="noreferrer" href="https://claude.ai/new"
+              >Open Claude ↗</a
+            >
+          </div>
+        </article>
+        <aside>
+          <h2>2. Review &amp; publish</h2>
+          <p>
+            Paste Claude’s JSON or generate a draft. Edit the text below and
+            refresh the preview to check your changes.
+          </p>
+          <label
+            >English &amp; Marathi draft<textarea
+              rows="11"
+              id="json"
+              spellcheck="false"
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button class="blue" id="review">Preview article</button
+            ><button id="save">Save draft locally</button>
+          </div>
+          <details>
+            <summary>Saved drafts on this browser</summary>
+            <div id="saved"></div>
+          </details>
+          <div id="preview"></div>
+          <div id="confirm" hidden>
+            <label
+              ><input type="checkbox" id="approved" /> I checked the facts,
+              source, both translations, original value and app
+              destination.</label
+            ><br />
+            <button id="publish" disabled>Add to local website</button>
+            <p>
+              <small
+                >Creates two new Markdown files. A production deployment is
+                separate.</small
+              >
+            </p>
+          </div>
+        </aside>
+      </section>
+      <div id="status" role="status"></div>
+    </main>
+    <script type="module" src="/editorial/client.ts"></script>
+  </body>
+</html>

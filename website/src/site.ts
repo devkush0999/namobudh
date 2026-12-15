@@ -8,6 +8,7 @@ export const sections = [
   "babasaheb",
   "community",
   "blog",
+  "app",
   "get-involved",
 ] as const;
 export type Section = (typeof sections)[number];
@@ -19,6 +20,7 @@ export function translate(lang: Lang) {
     babasaheb: t("Babasaheb", "बाबासाहेब"),
     community: t("Community", "समुदाय"),
     blog: t("Blog", "ब्लॉग"),
+    app: t("Mobile app", "मोबाइल अ‍ॅप"),
     "get-involved": t("Get involved", "सहभागी व्हा"),
   };
   const link = (path = "") =>

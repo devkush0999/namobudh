@@ -57,6 +57,26 @@ try {
   await page.click("summary");
   await page.click("details a");
   await page.waitForURL("**/mr/blog/three-breaths/");
+  await page.click(".inlineApp");
+  await page.waitForSelector('[data-panel="education"]:visible');
+  for (const lang of ["en", "mr"]) {
+    await page.goto(origin + (lang === "en" ? "/app/" : "/mr/app/"));
+    for (const key of [
+      "chanting",
+      "education",
+      "events",
+      "services",
+      "library",
+    ]) {
+      await page.click('[data-feature="' + key + '"]');
+      const panel = page.locator('[data-panel="' + key + '"]:visible');
+      await panel.locator("img").evaluate((img) => img.decode());
+      assert.equal(
+        await panel.locator("a.open").getAttribute("href"),
+        "namobudha://feature/" + key + "?lang=" + lang,
+      );
+    }
+  }
   await page.goto(origin + "/get-involved/");
   await page.fill("input[name=name]", "Test User");
   await page.fill("input[name=email]", "test@example.com");

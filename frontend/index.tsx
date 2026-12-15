@@ -7,6 +7,7 @@ import { useFonts } from "expo-font";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import {
+  Linking,
   ActivityIndicator,
   BackHandler,
   KeyboardAvoidingView,
@@ -31,6 +32,7 @@ import {
   persisted,
   titles,
 } from "./src/model";
+import { parseSiteLink } from "./src/siteLinks";
 import { screens } from "./src/routes";
 const key = "namo.native.v1";
 const web = Platform.OS === "web";
@@ -107,6 +109,28 @@ function Root() {
       .catch(() => notify("Local data unavailable"))
       .finally(() => readySet(true));
   }, []);
+  useEffect(() => {
+    if (web || !ready) return;
+    let disposed = false,
+      received = false;
+    function follow(url: string) {
+      const target = parseSiteLink(url);
+      if (target) go(target.route, target.lang ? { lang: target.lang } : {});
+    }
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      received = true;
+      follow(url);
+    });
+    void Linking.getInitialURL()
+      .then((url) => {
+        if (url && !disposed && !received) follow(url);
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      sub.remove();
+    };
+  }, [ready]);
   useEffect(() => {
     if (ready)
       writes.current = writes.current

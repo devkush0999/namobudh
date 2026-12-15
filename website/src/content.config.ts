@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { features } from "./features";
 import { z } from "astro/zod";
 export const collections = {
   posts: defineCollection({
@@ -10,6 +11,8 @@ export const collections = {
       date: z.coerce.date(),
       topic: z.enum(["teachings", "babasaheb", "community"]),
       image: z.string().regex(/^[a-z0-9-]+$/),
+      assisted: z.boolean().optional(),
+      feature: z.enum(features).optional(),
       draft: z.boolean().default(false),
     }),
   }),

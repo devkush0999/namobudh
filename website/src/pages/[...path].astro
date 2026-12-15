@@ -8,6 +8,9 @@ import Menu from "@lucide/astro/icons/menu";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Share from "@lucide/astro/icons/share-2";
 import X from "@lucide/astro/icons/x";
+import AppTour from "../components/AppTour.astro";
+import Smartphone from "@lucide/astro/icons/smartphone";
+import { destination, destinations } from "../features";
 import Hero from "../components/Hero.astro";
 import Help from "../components/Help.astro";
 import {
@@ -67,6 +70,10 @@ const desc = {
     "Practical ideas for village gatherings, reading groups and local volunteers.",
     "गावातील कार्यक्रम, वाचन गट आणि स्थानिक स्वयंसेवकांसाठी कल्पना.",
   ),
+  app: t(
+    "Explore Namo Budha for Naam Jaap, Dhamma lessons, Babasaheb’s library, village events and local services.",
+    "नामजप, धम्म शिक्षण, बाबासाहेबांचे ग्रंथ, गावातील कार्यक्रम आणि स्थानिक सेवांसाठी नमो बुद्ध अ‍ॅप पाहा.",
+  ),
   "get-involved": t(
     "Offer your time, translate articles or support a local reading group.",
     "वेळ द्या, लेखांचे भाषांतर करा किंवा स्थानिक वाचन गटाला मदत करा.",
@@ -75,7 +82,14 @@ const desc = {
 const list = home
   ? posts.slice(0, 3)
   : post
-    ? posts.filter((p) => p !== post).slice(0, 3)
+    ? posts
+        .filter((p) => p !== post)
+        .sort(
+          (a, b) =>
+            Number(b.data.topic === post.data.topic) -
+            Number(a.data.topic === post.data.topic),
+        )
+        .slice(0, 3)
     : posts.filter((p) => section === "blog" || p.data.topic === section);
 const title = home
   ? t(
@@ -103,6 +117,7 @@ const schema = {
       }
     : {}),
 };
+const feature = post ? destination(post) : undefined;
 const Content = post ? (await render(post)).Content : null;
 ---
 
@@ -148,13 +163,18 @@ const Content = post ? (await render(post)).Content : null;
           {t("Namo Budha", "नमो बुद्ध")}
         </a>
         <nav id="navigation">
-          {sections.slice(0, -1).map((s) => (
-            <a href={link(s)} aria-current={section === s ? "page" : undefined}>
-              {labels[s]}
-            </a>
-          ))}
-          <a class="mobile" href={link("get-involved")}>
-            {labels["get-involved"]}
+          {sections
+            .filter((s) => s !== "app")
+            .map((s) => (
+              <a
+                href={link(s)}
+                aria-current={section === s ? "page" : undefined}
+              >
+                {labels[s]}
+              </a>
+            ))}
+          <a class="mobile" href={link("app")}>
+            {labels.app}
           </a>
         </nav>
         <div class="tools">
@@ -171,9 +191,9 @@ const Content = post ? (await render(post)).Content : null;
               {t("मराठी", "English")}
             </a>
           </details>
-          <a href={link("get-involved")} class="btn blue">
-            <Heart size={18} />
-            {labels["get-involved"]}
+          <a href={link("app")} class="btn blue">
+            <Smartphone size={18} />
+            {labels.app}
           </a>
           <button
             class="mobile"
@@ -214,7 +234,10 @@ const Content = post ? (await render(post)).Content : null;
     </dialog>
     <main>
       {home && <Hero lang={lang} />}
-      {section === "get-involved" ? (
+      {home && <AppTour lang={lang} compact />}
+      {section === "app" ? (
+        <AppTour lang={lang} />
+      ) : section === "get-involved" ? (
         <Help lang={lang} />
       ) : (
         <>
@@ -225,6 +248,13 @@ const Content = post ? (await render(post)).Content : null;
               </a>
               <h1>{post.data.title}</h1>
               <p class="lead">{description}</p>
+              {feature && (
+                <a class="inlineApp" href={link("app") + "?feature=" + feature}>
+                  <Smartphone size={17} />
+                  {destinations(lang)[feature].title} ·{" "}
+                  {t("Preview app", "अ‍ॅप पाहा")} <ArrowRight size={16} />
+                </a>
+              )}
               <div class="row">
                 <span>Namo Budha · {date(post.data.date)}</span>
                 <button id="share">
@@ -238,6 +268,29 @@ const Content = post ? (await render(post)).Content : null;
                 alt=""
               />
               <Content />
+              {post.data.assisted && (
+                <small>
+                  {t(
+                    "Drafted with AI assistance and reviewed by an editor.",
+                    "कृत्रिम बुद्धिमत्तेच्या मदतीने तयार केलेला आणि संपादकाने तपासलेला लेख.",
+                  )}
+                </small>
+              )}
+              {feature && (
+                <aside class="postApp">
+                  <div class="eyebrow">Namo Budha</div>
+                  <h2>{destinations(lang)[feature].title}</h2>
+                  <p>{destinations(lang)[feature].text}</p>
+                  <a
+                    class="btn blue"
+                    href={link("app") + "?feature=" + feature}
+                  >
+                    <Smartphone size={18} />
+                    {t("See it in the app", "अ‍ॅपमध्ये पाहा")}
+                    <ArrowRight size={18} />
+                  </a>
+                </aside>
+              )}
             </article>
           )}
           <section class="wrap articles">
@@ -307,6 +360,33 @@ const Content = post ? (await render(post)).Content : null;
       </div>
     </footer>
     <script>
+      document.addEventListener("click", (e) => {
+        const anchor = (e.target as Element).closest<HTMLAnchorElement>(
+          "a[href]",
+        );
+        if (!anchor) return;
+        const url = new URL(anchor.href);
+        const action =
+          url.protocol === "namobudha:"
+            ? "open_attempt"
+            : url.origin === location.origin && url.pathname.endsWith("/app/")
+              ? "preview"
+              : ["apps.apple.com", "play.google.com"].includes(url.hostname)
+                ? "store_click"
+                : null;
+        if (action)
+          window.dispatchEvent(
+            new CustomEvent("namo:app", {
+              detail: {
+                action,
+                source: location.pathname,
+                feature:
+                  anchor.dataset.target || url.searchParams.get("feature"),
+                lang: document.documentElement.lang,
+              },
+            }),
+          );
+      });
       const dialog = document.querySelector("dialog")!;
       const input = dialog.querySelector("input")!;
       const menu = document.getElementById("menu")!;

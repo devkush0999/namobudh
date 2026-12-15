@@ -2,6 +2,7 @@
 title: "Three mindful breaths before you reply"
 description: "A short practice for the moment a message makes you angry, at home or in a community group."
 topic: teachings
+feature: education
 image: lotus
 date: "2026-12-15T06:05:00+05:30"
 ---

@@ -1,6 +1,7 @@
 ---
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import Book from "@lucide/astro/icons/book-open";
 import Users from "@lucide/astro/icons/users";
 import { translate, type Lang } from "../site";
 interface Props {
@@ -14,11 +15,11 @@ const slides = [
     t("Rooted in Dhamma.", "धम्माचा आधार."),
     t("United in purpose.", "एकतेची ताकद."),
     t(
-      "Explore the teachings of Buddha, the wisdom of Babasaheb Ambedkar, and stories from our community.",
-      "बुद्धांची शिकवण, बाबासाहेब आंबेडकरांचे विचार आणि आपल्या समाजातील गोष्टी जाणून घ्या.",
+      "Practise Naam Jaap, read Babasaheb Ambedkar and find village events with the Namo Budha app.",
+      "नमो बुद्ध अ‍ॅपमध्ये नामजप करा, बाबासाहेबांचे साहित्य वाचा आणि गावातील कार्यक्रम शोधा.",
     ),
-    "blog",
-    t("Explore articles", "लेख वाचा"),
+    "app",
+    t("Explore the app", "अ‍ॅप पाहा"),
   ],
   [
     "lotus",
@@ -76,9 +77,11 @@ const slides = [
               {label}
               <ArrowRight size={19} />
             </a>
-            <a class="btn ghost" href={link("community")}>
-              <Users size={19} />
-              {t("Our community", "आपला समुदाय")}
+            <a class="btn ghost" href={link(i ? "community" : "blog")}>
+              {i ? <Users size={19} /> : <Book size={19} />}
+              {i
+                ? t("Our community", "आपला समुदाय")
+                : t("Read articles", "लेख वाचा")}
             </a>
           </div>
         </div>
