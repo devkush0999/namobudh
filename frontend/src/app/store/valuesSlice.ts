@@ -1,6 +1,12 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { Values } from "../../model";
-import { appReset, localDataReadFailed, localDataRestored, localDataSaved, localDataWriteFailed } from "./actions";
+import {
+  appReset,
+  localDataReadFailed,
+  localDataRestored,
+  localDataSaved,
+  localDataWriteFailed,
+} from "./actions";
 
 type LocalState = {
   values: Values;
@@ -8,7 +14,11 @@ type LocalState = {
   storageIssue: "read" | "write" | null;
 };
 
-const initialState: LocalState = { values: {}, ready: false, storageIssue: null };
+const initialState: LocalState = {
+  values: {},
+  ready: false,
+  storageIssue: null,
+};
 
 const localSlice = createSlice({
   name: "local",
@@ -30,8 +40,12 @@ const localSlice = createSlice({
         state.ready = true;
         state.storageIssue = "read";
       })
-      .addCase(localDataWriteFailed, (state) => { state.storageIssue = "write"; })
-      .addCase(localDataSaved, (state) => { state.storageIssue = null; })
+      .addCase(localDataWriteFailed, (state) => {
+        state.storageIssue = "write";
+      })
+      .addCase(localDataSaved, (state) => {
+        state.storageIssue = null;
+      })
       .addCase(appReset, (state) => {
         state.values = state.values.lang ? { lang: state.values.lang } : {};
       });

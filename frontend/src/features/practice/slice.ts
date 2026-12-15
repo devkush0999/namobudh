@@ -10,14 +10,21 @@ const practiceSlice = createSlice({
       state.sessions.unshift(payload);
       if (state.sessions.length > 200) state.sessions.length = 200;
     },
-    practiceHistoryCleared(state) { state.sessions = []; },
+    practiceHistoryCleared(state) {
+      state.sessions = [];
+    },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(localDataRestored, (state, { payload }) => { state.sessions = payload.sessions; })
-      .addCase(appReset, (state) => { state.sessions = []; });
+      .addCase(localDataRestored, (state, { payload }) => {
+        state.sessions = payload.sessions;
+      })
+      .addCase(appReset, (state) => {
+        state.sessions = [];
+      });
   },
 });
 
-export const { practiceCompleted, practiceHistoryCleared } = practiceSlice.actions;
+export const { practiceCompleted, practiceHistoryCleared } =
+  practiceSlice.actions;
 export const practiceReducer = practiceSlice.reducer;

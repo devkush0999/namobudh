@@ -5,8 +5,5 @@ import { appReset } from "./actions";
 import { persistenceSaga } from "./persistenceSaga";
 
 export function* rootSaga(): SagaIterator {
-  yield all([
-    fork(persistenceSaga),
-    takeEvery(appReset.type, resetAlerts),
-  ]);
+  yield all([fork(persistenceSaga), takeEvery(appReset.type, resetAlerts)]);
 }

@@ -43,16 +43,16 @@ export type Notice = {
 };
 export type Ledger = { entries: Entry[]; notices: Notice[] };
 export const empty: Ledger = { entries: [], notices: [] };
-type Change =
+export type LedgerChange =
   | { type: "put"; entry: Entry; notice?: [string, string] }
   | { type: "remove"; id: string }
   | { type: "read"; id?: string }
   | { type: "replace"; data: Ledger };
 export interface Records {
   ledger: Ledger;
-  dispatch: (change: Change) => void;
+  dispatch: (change: LedgerChange) => void;
 }
-export function reduceLedger(state: Ledger, change: Change): Ledger {
+export function reduceLedger(state: Ledger, change: LedgerChange): Ledger {
   switch (change.type) {
     case "replace":
       return change.data;

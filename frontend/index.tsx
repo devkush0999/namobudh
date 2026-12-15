@@ -1,11 +1,24 @@
 import { colors, fontFamily, fontSize, fontAssets } from "./src/theme";
-import { photoKeys, removePhotos } from "./src/media";
-import { resetAlerts } from "./src/reminders";
-import { useReducer } from "react";
-import { empty, migrate, reduceLedger } from "./src/records";
+import { Provider } from "react-redux";
+import { store } from "./src/app/store/configureStore";
+import { useAppDispatch, useAppSelector } from "./src/app/store/hooks";
+import { appReset } from "./src/app/store/actions";
+import { ledgerChanged } from "./src/app/store/recordsSlice";
+import { valuesPatched } from "./src/app/store/valuesSlice";
+import {
+  selectAppValues,
+  selectLedger,
+  selectLocalReady,
+  selectPracticeSessions,
+  selectStorageIssue,
+} from "./src/app/store/selectors";
+import { demoSignedOut } from "./src/features/auth/slice";
+import {
+  practiceCompleted,
+  practiceHistoryCleared,
+} from "./src/features/practice/slice";
 import { registerRootComponent } from "expo";
 import { useFonts } from "expo-font";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 import {
   Linking,
@@ -27,15 +40,12 @@ import {
   model,
   type AppModel,
   type Route,
-  type Session,
   type Values,
   isRoute,
-  persisted,
   titles,
 } from "./src/model";
 import { parseSiteLink } from "./src/siteLinks";
 import { screens } from "./src/routes";
-const key = "namo.native.v1";
 const web = Platform.OS === "web";
 function current(): Route {
   const h = web ? window.location.hash.slice(1) : "";
@@ -43,12 +53,12 @@ function current(): Route {
 }
 function Root() {
   const [fonts, error] = useFonts(fontAssets);
-  const [ledger, dispatch] = useReducer(reduceLedger, empty);
-  const previous = useRef(new Set<string>());
-  const writes = useRef(Promise.resolve());
-  const [v, update] = useState<Values>({}),
-    [sessions, log] = useState<Session[]>([]),
-    [ready, readySet] = useState(false);
+  const dispatch = useAppDispatch();
+  const ledger = useAppSelector(selectLedger);
+  const v = useAppSelector(selectAppValues);
+  const sessions = useAppSelector(selectPracticeSessions);
+  const ready = useAppSelector(selectLocalReady);
+  const storageIssue = useAppSelector(selectStorageIssue);
   const [stack, push] = useState<Route[]>([current()]);
   const [toast, message] = useState(""),
     [show, open] = useState(false),
@@ -65,7 +75,7 @@ function Root() {
     timer.current = setTimeout(() => message(""), 2200);
   }
   function set(changes: Values) {
-    update((prev) => ({ ...prev, ...changes }));
+    if (Object.keys(changes).length) dispatch(valuesPatched(changes));
   }
   function go(to: Route, changes: Values = {}, replace = false) {
     open(false);
@@ -87,23 +97,13 @@ function Root() {
     else go("H01D");
   }
   useEffect(() => {
-    AsyncStorage.getItem(key)
-      .then((raw) => {
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.v && Array.isArray(parsed.sessions)) {
-            dispatch({
-              type: "replace",
-              data: parsed.ledger ?? migrate(parsed.v),
-            });
-            update(parsed.v);
-            log(parsed.sessions);
-          }
-        }
-      })
-      .catch(() => notify("Local data unavailable"))
-      .finally(() => readySet(true));
-  }, []);
+    if (storageIssue === "read") {
+      notify(t("Local data unavailable", "स्थानिक माहिती उपलब्ध नाही"));
+    } else if (storageIssue === "write") {
+      notify(t("Changes not saved", "बदल जतन झाले नाहीत"));
+    }
+  }, [storageIssue, v.lang]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (web || !ready) return;
     let disposed = false,
@@ -127,20 +127,6 @@ function Root() {
     };
   }, [ready]);
   useEffect(() => {
-    if (ready)
-      writes.current = writes.current
-        .then(async () => {
-          await AsyncStorage.setItem(
-            key,
-            JSON.stringify({ v: persisted(v), sessions, ledger }),
-          );
-          const keys = photoKeys(ledger, v);
-          await removePhotos(previous.current, keys);
-          previous.current = keys;
-        })
-        .catch(() => message(t("Changes not saved", "बदल जतन झाले नाहीत")));
-  }, [v, sessions, ready, ledger]);
-  useEffect(() => {
     if (web) {
       document.title = title(id) + " · Namo Budha";
       document.documentElement.lang = data.en ? "en" : "mr";
@@ -161,7 +147,8 @@ function Root() {
   const m: AppModel = {
     ...data,
     ledger,
-    dispatch,
+    dispatch: (change) => dispatch(ledgerChanged(change)),
+    signOut: () => dispatch(demoSignedOut()),
     set,
     go,
     back,
@@ -173,27 +160,22 @@ function Root() {
       open(true);
     },
     reset: () => {
-      resetAlerts();
-      update({ lang: v.lang });
-      log([]);
-      dispatch({ type: "replace", data: empty });
+      dispatch(appReset());
       go("H01D", {}, true);
     },
-    clear: () => log([]),
+    clear: () => dispatch(practiceHistoryCleared()),
     finish: (seconds, count) => {
-      if (seconds || count)
-        log((old) =>
-          [
-            {
-              date: Date.now(),
-              seconds,
-              count,
-              mode: data.mode,
-              goal: data.goal,
-            },
-            ...old,
-          ].slice(0, 200),
+      if (seconds || count) {
+        dispatch(
+          practiceCompleted({
+            date: Date.now(),
+            mode: data.mode,
+            seconds,
+            count,
+            goal: data.goal,
+          }),
         );
+      }
       go("JP05", { seconds: "0", count: "0" }, true);
     },
   };
@@ -342,9 +324,11 @@ function Root() {
 }
 function App() {
   return (
-    <SafeAreaProvider>
-      <Root />
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <Root />
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 registerRootComponent(App);

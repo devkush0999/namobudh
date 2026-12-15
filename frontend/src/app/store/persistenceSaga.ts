@@ -2,16 +2,33 @@ import { isAnyOf } from "@reduxjs/toolkit";
 import { buffers, type SagaIterator } from "redux-saga";
 import { actionChannel, call, put, select, take } from "redux-saga/effects";
 import { demoSignInCompleted, demoSignedOut } from "../../features/auth/slice";
-import { practiceCompleted, practiceHistoryCleared } from "../../features/practice/slice";
+import {
+  practiceCompleted,
+  practiceHistoryCleared,
+} from "../../features/practice/slice";
 import { photoKeys, removePhotos } from "../../media";
-import { appReset, localDataReadFailed, localDataRestored, localDataSaved, localDataWriteFailed, type LocalSnapshot } from "./actions";
+import {
+  appReset,
+  localDataReadFailed,
+  localDataRestored,
+  localDataSaved,
+  localDataWriteFailed,
+  type LocalSnapshot,
+} from "./actions";
 import { ledgerChanged } from "./recordsSlice";
 import { selectLedger, selectLocalValues, selectSnapshot } from "./selectors";
 import { readLocalSnapshot, writeLocalSnapshot } from "./storage";
 import { valuesPatched } from "./valuesSlice";
 
-const isLocalChange = isAnyOf(valuesPatched, ledgerChanged, practiceCompleted,
-  practiceHistoryCleared, demoSignInCompleted, demoSignedOut, appReset);
+const isLocalChange = isAnyOf(
+  valuesPatched,
+  ledgerChanged,
+  practiceCompleted,
+  practiceHistoryCleared,
+  demoSignInCompleted,
+  demoSignedOut,
+  appReset,
+);
 
 export function* persistenceSaga(): SagaIterator {
   // While a write is in flight, the next write will use the newest store state.
@@ -45,7 +62,10 @@ export function* persistenceSaga(): SagaIterator {
     const savedReferences = photoKeys(snapshot.ledger, snapshot.v);
     const currentLedger = yield select(selectLedger);
     const currentValues = yield select(selectLocalValues);
-    const retained = new Set([...savedReferences, ...photoKeys(currentLedger, currentValues)]);
+    const retained = new Set([
+      ...savedReferences,
+      ...photoKeys(currentLedger, currentValues),
+    ]);
     try {
       yield call(removePhotos, savedPhotos, retained);
       savedPhotos = retained;

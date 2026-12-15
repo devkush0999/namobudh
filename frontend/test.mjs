@@ -299,7 +299,31 @@ try {
   await open("JP05");
   assert.match(await page.innerText("body"), /१\/३/);
   assert.deepEqual(errors, []);
-  console.log("Interactions and persistence passed");
+  const saved = await page.evaluate(() => localStorage.getItem("namo.native.v1"));
+  assert.ok(saved);
+  for (const privateDraft of ["demo@example.com", "sample-password", "9876543210", "४८२९१६"]) {
+    assert.ok(!saved.includes(privateDraft), "An auth input was persisted");
+  }
+  await page.evaluate(() => {
+    localStorage.setItem("namo.native.v1", JSON.stringify({
+      v: { lang: "en", profileName: "Legacy profile", signed: "1" },
+      sessions: [{ date: Date.now(), mode: 1, seconds: 20, count: 2, goal: 3 }],
+    }));
+  });
+  await page.goto("http://localhost/#P01");
+  await test("screen-P01").waitFor();
+  await page.getByText("Legacy profile", { exact: true }).first().waitFor();
+  await page.getByText("My account", { exact: true }).waitFor();
+  await link(1, "P03");
+  await link(1, "P01");
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("namo.native.v1")).v.signed === "0");
+  await page.reload();
+  await test("screen-P01").waitFor();
+  await page.getByText("Sign in or create an account", { exact: true }).waitFor();
+  await open("JP05");
+  assert.match(await page.innerText("body"), /2\u005c/3/);
+  assert.deepEqual(errors, []);
+  console.log("Interactions, persistence and legacy Redux hydration passed");
 } finally {
   await browser.close();
 }

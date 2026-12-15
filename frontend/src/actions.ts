@@ -113,7 +113,7 @@ export function follow(m: AppModel, to: string, n: number) {
   if (id === "VB01" && n === 13) return go("BL03", { provider: "1" });
   if (id === "VB02" && to === "VB03") changes.localPerson = String(n);
   if (id === "P01" && n === 1 && v.signed === "1") return go("P03");
-  if (id === "P03" && n === 1) changes.signed = "0";
+  if (id === "P03" && n === 1) m.signOut();
   if (id === "P03" && n === 2)
     return confirm(
       t("Clear all local demo data?", "स्थानिक माहिती पुसायची?"),

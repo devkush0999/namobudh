@@ -1,3 +1,5 @@
+import { demoSignInCompleted } from "../slice";
+import { useAppDispatch } from "../../../app/store/hooks";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Glyph } from "../../../components";
@@ -21,6 +23,7 @@ import type { AuthMethod, EmailMode, SocialProvider } from "../types";
 import { isEmail, isPhoneNumber, normalizeDigits } from "../validation";
 
 export default function AuthEntryScreen() {
+  const dispatch = useAppDispatch();
   const { t, v, go, confirm } = useApp();
   const [method, setMethod] = useState<AuthMethod>(
     v["A01.method"] === "phone" ? "phone" : "email",
@@ -35,7 +38,8 @@ export default function AuthEntryScreen() {
   const creating = mode === "signUp";
 
   function finishPreview() {
-    go("P01", { signed: "1", "A01.method": "", "A01.phone": "" }, true);
+    dispatch(demoSignInCompleted());
+    go("P01", { "A01.method": "", "A01.phone": "" }, true);
   }
 
   function submit() {

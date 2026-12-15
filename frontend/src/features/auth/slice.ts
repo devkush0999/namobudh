@@ -5,15 +5,21 @@ const authSlice = createSlice({
   name: "auth",
   initialState: { demoSignedIn: false },
   reducers: {
-    demoSignInCompleted(state) { state.demoSignedIn = true; },
-    demoSignedOut(state) { state.demoSignedIn = false; },
+    demoSignInCompleted(state) {
+      state.demoSignedIn = true;
+    },
+    demoSignedOut(state) {
+      state.demoSignedIn = false;
+    },
   },
   extraReducers: (builder) => {
     builder
       .addCase(localDataRestored, (state, { payload }) => {
         state.demoSignedIn = payload.v.signed === "1";
       })
-      .addCase(appReset, (state) => { state.demoSignedIn = false; });
+      .addCase(appReset, (state) => {
+        state.demoSignedIn = false;
+      });
   },
 });
 

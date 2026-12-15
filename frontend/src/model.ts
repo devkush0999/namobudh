@@ -114,6 +114,7 @@ export interface AppModel extends ReturnType<typeof model>, Records {
   set: (changes: Values) => void;
   go: (to: Route, changes?: Values, replace?: boolean) => void;
   back: () => void;
+  signOut: () => void;
   sessions: Session[];
   finish: (seconds: number, count: number) => void;
   clear: () => void;

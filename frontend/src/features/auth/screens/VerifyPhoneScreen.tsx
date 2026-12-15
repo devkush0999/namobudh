@@ -1,3 +1,5 @@
+import { demoSignInCompleted } from "../slice";
+import { useAppDispatch } from "../../../app/store/hooks";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useApp } from "../../../model";
@@ -11,6 +13,7 @@ import {
 import { demoCode, isPhoneNumber, normalizeDigits } from "../validation";
 
 export default function VerifyPhoneScreen() {
+  const dispatch = useAppDispatch();
   const { t, v, go } = useApp();
   const phone = v["A01.phone"] || "";
   const hasPhone = isPhoneNumber(phone);
@@ -29,7 +32,8 @@ export default function VerifyPhoneScreen() {
       );
       return;
     }
-    go("P01", { signed: "1", "A01.phone": "", "A01.method": "" }, true);
+    dispatch(demoSignInCompleted());
+    go("P01", { "A01.phone": "", "A01.method": "" }, true);
   }
 
   return (

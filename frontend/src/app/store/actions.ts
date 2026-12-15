@@ -8,7 +8,8 @@ export type LocalSnapshot = {
   ledger: Ledger;
 };
 
-export const localDataRestored = createAction<LocalSnapshot>("localData/restored");
+export const localDataRestored =
+  createAction<LocalSnapshot>("localData/restored");
 export const localDataReadFailed = createAction("localData/readFailed");
 export const localDataWriteFailed = createAction("localData/writeFailed");
 export const localDataSaved = createAction("localData/saved");
