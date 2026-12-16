@@ -31,6 +31,10 @@ Use this book to finish the existing React Native and Expo app page by page. The
 - Use common gutters and consistent card spacing. Let buttons, filter chips and long Marathi labels wrap. Check safe areas, keyboard overlap, scrollable content, bottom tabs, sticky actions and headings at larger font sizes.
 - Label icon-only actions, titles, fields, validation errors and selection states for accessibility. Confirm destructive actions and ensure cancel leaves data intact. Check TalkBack and VoiceOver when physical devices are available.
 
+## App entry
+
+A fresh install opens Splash, then Onboarding, then Auth. Create account and Sign in open their respective Auth forms. Completing demo Auth opens Home (H01D), the dashboard. A completed tour is remembered. An expired or signed-out demo session returns to Auth. A restored signed-in session can open Home or a supported incoming link directly after Splash. Signed-out links do not bypass Auth. During this frontend phase, Auth triggers a local session preview.
+
 ## State and navigation
 
 | Concern | Use |
@@ -115,7 +119,7 @@ The linked file names are generated from the current route registry. The rows co
 
 | Route | Screen file | Acceptance |
 | --- | --- | --- |
-| `ED01` | [EducationHomeScreen](../frontend/src/features/education/screens/EducationHomeScreen.tsx) | Show four learning tracks and resume only when saved learning exists. Check all cards and guest browsing. |
+| `ED01` | [EducationHomeScreen](../frontend/src/features/education/screens/EducationHomeScreen.tsx) | Show four learning tracks and resume only when saved learning exists. Check all cards after sign-in. |
 | `ED02` | [CourseOutlineScreen](../frontend/src/features/education/screens/CourseOutlineScreen.tsx) | Distinguish lessons, current progress and available actions. Open the selected lesson and handle an empty section. |
 | `ED03` | [LessonReaderScreen](../frontend/src/features/education/screens/LessonReaderScreen.tsx) | Keep line length readable at large text sizes. Test text preferences, interactive questions and source links. Make offline or unavailable source states clear. |
 | `ED04` | [KnowledgeCheckScreen](../frontend/src/features/education/screens/KnowledgeCheckScreen.tsx) | Give feedback and allow retry. Verify progress reflects the completed check and remains private. |
@@ -131,7 +135,7 @@ The linked file names are generated from the current route registry. The rows co
 
 | Route | Screen file | Acceptance |
 | --- | --- | --- |
-| `B01` | [BabasahebHomeScreen](../frontend/src/features/babasaheb/screens/BabasahebHomeScreen.tsx) | Keep the portrait, timeline, library and commemorations discoverable. Show resume only when reading progress exists and verify guest access. |
+| `B01` | [BabasahebHomeScreen](../frontend/src/features/babasaheb/screens/BabasahebHomeScreen.tsx) | Keep the portrait, timeline, library and commemorations discoverable. Show resume only when reading progress exists and verify access from Home. |
 | `B02` | [LifeJourneyScreen](../frontend/src/features/babasaheb/screens/LifeJourneyScreen.tsx) | Align timeline dates, milestones and images. Preserve readable source credit and verify the vihara destination. |
 | `B03` | [LibraryScreen](../frontend/src/features/babasaheb/screens/LibraryScreen.tsx) | Test search by title and volume, All/Saved/Reading states and no results. Verify selected contrast and correct reading guide links. |
 | `B04` | [ReadingGuideScreen](../frontend/src/features/babasaheb/screens/ReadingGuideScreen.tsx) | Distinguish original text from Marathi guidance. Verify correct work, source edition, bookmark, share link and behavior when the external PDF cannot open. |
@@ -240,7 +244,7 @@ The linked file names are generated from the current route registry. The rows co
 | --- | --- | --- |
 | `A01` | [AuthEntryScreen](../frontend/src/features/auth/screens/AuthEntryScreen.tsx) | Offer email sign-in and registration, Google and Apple previews, and a separate mobile OTP tab. Test invalid email, short password, confirmation mismatch, password visibility and clean tab switching. Label demo behavior before credentials are entered. |
 | `A02` | [VerifyPhoneScreen](../frontend/src/features/auth/screens/VerifyPhoneScreen.tsx) | Mask the selected +91 number. Accept six digits, including pasted Marathi numerals. Check incorrect code, correct demo code, change number and direct entry without a phone draft. Check that no OTP or password persists. |
-| `P01` | [ProfileScreen](../frontend/src/features/profile/screens/ProfileScreen.tsx) | Give guests a clear sign-in action and demo members a clear account action. Verify profile edit, navigation from both states and persistence after reload. |
+| `P01` | [ProfileScreen](../frontend/src/features/profile/screens/ProfileScreen.tsx) | Give demo members a clear account action. Verify profile edit, returning to the dashboard and persistence after reload. |
 | `P02` | [NotificationSettingsScreen](../frontend/src/features/profile/screens/NotificationSettingsScreen.tsx) | Distinguish system permission from app preference. Confirm mute, unmute and weekly reminder changes. Keep permission-denied and web states honest. |
 | `P03` | [AccountAndPrivacyScreen](../frontend/src/features/profile/screens/AccountAndPrivacyScreen.tsx) | Confirm the effect of sign-out and clearing local data. Check dependent state, return route and that reset preserves the chosen language. |
 

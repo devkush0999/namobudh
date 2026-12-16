@@ -177,7 +177,7 @@ function Root() {
     },
     reset: () => {
       dispatch(appReset());
-      go("A01", {}, true);
+      go("A01", { onboardingVersion: "1" }, true);
     },
     clear: () => dispatch(practiceHistoryCleared()),
     finish: (seconds, count) => {
