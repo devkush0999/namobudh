@@ -1,18 +1,15 @@
-@import "@fontsource-variable/lora";
-@import "@fontsource-variable/lora/wght-italic.css";
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/noto-sans-devanagari";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/700.css";
 :root {
   --ink: #102645;
   --blue: #174ca6;
   --pale: #f1f5fb;
   --accent: #ffca74;
-  --serif: "Lora Variable", "Noto Sans Devanagari Variable", serif;
+  --font-ui: "Mukta", system-ui, sans-serif;
   color: var(--ink);
-  font:
-    16px/1.55 "DM Sans Variable",
-    "Noto Sans Devanagari Variable",
-    sans-serif;
+  font: 16px/1.55 var(--font-ui);
 }
 * {
   box-sizing: border-box;
@@ -107,8 +104,8 @@ summary,
   gap: 20px;
 }
 .brand {
-  font: 700 26px var(--serif);
-  letter-spacing: -1px;
+  font: 700 26px var(--font-ui);
+  letter-spacing: -0.02em;
   gap: 10px;
   white-space: nowrap;
   color: #11346b;
@@ -116,7 +113,7 @@ summary,
 nav {
   gap: clamp(18px, 2.3vw, 42px);
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
 }
 nav a {
   position: relative;
@@ -179,7 +176,7 @@ details a {
   min-height: 48px;
   padding: 0 24px;
   border-radius: 30px;
-  font-weight: 650;
+  font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
   width: fit-content;
@@ -255,10 +252,10 @@ details a {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--font-ui);
   font-weight: 600;
   line-height: 1.19;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 h1 {
   font-size: clamp(36px, 4vw, 60px);
@@ -346,7 +343,7 @@ h2 {
 .row button {
   gap: 9px;
   color: var(--blue);
-  font-weight: 650;
+  font-weight: 700;
   font-size: 15px;
 }
 .row > a:hover:not(.brand),
@@ -765,7 +762,7 @@ textarea {
   gap: 7px;
   font-size: 14px;
   color: var(--blue);
-  font-weight: 650;
+  font-weight: 700;
   background: #e9f1ff;
   padding: 8px 14px;
   border-radius: 30px;

@@ -33,7 +33,7 @@ Use this book to finish the existing React Native and Expo app page by page. The
 
 ## App entry
 
-A fresh install opens Splash, then Onboarding, then Auth. Create account and Sign in open their respective Auth forms. Completing demo Auth opens Home (H01D), the dashboard. A completed tour is remembered. An expired or signed-out demo session returns to Auth. A restored signed-in session can open Home or a supported incoming link directly after Splash. Signed-out links do not bypass Auth. During this frontend phase, Auth triggers a local session preview.
+A fresh install opens Splash, then Onboarding, then Auth. Create account and Sign in open their respective Auth forms. Completing demo Auth opens Home (H01D), the dashboard. A completed tour is remembered. A user without a restored demo session opens Auth. A restored signed-in session can open Home or a supported incoming link directly after Splash. Signed-out links do not bypass Auth. During this frontend phase, Auth triggers a local session preview.
 
 ## State and navigation
 
