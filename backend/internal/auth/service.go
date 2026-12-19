@@ -38,36 +38,56 @@ type RegisterInput struct {
 }
 
 func (s *Service) Register(ctx context.Context, input RegisterInput) error {
-	email := strings.ToLower(strings.TrimSpace(input.Email))
+	email, err := canonicalEmail(input.Email)
+	if err != nil {
+		return err
+	}
+	hash, err := s.hashPassword(ctx, input.Password)
+	if err != nil {
+		return err
+	}
+	return s.registrations.CreatePending(ctx, email, hash)
+}
+
+func canonicalEmail(raw string) (string, error) {
+	email := strings.ToLower(strings.TrimSpace(raw))
 	address, err := mail.ParseAddress(email)
 	if err != nil || address.Address != email || len(email) > 254 || !strings.Contains(address.Address[strings.LastIndex(address.Address, "@")+1:], ".") {
-		return ErrInvalidEmail
+		return "", ErrInvalidEmail
 	}
 	// This first release accepts ASCII email addresses. Passwords can be Unicode.
 	for _, r := range email {
 		if r > 127 {
-			return ErrInvalidEmail
+			return "", ErrInvalidEmail
 		}
 	}
-	if !utf8.ValidString(input.Password) || len(input.Password) > 512 || utf8.RuneCountInString(input.Password) < 15 || utf8.RuneCountInString(input.Password) > 128 || strings.TrimSpace(input.Password) == "" {
-		return ErrInvalidPassword
+	return email, nil
+}
+
+func validPassword(password string) bool {
+	return utf8.ValidString(password) && len(password) <= 512 && utf8.RuneCountInString(password) >= 15 && utf8.RuneCountInString(password) <= 128 && strings.TrimSpace(password) != ""
+}
+
+func (s *Service) hashPassword(ctx context.Context, password string) (string, error) {
+	if !validPassword(password) {
+		return "", ErrInvalidPassword
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return "", err
 	}
 	// Reject work above the configured memory budget; do not queue unbounded jobs.
 	select {
 	case s.hashSlots <- struct{}{}:
 	default:
-		return ErrBusy
+		return "", ErrBusy
 	}
 	defer func() { <-s.hashSlots }()
-	hash, err := s.passwords.Hash(input.Password)
+	hash, err := s.passwords.Hash(password)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return "", err
 	}
-	return s.registrations.CreatePending(ctx, email, hash)
+	return hash, nil
 }

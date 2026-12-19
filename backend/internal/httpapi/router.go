@@ -19,7 +19,7 @@ type registrationService interface {
 
 type DatabaseCheck func(context.Context) error
 
-func NewRouter(service registrationService, ping DatabaseCheck, logger *slog.Logger) http.Handler {
+func NewRouter(service registrationService, verification verificationService, ping DatabaseCheck, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", func(w http.ResponseWriter, r *http.Request) { jsonResponse(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /health/ready", func(w http.ResponseWriter, r *http.Request) {
@@ -32,6 +32,8 @@ func NewRouter(service registrationService, ping DatabaseCheck, logger *slog.Log
 		jsonResponse(w, 200, map[string]string{"status": "ready"})
 	})
 	mux.Handle("POST /v1/auth/register", newIPLimiter().protect(http.HandlerFunc(register(service, logger))))
+	mux.Handle("POST /v1/auth/email-verification/request", newIPLimiter().protect(requestEmailVerification(verification, logger)))
+	mux.Handle("POST /v1/auth/verify-email", newIPLimiter().protect(verifyEmail(verification, logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
@@ -41,56 +43,53 @@ func NewRouter(service registrationService, ping DatabaseCheck, logger *slog.Log
 
 func register(service registrationService, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" {
-			failure(w, http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.")
-			return
-		}
-		r.Body = http.MaxBytesReader(w, r.Body, 4096)
-		defer r.Body.Close()
-		decoder := json.NewDecoder(r.Body)
-		decoder.DisallowUnknownFields()
 		var req struct {
 			Email    string `json:"email"`
 			Password string `json:"password"`
 		}
-		if err := decoder.Decode(&req); err != nil {
-			var tooLarge *http.MaxBytesError
-			if errors.As(err, &tooLarge) {
-				failure(w, 413, "BODY_TOO_LARGE", "Request too large.")
-				return
-			}
-			failure(w, 400, "INVALID_JSON", "Send a valid email and password object.")
-			return
-		}
-		if err := decoder.Decode(new(any)); err != io.EOF {
-			var tooLarge *http.MaxBytesError
-			if errors.As(err, &tooLarge) {
-				failure(w, 413, "BODY_TOO_LARGE", "Request too large.")
-				return
-			}
-			failure(w, 400, "INVALID_JSON", "Send one JSON object.")
+		if !decodeJSON(w, r, &req) {
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
-		err = service.Register(ctx, auth.RegisterInput{Email: req.Email, Password: req.Password})
-		switch {
-		case err == nil:
-			jsonResponse(w, http.StatusAccepted, map[string]any{"data": map[string]string{"status": "registration_received", "next_step": "verify_email"}})
-		case errors.Is(err, auth.ErrInvalidEmail):
-			failure(w, 422, "INVALID_EMAIL", "Enter a valid email address.")
-		case errors.Is(err, auth.ErrInvalidPassword):
-			failure(w, 422, "INVALID_PASSWORD", "Use 15 to 128 characters for the password.")
-		case errors.Is(err, auth.ErrBusy), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
-			w.Header().Set("Retry-After", "2")
-			failure(w, 503, "AUTH_BUSY", "Please try again.")
-		default:
-			// The DB error may contain supplied values. Keep credentials and PII out of logs.
-			logger.Error("registration persistence failed")
-			failure(w, 503, "UNAVAILABLE", "Service temporarily unavailable.")
+		err := service.Register(ctx, auth.RegisterInput{Email: req.Email, Password: req.Password})
+		if err != nil {
+			authFailure(w, logger, err)
+			return
 		}
+		jsonResponse(w, http.StatusAccepted, map[string]any{"data": map[string]string{"status": "registration_received", "next_step": "verify_email"}})
 	}
+}
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || media != "application/json" {
+		failure(w, http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.")
+		return false
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	defer r.Body.Close()
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(dst); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			failure(w, 413, "BODY_TOO_LARGE", "Request too large.")
+			return false
+		}
+		failure(w, 400, "INVALID_JSON", "Send a valid JSON object.")
+		return false
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			failure(w, 413, "BODY_TOO_LARGE", "Request too large.")
+			return false
+		}
+		failure(w, 400, "INVALID_JSON", "Send one JSON object.")
+		return false
+	}
+	return true
 }
 
 func failure(w http.ResponseWriter, status int, code, message string) {

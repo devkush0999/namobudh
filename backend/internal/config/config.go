@@ -1,15 +1,21 @@
 package config
 
 import (
+	"encoding/base64"
 	"fmt"
+	"net"
+	"net/mail"
 	"os"
 	"strconv"
 )
 
 type Config struct {
-	Address, DatabaseURL string
-	DBMaxConns           int32
-	HashConcurrency      int
+	Address, DatabaseURL                              string
+	DBMaxConns                                        int32
+	HashConcurrency                                   int
+	VerificationKey                                   []byte
+	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword string
+	SMTPAllowInsecureLocal                            bool
 }
 
 func Load() (Config, error) {
@@ -33,6 +39,37 @@ func Load() (Config, error) {
 	}
 	cfg.DBMaxConns = int32(db)
 	cfg.HashConcurrency = hashes
+	cfg.VerificationKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_VERIFICATION_SECRET"))
+	if err != nil || len(cfg.VerificationKey) != 32 {
+		return cfg, fmt.Errorf("AUTH_VERIFICATION_SECRET must be a base64-encoded 32-byte key")
+	}
+	cfg.SMTPAddress = os.Getenv("SMTP_ADDR")
+	cfg.SMTPFrom = os.Getenv("SMTP_FROM")
+	cfg.SMTPUsername = os.Getenv("SMTP_USERNAME")
+	cfg.SMTPPassword = os.Getenv("SMTP_PASSWORD")
+	host, port, err := net.SplitHostPort(cfg.SMTPAddress)
+	if err != nil || host == "" || port == "" {
+		return cfg, fmt.Errorf("SMTP_ADDR must be host:port")
+	}
+	from, err := mail.ParseAddress(cfg.SMTPFrom)
+	if err != nil || from.Address != cfg.SMTPFrom {
+		return cfg, fmt.Errorf("SMTP_FROM must be a plain email address")
+	}
+	if (cfg.SMTPUsername == "") != (cfg.SMTPPassword == "") {
+		return cfg, fmt.Errorf("SMTP_USERNAME and SMTP_PASSWORD must be provided together")
+	}
+	if raw := os.Getenv("SMTP_ALLOW_INSECURE_LOCAL"); raw != "" {
+		cfg.SMTPAllowInsecureLocal, err = strconv.ParseBool(raw)
+		if err != nil {
+			return cfg, fmt.Errorf("SMTP_ALLOW_INSECURE_LOCAL must be true or false")
+		}
+	}
+	if cfg.SMTPAllowInsecureLocal {
+		ip := net.ParseIP(host)
+		if (ip == nil || !ip.IsLoopback()) || cfg.SMTPUsername != "" {
+			return cfg, fmt.Errorf("insecure SMTP is allowed only for a loopback IP without credentials")
+		}
+	}
 	return cfg, nil
 }
 

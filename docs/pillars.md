@@ -11,7 +11,7 @@ Baseline from the mobile audit on 15 December 2026. Mobile frontend verification
 | 05 · Business and local services | Listing creation, photos, search, enquiries and replies work with local data. | Verify the provider and requester journeys, empty results, photo permission denial and changes to listings. |
 | 06 · Mobile QA and Expo delivery | 107 screen components. Fresh Android, iOS and web exports passed. Chrome reported 214 English and Marathi screen renders and passed interaction and persistence checks. | Confirm EAS project linkage. Build installable previews and run physical-device checks for permissions, accessibility, resume behavior and deep links. |
 | 07 · Website, SEO and outreach | Public website, bilingual blog, tools, and email and WhatsApp contact are live. The editorial studio runs locally. | Track website work here, including the web-to-app journey and publication status. |
-| 08 · Backend and production integration | Go and PostgreSQL foundation with email registration. Planned for Oracle Cloud. Mobile flows currently use local data. | Continue Auth API by API, then integrate multi-user records, permissions and delivery. [Backend Auth progress](backend-auth.md) |
+| 08 · Backend and production integration | Go and PostgreSQL foundation with email registration, asynchronous email verification and verified account creation. Planned for Oracle Cloud. Mobile flows currently use local data. | Continue Auth API by API, starting with login and sessions, then integrate multi-user records, permissions and delivery. [Backend Auth progress](backend-auth.md) |
 
 ## How to update this
 

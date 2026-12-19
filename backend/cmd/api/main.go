@@ -12,6 +12,7 @@ import (
 
 	"github.com/devkush0999/namobudh/backend/internal/auth"
 	"github.com/devkush0999/namobudh/backend/internal/config"
+	"github.com/devkush0999/namobudh/backend/internal/email"
 	"github.com/devkush0999/namobudh/backend/internal/httpapi"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -50,13 +51,21 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_registrations'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_users'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
-	svc := auth.NewService(auth.NewPostgresRegistrationRepository(pool), auth.Argon2Hasher{}, cfg.HashConcurrency)
+	repo := auth.NewPostgresRegistrationRepository(pool)
+	svc := auth.NewService(repo, auth.Argon2Hasher{}, cfg.HashConcurrency)
+	tokens := auth.NewVerificationTokens(cfg.VerificationKey)
+	verification := auth.NewVerificationService(repo, svc, tokens)
+	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
+	workerCtx, stopWorker := context.WithCancel(root)
+	workerDone := make(chan struct{})
+	go func() { defer close(workerDone); auth.RunVerificationDelivery(workerCtx, repo, mailer, tokens, logger) }()
+	defer func() { stopWorker(); <-workerDone }()
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(svc, pool.Ping, logger),
+		Handler:           httpapi.NewRouter(svc, verification, pool.Ping, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
