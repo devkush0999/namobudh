@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -51,22 +50,5 @@ func verifyEmail(service verificationService, logger *slog.Logger) http.HandlerF
 			return
 		}
 		jsonResponse(w, http.StatusCreated, map[string]any{"data": map[string]string{"status": "email_verified", "user_id": id, "next_step": "login"}})
-	}
-}
-
-func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
-	switch {
-	case errors.Is(err, auth.ErrInvalidEmail):
-		failure(w, 422, "INVALID_EMAIL", "Enter a valid email address.")
-	case errors.Is(err, auth.ErrInvalidPassword):
-		failure(w, 422, "INVALID_PASSWORD", "Use 15 to 128 characters for the password.")
-	case errors.Is(err, auth.ErrInvalidVerification):
-		failure(w, 422, "INVALID_VERIFICATION_TOKEN", "Verification token is invalid or expired.")
-	case errors.Is(err, auth.ErrBusy), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
-		w.Header().Set("Retry-After", "2")
-		failure(w, 503, "AUTH_BUSY", "Please try again.")
-	default:
-		logger.Error("auth operation failed")
-		failure(w, 503, "UNAVAILABLE", "Service temporarily unavailable.")
 	}
 }

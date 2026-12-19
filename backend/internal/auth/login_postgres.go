@@ -1,0 +1,102 @@
+package auth
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type PostgresLoginRepository struct{ db *pgxpool.Pool }
+
+func NewPostgresLoginRepository(db *pgxpool.Pool) *PostgresLoginRepository {
+	return &PostgresLoginRepository{db: db}
+}
+
+// The fixed window is shared across API replicas and includes unknown emails.
+// Every valid-shaped attempt counts, including successful and busy attempts.
+func (r *PostgresLoginRepository) ReserveLoginAttempt(ctx context.Context, key [32]byte) (bool, error) {
+	result, err := r.db.Exec(ctx, `INSERT INTO auth_login_limits (email_key,attempts,expires_at)
+        VALUES ($1,1,now()+interval '5 minutes')
+        ON CONFLICT (email_key) DO UPDATE SET
+          attempts = CASE WHEN auth_login_limits.expires_at <= now() THEN 1 ELSE auth_login_limits.attempts+1 END,
+          expires_at = CASE WHEN auth_login_limits.expires_at <= now() THEN EXCLUDED.expires_at ELSE auth_login_limits.expires_at END
+        WHERE auth_login_limits.expires_at <= now() OR auth_login_limits.attempts < 10`, key[:])
+	if err != nil {
+		return false, err
+	}
+	return result.RowsAffected() == 1, nil
+}
+
+func (r *PostgresLoginRepository) FindLoginCredential(ctx context.Context, email string) (*LoginCredential, error) {
+	var credential LoginCredential
+	err := r.db.QueryRow(ctx, `SELECT id::text,password_hash FROM auth_users
+        WHERE email=$1 AND email_verified_at IS NOT NULL`, email).Scan(&credential.UserID, &credential.PasswordHash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &credential, nil
+}
+
+func (r *PostgresLoginRepository) CreateLoginSession(ctx context.Context, credential LoginCredential, digest [32]byte) (string, error) {
+	var id string
+	err := r.db.QueryRow(ctx, `INSERT INTO auth_sessions (user_id,refresh_token_hash,expires_at)
+        SELECT id,$2,now()+($4::bigint * interval '1 second') FROM auth_users
+        WHERE id=$1::uuid AND password_hash=$3 AND email_verified_at IS NOT NULL
+        FOR SHARE
+        RETURNING id::text`, credential.UserID, digest[:], credential.PasswordHash, int64(RefreshTokenLifetime/time.Second)).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrInvalidCredentials
+	}
+	return id, err
+}
+
+func (r *PostgresLoginRepository) cleanupExpiredLoginData(ctx context.Context) (int64, error) {
+	var count int64
+	err := r.db.QueryRow(ctx, `WITH expired_limits AS (
+        DELETE FROM auth_login_limits WHERE email_key IN (
+            SELECT email_key FROM auth_login_limits WHERE expires_at <= now()
+            ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
+    ), expired_sessions AS (
+        DELETE FROM auth_sessions WHERE id IN (
+            SELECT id FROM auth_sessions WHERE expires_at <= now()
+            ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
+    )
+    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)`).Scan(&count)
+	return count, err
+}
+
+// Expired rate-limit rows and sessions are removed in bounded batches.
+func RunLoginCleanup(ctx context.Context, repo *PostgresLoginRepository, logger *slog.Logger) {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+	for ctx.Err() == nil {
+		cleanupCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		for {
+			count, err := repo.cleanupExpiredLoginData(cleanupCtx)
+			if err != nil {
+				if ctx.Err() == nil {
+					logger.Warn("login data cleanup deferred")
+				}
+				break
+			}
+			if count < 1000 || cleanupCtx.Err() != nil {
+				break
+			}
+		}
+		cancel()
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}

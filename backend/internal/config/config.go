@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/base64"
 	"fmt"
 	"net"
@@ -13,7 +14,7 @@ type Config struct {
 	Address, DatabaseURL                              string
 	DBMaxConns                                        int32
 	HashConcurrency                                   int
-	VerificationKey                                   []byte
+	VerificationKey, AccessKey                        []byte
 	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword string
 	SMTPAllowInsecureLocal                            bool
 }
@@ -42,6 +43,10 @@ func Load() (Config, error) {
 	cfg.VerificationKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_VERIFICATION_SECRET"))
 	if err != nil || len(cfg.VerificationKey) != 32 {
 		return cfg, fmt.Errorf("AUTH_VERIFICATION_SECRET must be a base64-encoded 32-byte key")
+	}
+	cfg.AccessKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_ACCESS_SECRET"))
+	if err != nil || len(cfg.AccessKey) != 32 || bytes.Equal(cfg.AccessKey, cfg.VerificationKey) {
+		return cfg, fmt.Errorf("AUTH_ACCESS_SECRET must be a separate base64-encoded 32-byte key")
 	}
 	cfg.SMTPAddress = os.Getenv("SMTP_ADDR")
 	cfg.SMTPFrom = os.Getenv("SMTP_FROM")

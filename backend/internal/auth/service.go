@@ -72,16 +72,11 @@ func (s *Service) hashPassword(ctx context.Context, password string) (string, er
 	if !validPassword(password) {
 		return "", ErrInvalidPassword
 	}
-	if err := ctx.Err(); err != nil {
+	release, err := s.acquireHashSlot(ctx)
+	if err != nil {
 		return "", err
 	}
-	// Reject work above the configured memory budget; do not queue unbounded jobs.
-	select {
-	case s.hashSlots <- struct{}{}:
-	default:
-		return "", ErrBusy
-	}
-	defer func() { <-s.hashSlots }()
+	defer release()
 	hash, err := s.passwords.Hash(password)
 	if err != nil {
 		return "", err
@@ -90,4 +85,17 @@ func (s *Service) hashPassword(ctx context.Context, password string) (string, er
 		return "", err
 	}
 	return hash, nil
+}
+
+func (s *Service) acquireHashSlot(ctx context.Context) (func(), error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	// Share the memory budget across registration, verification and login.
+	select {
+	case s.hashSlots <- struct{}{}:
+		return func() { <-s.hashSlots }, nil
+	default:
+		return nil, ErrBusy
+	}
 }

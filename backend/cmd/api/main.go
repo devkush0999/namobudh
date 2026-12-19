@@ -51,21 +51,29 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_users'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
-	svc := auth.NewService(repo, auth.Argon2Hasher{}, cfg.HashConcurrency)
+	hasher := auth.Argon2Hasher{}
+	svc := auth.NewService(repo, hasher, cfg.HashConcurrency)
+	loginRepo := auth.NewPostgresLoginRepository(pool)
+	loginSvc, err := auth.NewLoginService(startup, loginRepo, svc, hasher, auth.NewAccessTokens(cfg.AccessKey))
+	if err != nil {
+		return errors.New("login service initialization failed")
+	}
 	tokens := auth.NewVerificationTokens(cfg.VerificationKey)
 	verification := auth.NewVerificationService(repo, svc, tokens)
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
 	workerCtx, stopWorker := context.WithCancel(root)
 	workerDone := make(chan struct{})
 	go func() { defer close(workerDone); auth.RunVerificationDelivery(workerCtx, repo, mailer, tokens, logger) }()
-	defer func() { stopWorker(); <-workerDone }()
+	cleanupDone := make(chan struct{})
+	go func() { defer close(cleanupDone); auth.RunLoginCleanup(workerCtx, loginRepo, logger) }()
+	defer func() { stopWorker(); <-workerDone; <-cleanupDone }()
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(svc, verification, pool.Ping, logger),
+		Handler:           httpapi.NewRouter(svc, verification, loginSvc, pool.Ping, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

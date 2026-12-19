@@ -19,7 +19,7 @@ type registrationService interface {
 
 type DatabaseCheck func(context.Context) error
 
-func NewRouter(service registrationService, verification verificationService, ping DatabaseCheck, logger *slog.Logger) http.Handler {
+func NewRouter(service registrationService, verification verificationService, logins loginService, ping DatabaseCheck, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", func(w http.ResponseWriter, r *http.Request) { jsonResponse(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /health/ready", func(w http.ResponseWriter, r *http.Request) {
@@ -34,6 +34,7 @@ func NewRouter(service registrationService, verification verificationService, pi
 	mux.Handle("POST /v1/auth/register", newIPLimiter().protect(http.HandlerFunc(register(service, logger))))
 	mux.Handle("POST /v1/auth/email-verification/request", newIPLimiter().protect(requestEmailVerification(verification, logger)))
 	mux.Handle("POST /v1/auth/verify-email", newIPLimiter().protect(verifyEmail(verification, logger)))
+	mux.Handle("POST /v1/auth/login", newIPLimiter().protect(login(logins, logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")

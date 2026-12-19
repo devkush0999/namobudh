@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Namo Budha API",
-    "description": "Versioned API collection. Auth currently covers pending registration and email verification. Import the Local environment, start the backend and Mailpit, and run steps in order. Step 03 requires manual token retrieval. API requests use JSON and stable error codes.",
+    "description": "Versioned API collection. Auth includes registration, verification and email/password login. Import the Local environment, start the backend and Mailpit, and complete verification before the positive login request. API requests use JSON, stable error codes and response assertions.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -623,6 +623,301 @@
               ],
               "cookie": [],
               "body": "{\n  \"data\": {\n    \"status\": \"verification_requested\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth / Login",
+      "description": "Login succeeds only for a verified account. The account-email limit is 10 valid-shaped attempts per five minutes across replicas. The route also has a five-per-IP-per-minute local limit. Use the 429 example for throttle handling.",
+      "item": [
+        {
+          "name": "01 · Login with verified email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/login",
+            "description": "Sign in with the password chosen during email verification. Saves the access token, refresh token, session ID, and user ID in the current local environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"Access JWT\", () => pm.expect(data.access_token).to.match(/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/));",
+                  "pm.test(\"Opaque refresh token\", () => pm.expect(data.refresh_token).to.match(/^[A-Za-z0-9_-]{43}$/));",
+                  "pm.test(\"Token lifetimes\", () => { pm.expect(data.token_type).to.eql(\"Bearer\"); pm.expect(data.expires_in).to.eql(900); pm.expect(data.refresh_expires_in).to.eql(2592000); });",
+                  "pm.test(\"Verified user\", () => { pm.expect(data.user.email).to.eql(pm.environment.get(\"email\").trim().toLowerCase()); pm.expect(data.user.email_verified).to.eql(true); });",
+                  "pm.test(\"Session ID\", () => pm.expect(data.session_id).to.match(/^[0-9a-f-]{36}$/i));",
+                  "if (pm.response.code === 200 && data) {",
+                  "  pm.environment.set(\"access_token\", data.access_token);",
+                  "  pm.environment.set(\"refresh_token\", data.refresh_token);",
+                  "  pm.environment.set(\"session_id\", data.session_id);",
+                  "  pm.environment.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "Sign in with the password chosen during email verification. Saves the access token, refresh token, session ID, and user ID in the current local environment.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"access_token\": \"<signed JWT>\",\n    \"refresh_token\": \"<opaque refresh token>\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 900,\n    \"refresh_expires_in\": 2592000,\n    \"session_id\": \"00000000-0000-4000-8000-000000000002\",\n    \"user\": {\n      \"id\": \"00000000-0000-4000-8000-000000000001\",\n      \"email\": \"learner@example.org\",\n      \"email_verified\": true\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Wrong password (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/login",
+            "description": "Uses the verified email with a different password. Returns the same error as an unknown or pending email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"an intentionally incorrect password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic credentials error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\"));",
+                  "pm.test(\"No tokens returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "Uses the verified email with a different password. Returns the same error as an unknown or pending email.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"an intentionally incorrect password\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_CREDENTIALS\",\n    \"message\": \"Email or password is incorrect.\"\n  }\n}"
+            },
+            {
+              "name": "429 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "Uses the verified email with a different password. Returns the same error as an unknown or pending email.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"an intentionally incorrect password\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"RATE_LIMITED\",\n    \"message\": \"Too many attempts. Try again later.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · Unknown email (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/login",
+            "description": "Uses a fresh random address. This must produce the same generic credentials error.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown-{{$guid}}@example.org\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic credentials error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\"));",
+                  "pm.test(\"No tokens returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "Uses a fresh random address. This must produce the same generic credentials error.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"unknown-{{$guid}}@example.org\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_CREDENTIALS\",\n    \"message\": \"Email or password is incorrect.\"\n  }\n}"
             }
           ]
         }
