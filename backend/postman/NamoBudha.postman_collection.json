@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Namo Budha API",
-    "description": "Versioned API collection. Auth includes registration, verification and email/password login. Import the Local environment, start the backend and Mailpit, and complete verification before the positive login request. API requests use JSON, stable error codes and response assertions.",
+    "description": "Versioned API collection. Auth includes registration, verification, email/password login and refresh-token rotation. Import the Local environment, start the backend and Mailpit, and complete verification and login before exercising the refresh folder. The replay test deliberately revokes the test session.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -675,6 +675,7 @@
                   "  pm.environment.set(\"refresh_token\", data.refresh_token);",
                   "  pm.environment.set(\"session_id\", data.session_id);",
                   "  pm.environment.set(\"user_id\", data.user.id);",
+                  "  pm.environment.unset(\"previous_refresh_token\");",
                   "}"
                 ]
               }
@@ -918,6 +919,460 @@
               ],
               "cookie": [],
               "body": "{\n  \"error\": {\n    \"code\": \"INVALID_CREDENTIALS\",\n    \"message\": \"Email or password is incorrect.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth / Refresh rotation",
+      "description": "Requires a verified-account login. Complete rotation first. Replay deliberately revokes the session, after which the latest refresh token must also fail. Sign in again to obtain a new session. Do not run concurrent refresh requests for one session.",
+      "item": [
+        {
+          "name": "01 · Rotate refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "Requires a successful login. Exchanges the current refresh token for a new pair, preserves session ID and absolute expiry, and saves the previous token locally for the deliberate replay test. Run once before the replay requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "const data = pm.response.json().data;",
+                  "const previous = pm.environment.get(\"refresh_token\");",
+                  "pm.test(\"New token pair\", () => { pm.expect(data.refresh_token).to.match(/^[A-Za-z0-9_-]{43}$/); pm.expect(data.refresh_token).not.to.eql(previous); pm.expect(data.access_token).to.match(/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/); pm.expect(data.access_token).not.to.eql(pm.environment.get(\"access_token\")); });",
+                  "pm.test(\"Same session and verified user\", () => { pm.expect(data.session_id).to.eql(pm.environment.get(\"session_id\")); pm.expect(data.user.id).to.eql(pm.environment.get(\"user_id\")); pm.expect(data.user.email_verified).to.eql(true); });",
+                  "pm.test(\"Absolute session and access lifetimes\", () => { pm.expect(data.token_type).to.eql(\"Bearer\"); pm.expect(data.expires_in).to.be.within(1, 900); pm.expect(data.refresh_expires_in).to.be.within(data.expires_in, 2592000); });",
+                  "if (pm.response.code === 200 && data) {",
+                  "  pm.environment.set(\"previous_refresh_token\", previous);",
+                  "  pm.environment.set(\"refresh_token\", data.refresh_token);",
+                  "  pm.environment.set(\"access_token\", data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "Requires a successful login. Exchanges the current refresh token for a new pair, preserves session ID and absolute expiry, and saves the previous token locally for the deliberate replay test. Run once before the replay requests.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"access_token\": \"<new signed JWT>\",\n    \"refresh_token\": \"<new opaque refresh token>\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 900,\n    \"refresh_expires_in\": 2591100,\n    \"session_id\": \"00000000-0000-4000-8000-000000000002\",\n    \"user\": {\n      \"id\": \"00000000-0000-4000-8000-000000000001\",\n      \"email\": \"learner@example.org\",\n      \"email_verified\": true\n    }\n  }\n}"
+            },
+            {
+              "name": "429 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "Requires a successful login. Exchanges the current refresh token for a new pair, preserves session ID and absolute expiry, and saves the previous token locally for the deliberate replay test. Run once before the replay requests.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"RATE_LIMITED\",\n    \"message\": \"Too many attempts. Try again later.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Malformed token (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "Malformed tokens are rejected with the same generic 401 response.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"invalid-refresh-token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic refresh error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));",
+                  "pm.test(\"No token pair returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "Malformed tokens are rejected with the same generic 401 response.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"invalid-refresh-token\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · Unknown token (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "A well-formed token with no registered digest fails.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic refresh error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));",
+                  "pm.test(\"No token pair returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "A well-formed token with no registered digest fails.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay consumed token (revokes test session)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "Run only after successful rotation. Submitting the saved previous token triggers replay detection and commits revocation of the test session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{previous_refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic refresh error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));",
+                  "pm.test(\"No token pair returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "Run only after successful rotation. Submitting the saved previous token triggers replay detection and commits revocation of the test session.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{previous_refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "05 · Current token after replay (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "After replay, the newest refresh token must fail. On the expected 401, clear the test tokens. Log in again for a new session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic refresh error\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));",
+                  "pm.test(\"No token pair returned\", () => pm.expect(pm.response.json()).not.to.have.property(\"data\"));",
+                  "if (pm.response.code === 401) { [\"access_token\", \"refresh_token\", \"previous_refresh_token\", \"session_id\"].forEach(key => pm.environment.unset(key)); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "After replay, the newest refresh token must fail. On the expected 401, clear the test tokens. Log in again for a new session.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
             }
           ]
         }

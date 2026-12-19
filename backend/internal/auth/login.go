@@ -2,9 +2,7 @@ package auth
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
-	"encoding/base64"
 	"errors"
 	"time"
 )
@@ -51,39 +49,23 @@ type LoginInput struct {
 	Password string
 }
 
-type LoginUser struct {
-	ID            string `json:"id"`
-	Email         string `json:"email"`
-	EmailVerified bool   `json:"email_verified"`
-}
-
-type LoginResult struct {
-	AccessToken      string    `json:"access_token"`
-	RefreshToken     string    `json:"refresh_token"`
-	TokenType        string    `json:"token_type"`
-	ExpiresIn        int64     `json:"expires_in"`
-	RefreshExpiresIn int64     `json:"refresh_expires_in"`
-	SessionID        string    `json:"session_id"`
-	User             LoginUser `json:"user"`
-}
-
-func (s *LoginService) Login(ctx context.Context, input LoginInput) (LoginResult, error) {
+func (s *LoginService) Login(ctx context.Context, input LoginInput) (SessionResult, error) {
 	email, err := canonicalEmail(input.Email)
 	if err != nil || !validPassword(input.Password) {
-		return LoginResult{}, ErrInvalidCredentials
+		return SessionResult{}, ErrInvalidCredentials
 	}
 
 	allowed, err := s.repo.ReserveLoginAttempt(ctx, sha256.Sum256([]byte(email)))
 	if err != nil {
-		return LoginResult{}, err
+		return SessionResult{}, err
 	}
 	if !allowed {
-		return LoginResult{}, ErrLoginRateLimited
+		return SessionResult{}, ErrLoginRateLimited
 	}
 
 	credential, err := s.repo.FindLoginCredential(ctx, email)
 	if err != nil {
-		return LoginResult{}, err
+		return SessionResult{}, err
 	}
 	hash := s.dummyHash
 	if credential != nil {
@@ -91,30 +73,28 @@ func (s *LoginService) Login(ctx context.Context, input LoginInput) (LoginResult
 	}
 	matches, err := s.verifyPassword(ctx, input.Password, hash)
 	if err != nil {
-		return LoginResult{}, err
+		return SessionResult{}, err
 	}
 	if credential == nil || !matches {
-		return LoginResult{}, ErrInvalidCredentials
+		return SessionResult{}, ErrInvalidCredentials
 	}
 
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		return LoginResult{}, err
+	refresh, digest, err := newRefreshToken()
+	if err != nil {
+		return SessionResult{}, err
 	}
-	refresh := base64.RawURLEncoding.EncodeToString(raw)
-	digest := sha256.Sum256([]byte(refresh))
 	sessionID, err := s.repo.CreateLoginSession(ctx, *credential, digest)
 	if err != nil {
-		return LoginResult{}, err
+		return SessionResult{}, err
 	}
 	access, err := s.access.Issue(credential.UserID, sessionID, time.Now())
 	if err != nil {
-		return LoginResult{}, err
+		return SessionResult{}, err
 	}
-	return LoginResult{
+	return SessionResult{
 		AccessToken: access, RefreshToken: refresh, TokenType: "Bearer",
 		ExpiresIn: int64(AccessTokenLifetime / time.Second), RefreshExpiresIn: int64(RefreshTokenLifetime / time.Second),
-		SessionID: sessionID, User: LoginUser{ID: credential.UserID, Email: email, EmailVerified: true},
+		SessionID: sessionID, User: SessionUser{ID: credential.UserID, Email: email, EmailVerified: true},
 	}, nil
 }
 

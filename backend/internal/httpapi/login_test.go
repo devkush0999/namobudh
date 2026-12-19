@@ -14,8 +14,8 @@ import (
 
 type loginStub struct{ err error }
 
-func (s loginStub) Login(_ context.Context, input auth.LoginInput) (auth.LoginResult, error) {
-	return auth.LoginResult{AccessToken: "sample-access-token", RefreshToken: "sample-refresh-token", TokenType: "Bearer", User: auth.LoginUser{Email: input.Email}}, s.err
+func (s loginStub) Login(_ context.Context, input auth.LoginInput) (auth.SessionResult, error) {
+	return auth.SessionResult{AccessToken: "sample-access-token", RefreshToken: "sample-refresh-token", TokenType: "Bearer", User: auth.SessionUser{Email: input.Email}}, s.err
 }
 
 func TestLoginHTTP(t *testing.T) {
@@ -33,7 +33,7 @@ func TestLoginHTTP(t *testing.T) {
 		{"invalid body", `{"email":"owner@example.org","unexpected":true}`, loginStub{}, 400, "INVALID_JSON", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := NewRouter(nil, nil, tc.stub, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+			handler := NewRouter(nil, nil, tc.stub, nil, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 			req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", "application/json")
 			res := httptest.NewRecorder()

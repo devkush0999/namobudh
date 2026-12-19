@@ -10,7 +10,7 @@ import (
 )
 
 type loginService interface {
-	Login(context.Context, auth.LoginInput) (auth.LoginResult, error)
+	Login(context.Context, auth.LoginInput) (auth.SessionResult, error)
 }
 
 func login(service loginService, logger *slog.Logger) http.HandlerFunc {

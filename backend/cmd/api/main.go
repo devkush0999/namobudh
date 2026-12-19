@@ -51,17 +51,19 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
 	hasher := auth.Argon2Hasher{}
 	svc := auth.NewService(repo, hasher, cfg.HashConcurrency)
 	loginRepo := auth.NewPostgresLoginRepository(pool)
-	loginSvc, err := auth.NewLoginService(startup, loginRepo, svc, hasher, auth.NewAccessTokens(cfg.AccessKey))
+	access := auth.NewAccessTokens(cfg.AccessKey)
+	loginSvc, err := auth.NewLoginService(startup, loginRepo, svc, hasher, access)
 	if err != nil {
 		return errors.New("login service initialization failed")
 	}
+	refreshSvc := auth.NewRefreshService(auth.NewPostgresRefreshRepository(pool), access)
 	tokens := auth.NewVerificationTokens(cfg.VerificationKey)
 	verification := auth.NewVerificationService(repo, svc, tokens)
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
@@ -73,7 +75,7 @@ func run(logger *slog.Logger) error {
 	defer func() { stopWorker(); <-workerDone; <-cleanupDone }()
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(svc, verification, loginSvc, pool.Ping, logger),
+		Handler:           httpapi.NewRouter(svc, verification, loginSvc, refreshSvc, pool.Ping, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

@@ -179,7 +179,7 @@ func TestPostgresLogin(t *testing.T) {
 	digest := sha256.Sum256([]byte(first.RefreshToken))
 	var stored []byte
 	var lifetime int64
-	if err := pool.QueryRow(ctx, "SELECT refresh_token_hash,EXTRACT(EPOCH FROM expires_at-created_at)::bigint FROM auth_sessions WHERE id=$1::uuid", first.SessionID).Scan(&stored, &lifetime); err != nil {
+	if err := pool.QueryRow(ctx, "SELECT t.token_hash,EXTRACT(EPOCH FROM s.expires_at-s.created_at)::bigint FROM auth_sessions s JOIN auth_refresh_tokens t ON t.session_id=s.id AND t.used_at IS NULL WHERE s.id=$1::uuid", first.SessionID).Scan(&stored, &lifetime); err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(stored, digest[:]) || lifetime != 2592000 {

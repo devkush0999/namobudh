@@ -3,16 +3,22 @@ package httpapi
 import (
 	"context"
 	"errors"
-	"github.com/devkush0999/namobudh/backend/internal/auth"
 	"log/slog"
 	"net/http"
+
+	"github.com/devkush0999/namobudh/backend/internal/auth"
 )
 
 func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 	switch {
+	case errors.Is(err, auth.ErrRefreshReplay):
+		logger.Warn("refresh token replay detected; session revoked")
+		failure(w, 401, "INVALID_REFRESH_TOKEN", "Refresh token is invalid or expired.")
+	case errors.Is(err, auth.ErrInvalidRefreshToken):
+		failure(w, 401, "INVALID_REFRESH_TOKEN", "Refresh token is invalid or expired.")
 	case errors.Is(err, auth.ErrInvalidCredentials):
 		failure(w, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.")
-	case errors.Is(err, auth.ErrLoginRateLimited):
+	case errors.Is(err, auth.ErrRefreshRateLimited), errors.Is(err, auth.ErrLoginRateLimited):
 		w.Header().Set("Retry-After", "300")
 		failure(w, 429, "RATE_LIMITED", "Too many attempts. Try again later.")
 	case errors.Is(err, auth.ErrInvalidEmail):

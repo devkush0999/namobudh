@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"crypto/rand"
 	"errors"
 	"time"
 
@@ -29,11 +30,15 @@ func NewAccessTokens(key []byte) AccessTokens {
 }
 
 func (t AccessTokens) Issue(userID, sessionID string, now time.Time) (string, error) {
+	return t.issue(userID, sessionID, now, now.Add(AccessTokenLifetime))
+}
+
+func (t AccessTokens) issue(userID, sessionID string, now, expiresAt time.Time) (string, error) {
 	claims := AccessClaims{
 		SessionID: sessionID, TokenUse: "access",
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer: tokenIssuer, Subject: userID, Audience: jwt.ClaimStrings{tokenAudience},
-			IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(AccessTokenLifetime)),
+			ID: rand.Text(), IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(expiresAt),
 		},
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(t.key)

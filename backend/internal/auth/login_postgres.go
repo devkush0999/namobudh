@@ -46,11 +46,15 @@ func (r *PostgresLoginRepository) FindLoginCredential(ctx context.Context, email
 
 func (r *PostgresLoginRepository) CreateLoginSession(ctx context.Context, credential LoginCredential, digest [32]byte) (string, error) {
 	var id string
-	err := r.db.QueryRow(ctx, `INSERT INTO auth_sessions (user_id,refresh_token_hash,expires_at)
-        SELECT id,$2,now()+($4::bigint * interval '1 second') FROM auth_users
+	err := r.db.QueryRow(ctx, `WITH created AS (
+        INSERT INTO auth_sessions (user_id,expires_at)
+        SELECT id,now()+($4::bigint * interval '1 second') FROM auth_users
         WHERE id=$1::uuid AND password_hash=$3 AND email_verified_at IS NOT NULL
         FOR SHARE
-        RETURNING id::text`, credential.UserID, digest[:], credential.PasswordHash, int64(RefreshTokenLifetime/time.Second)).Scan(&id)
+        RETURNING id
+    )
+    INSERT INTO auth_refresh_tokens (token_hash,session_id)
+    SELECT $2,id FROM created RETURNING session_id::text`, credential.UserID, digest[:], credential.PasswordHash, int64(RefreshTokenLifetime/time.Second)).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrInvalidCredentials
 	}
@@ -58,20 +62,34 @@ func (r *PostgresLoginRepository) CreateLoginSession(ctx context.Context, creden
 }
 
 func (r *PostgresLoginRepository) cleanupExpiredLoginData(ctx context.Context) (int64, error) {
+	// Prune expired token histories separately to avoid a large cascading
+	// delete when a session has accumulated many rotations.
+	pruned, err := r.db.Exec(ctx, `WITH sessions AS MATERIALIZED (
+        SELECT id FROM auth_sessions WHERE expires_at <= now()
+        ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED
+    ), tokens AS (
+        SELECT t.token_hash FROM auth_refresh_tokens t JOIN sessions s ON s.id=t.session_id
+        LIMIT 1000 FOR UPDATE OF t SKIP LOCKED
+    )
+    DELETE FROM auth_refresh_tokens WHERE token_hash IN (SELECT token_hash FROM tokens)`)
+	if err != nil {
+		return 0, err
+	}
 	var count int64
-	err := r.db.QueryRow(ctx, `WITH expired_limits AS (
+	err = r.db.QueryRow(ctx, `WITH expired_limits AS (
         DELETE FROM auth_login_limits WHERE email_key IN (
             SELECT email_key FROM auth_login_limits WHERE expires_at <= now()
             ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
         ) RETURNING 1
     ), expired_sessions AS (
         DELETE FROM auth_sessions WHERE id IN (
-            SELECT id FROM auth_sessions WHERE expires_at <= now()
-            ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+            SELECT s.id FROM auth_sessions s WHERE s.expires_at <= now()
+            AND NOT EXISTS (SELECT 1 FROM auth_refresh_tokens t WHERE t.session_id=s.id)
+            ORDER BY s.expires_at LIMIT 1000 FOR UPDATE OF s SKIP LOCKED
         ) RETURNING 1
     )
     SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)`).Scan(&count)
-	return count, err
+	return count + pruned.RowsAffected(), err
 }
 
 // Expired rate-limit rows and sessions are removed in bounded batches.
@@ -88,7 +106,7 @@ func RunLoginCleanup(ctx context.Context, repo *PostgresLoginRepository, logger 
 				}
 				break
 			}
-			if count < 1000 || cleanupCtx.Err() != nil {
+			if count == 0 || cleanupCtx.Err() != nil {
 				break
 			}
 		}
