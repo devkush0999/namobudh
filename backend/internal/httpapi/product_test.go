@@ -21,6 +21,7 @@ import (
 )
 
 type fixture struct {
+	products      *product.Store
 	pool          *pgxpool.Pool
 	handler       http.Handler
 	village       string
@@ -40,7 +41,8 @@ func setupProduct(t *testing.T) *fixture {
 	}
 	t.Cleanup(pool.Close)
 	access := auth.NewAccessTokens(bytes.Repeat([]byte{4}, 32))
-	f := &fixture{pool: pool, handler: NewRouter(AuthServices{Sessions: auth.NewSessionService(auth.NewPostgresSessionRepository(pool), access), Product: &product.Store{Pool: pool}}, pool.Ping, slog.Default())}
+	store := &product.Store{Pool: pool}
+	f := &fixture{products: store, pool: pool, handler: NewRouter(AuthServices{Sessions: auth.NewSessionService(auth.NewPostgresSessionRepository(pool), access), Product: store}, pool.Ping, slog.Default())}
 	err = pool.QueryRow(ctx, "insert into villages(district,name,state,code) values('Test','गाव','MH',gen_random_uuid()::text) returning id").Scan(&f.village)
 	if err != nil {
 		t.Fatal(err)

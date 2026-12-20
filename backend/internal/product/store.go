@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -14,7 +15,16 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Store struct{ Pool *pgxpool.Pool }
+type CloudMedia interface {
+	Upload(string) map[string]any
+	Verify(context.Context, string) error
+	Download(string) string
+	Destroy(context.Context, string) error
+}
+type Store struct {
+	Pool  *pgxpool.Pool
+	Cloud CloudMedia
+}
 type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch, Month, Entry, Session, Scope string }
 type Result = json.RawMessage
 type Action[T any] func(context.Context, pgx.Tx, Request, T) (Result, error)

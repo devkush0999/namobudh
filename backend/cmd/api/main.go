@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/devkush0999/namobudh/backend/internal/cloudinary"
 	"log/slog"
 	"net/http"
 	"os"
@@ -60,7 +61,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text || 'product_switches'::regclass::text || 'event_calendar'::regclass::text || 'editorial_pending'::regclass::text || 'admin_audit'::regclass::text || 'admin_submission_state'::regclass::text || 'account_deletions'::regclass::text || 'push_outbox'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text || 'product_switches'::regclass::text || 'event_calendar'::regclass::text || 'editorial_pending'::regclass::text || 'admin_audit'::regclass::text || 'admin_submission_state'::regclass::text || 'account_deletions'::regclass::text || 'push_outbox'::regclass::text || 'media_assets'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -119,7 +120,16 @@ func run(logger *slog.Logger) error {
 		defer close(linkPhoneDone)
 		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "phone"), sendOTP, linkPhoneTokens.Issue, "link-phone", logger)
 	}()
+	cloud, err := cloudinary.New(os.Getenv("CLOUDINARY_CLOUD_NAME"), os.Getenv("CLOUDINARY_API_KEY"), os.Getenv("CLOUDINARY_API_SECRET"))
+	if err != nil {
+		return err
+	}
 	products := &product.Store{Pool: pool}
+	if cloud != nil {
+		products.Cloud = cloud
+	}
+	mediaDone := make(chan struct{})
+	go func() { defer close(mediaDone); products.RunMediaCleanup(workerCtx, logger) }()
 	pushDone := make(chan struct{})
 	go func() {
 		defer close(pushDone)
@@ -141,6 +151,7 @@ func run(logger *slog.Logger) error {
 		<-cleanupDone
 		<-productDone
 		<-pushDone
+		<-mediaDone
 	}()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
 		Registration:  svc,
