@@ -405,3 +405,26 @@ func TestChanges(t *testing.T) {
 	f.call(t, 3, "POST claims/"+claim+"/decision", `{"decision":"suspended"}`, 200)
 	f.call(t, 0, path, change, 404)
 }
+func TestOperations(t *testing.T) {
+	f := setupProduct(t)
+	f.sql(t, "insert into platform_staff values($1,'support',now()+interval '1 hour'),($2,'access',now()+interval '1 hour')", f.users[1], f.users[2])
+	f.call(t, 0, "GET notifications/settings", "", 200)
+	f.call(t, 0, "PUT notifications/settings", `{"mute":true,"weekly":false}`, 200)
+	id := idOf(t, f.call(t, 0, "POST support", `{"body":"private question"}`, 200))
+	if strings.Contains(f.call(t, 2, "GET staff/support", "", 200), id) {
+		t.Fatal("role leak")
+	}
+	f.call(t, 1, "POST support/"+id+"/answer", `{"body":"response"}`, 200)
+	if !strings.Contains(f.call(t, 0, "GET support", "", 200), id) || strings.Contains(f.call(t, 0, "GET notifications", "", 200), id) {
+		t.Fatal("support or mute")
+	}
+	path := "villages/" + f.village
+	body := fmt.Sprintf(`{"user_id":"%s","expires_at":"%s"}`, f.users[0], time.Now().Add(time.Hour).Format(time.RFC3339))
+	f.call(t, 1, "POST "+path+"/moderators", body, 403)
+	f.call(t, 2, "POST "+path+"/moderators", body, 200)
+	f.call(t, 2, "GET "+path+"/moderators", "", 200)
+	f.call(t, 0, "GET "+path+"/overview", "", 200)
+	f.call(t, 0, "POST "+path+"/circles", `{"name":"New circle"}`, 200)
+	f.call(t, 2, "POST "+path+"/moderators", `{"user_id":"`+f.users[0]+`","revoke":true}`, 200)
+	f.call(t, 0, "GET "+path+"/overview", "", 404)
+}

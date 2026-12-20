@@ -43,8 +43,8 @@ func Resolve(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, er
 			return nil, err
 		}
 	}
-	return one(ctx, tx, `with done as (update reports set decision=$3,reviewer=$2,decided_at=now() where id=$1 returning reporter,id)
- insert into notifications(recipient,kind,resource_id,version) select reporter,'report_resolved',id,1 from done returning json_build_object('ok',true)`, r.ID, r.Actor, in.Decision)
+	return ack(ctx, tx, `with done as (update reports set decision=$3,reviewer=$2,decided_at=now() where id=$1 returning reporter,id)
+ insert into notifications(recipient,kind,resource_id,version) select reporter,'report_resolved',id,1 from done`, r.ID, r.Actor, in.Decision)
 }
 func Notices(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at from notifications where recipient=$1 and id>`+after+` and (actor is null or not blocked($1,actor)) order by id`, r.Actor, r.Before)

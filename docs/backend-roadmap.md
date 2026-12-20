@@ -54,3 +54,7 @@ Private or venue_only requests are isolated from public events. A separate venue
 ## 18 · Reviewed changes
 
 For centre events add centre_id, language and organiser to POST /events. Publication checks the publish grant. Owners and authorised centre delegates can propose corrections. A separate moderator reviews against the current version. Existing data stays visible until approval. For events include both times and optional capacity. For listings include name, profession and aliases to renew for 90 days. For services include name and optional price pair. All proposals include body. Approval preserves the previous snapshot and updates the original ID. TestChanges checks stale edits, follower notices and publisher suspension.
+
+## 19 · Operations and support
+
+Provision platform_staff with support or access scope directly after offline identity checks. No client grants these global permissions. Access staff can assign a different moderator for up to one year or send user_id and revoke=true. Village moderators create circles and see aggregate outcomes. Support agents answer private tickets once. Mute prevents new inbox entries. Weekly delivery preferences are stored separately from delivery. TestOperations checks scope, revocation and muted support notices.
