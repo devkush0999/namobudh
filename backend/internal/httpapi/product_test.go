@@ -1,0 +1,119 @@
+package httpapi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/devkush0999/namobudh/backend/internal/auth"
+	"github.com/devkush0999/namobudh/backend/internal/product"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+type fixture struct {
+	pool          *pgxpool.Pool
+	handler       http.Handler
+	village       string
+	users, tokens [4]string
+}
+
+func setupProduct(t *testing.T) *fixture {
+	t.Helper()
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("requires dedicated migrated TEST_DATABASE_URL")
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	access := auth.NewAccessTokens(bytes.Repeat([]byte{4}, 32))
+	f := &fixture{pool: pool, handler: NewRouter(AuthServices{Sessions: auth.NewSessionService(&productSessions{}, access), Product: &product.Store{Pool: pool}}, pool.Ping, slog.Default())}
+	err = pool.QueryRow(ctx, "insert into villages(district,name,state,code) values('Test','गाव','MH',gen_random_uuid()::text) returning id").Scan(&f.village)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range f.users {
+		err = pool.QueryRow(ctx, "insert into auth_users(email,password_hash) values(gen_random_uuid()::text||'@example.org','fixture') returning id").Scan(&f.users[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.tokens[i], err = access.Issue(f.users[i], f.village, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.sql(t, "insert into village_moderators values($1,$2,now()+interval '1 hour')", f.village, f.users[3])
+	return f
+}
+
+type productSessions struct{}
+
+func (*productSessions) FindActiveSession(_ context.Context, i auth.SessionIdentity) (auth.Principal, error) {
+	return auth.Principal{User: auth.SessionUser{ID: i.UserID}, SessionID: i.SessionID}, nil
+}
+func (*productSessions) RevokeSession(context.Context, auth.SessionIdentity) error { return nil }
+func (f *fixture) sql(t *testing.T, q string, args ...any) {
+	t.Helper()
+	if _, err := f.pool.Exec(context.Background(), q, args...); err != nil {
+		t.Fatal(err)
+	}
+}
+func (f *fixture) request(i int, path, body, key string) *httptest.ResponseRecorder {
+	method, url, _ := strings.Cut(path, " ")
+	req := httptest.NewRequest(method, "/v1/"+url, strings.NewReader(body))
+	if i >= 0 {
+		req.Header.Set("Authorization", "Bearer "+f.tokens[i])
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Idempotency-Key", key)
+	w := httptest.NewRecorder()
+	f.handler.ServeHTTP(w, req)
+	return w
+}
+func (f *fixture) call(t *testing.T, i int, path, body string, status int) string {
+	t.Helper()
+	w := f.request(i, path, body, fmt.Sprintf("test-%d", time.Now().UnixNano()))
+	if w.Code != status {
+		t.Fatalf("%s expected %d got %d %s", path, status, w.Code, w.Body)
+	}
+	return w.Body.String()
+}
+func idOf(t *testing.T, s string) string {
+	t.Helper()
+	var v struct{ Data struct{ ID string } }
+	if json.Unmarshal([]byte(s), &v) != nil || v.Data.ID == "" {
+		t.Fatal(s)
+	}
+	return v.Data.ID
+}
+func (f *fixture) join(t *testing.T, i int) {
+	t.Helper()
+	f.call(t, i, "PUT villages/"+f.village+"/membership", `{"adult":true,"rules_version":1}`, 200)
+}
+func TestVillageAccess(t *testing.T) {
+	f := setupProduct(t)
+	path := "PUT villages/" + f.village + "/membership"
+	f.call(t, -1, "GET villages", "", 401)
+	f.call(t, 0, path, `{"user_id":"other"}`, 400)
+	f.call(t, 0, path, `{"adult":false,"rules_version":1}`, 403)
+	f.join(t, 0)
+	f.join(t, 0)
+	f.call(t, 0, "GET villages?q=test", "", 200)
+	f.call(t, 0, "PUT blocks/"+f.users[0], "", 422)
+	f.call(t, 0, "PUT blocks/"+f.users[1], "", 200)
+	if !strings.Contains(f.call(t, 0, "GET blocks", "", 200), f.users[1]) {
+		t.Fatal("missing block")
+	}
+	f.call(t, 0, "DELETE blocks/"+f.users[1], "", 200)
+	f.call(t, 0, "DELETE villages/"+f.village+"/membership", "", 200)
+}

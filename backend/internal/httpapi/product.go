@@ -1,0 +1,60 @@
+package httpapi
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/devkush0999/namobudh/backend/internal/product"
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+type productAPI struct {
+	mux      *http.ServeMux
+	services AuthServices
+	log      *slog.Logger
+}
+
+func (a productAPI) routes() {
+	bind(a, "GET /v1/villages", product.Villages)
+	bind(a, "PUT /v1/villages/{id}/membership", product.JoinVillage)
+	bind(a, "DELETE /v1/villages/{id}/membership", product.LeaveVillage)
+	bind(a, "GET /v1/blocks", product.Blocks)
+	bind(a, "PUT /v1/blocks/{id}", product.Block)
+	bind(a, "DELETE /v1/blocks/{id}", product.Unblock)
+}
+func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
+	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p, ok := AuthenticatedPrincipal(r.Context())
+		if !ok {
+			authenticationRequired(w)
+			return
+		}
+		var body T
+		if _, empty := any(body).(product.Empty); !empty && !decodeJSONLimit(w, r, &body, 16384) {
+			return
+		}
+		q := r.URL.Query()
+		req := product.Request{Actor: p.User.ID, ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		out, err := product.Run(ctx, a.services.Product, req, body, fn)
+		switch {
+		case err == nil:
+			jsonResponse(w, 200, map[string]any{"data": out})
+		case errors.Is(err, product.Invalid):
+			failure(w, 422, "INVALID_INPUT", "Check fields and idempotency key.")
+		case errors.Is(err, product.Hidden):
+			failure(w, 404, "UNAVAILABLE", "Record unavailable.")
+		case errors.Is(err, product.Forbidden):
+			failure(w, 403, "FORBIDDEN", "Permission required.")
+		case errors.Is(err, product.Conflict):
+			failure(w, 409, "CONFLICT", "Refresh before retrying.")
+		default:
+			a.log.Error("product request failed", "route", pattern, "type", fmt.Sprintf("%T", err))
+			failure(w, 500, "INTERNAL", "Request failed.")
+		}
+	})
+	a.mux.Handle(pattern, RequireActiveSession(a.services.Sessions, a.log, h))
+}

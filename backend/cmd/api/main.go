@@ -14,6 +14,7 @@ import (
 	"github.com/devkush0999/namobudh/backend/internal/config"
 	"github.com/devkush0999/namobudh/backend/internal/email"
 	"github.com/devkush0999/namobudh/backend/internal/httpapi"
+	"github.com/devkush0999/namobudh/backend/internal/product"
 	"github.com/devkush0999/namobudh/backend/internal/profile"
 	"github.com/devkush0999/namobudh/backend/internal/sms"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -134,6 +135,7 @@ func run(logger *slog.Logger) error {
 		Social:        socialSvc,
 		AccountLink:   linkSvc,
 		Profile:       profileSvc,
+		Product:       &product.Store{Pool: pool},
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

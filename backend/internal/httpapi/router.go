@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/devkush0999/namobudh/backend/internal/auth"
+	"github.com/devkush0999/namobudh/backend/internal/product"
 )
 
 type registrationService interface {
@@ -20,6 +21,7 @@ type registrationService interface {
 type DatabaseCheck func(context.Context) error
 
 type AuthServices struct {
+	Product       *product.Store
 	Registration  registrationService
 	Verification  verificationService
 	Login         loginService
@@ -34,6 +36,9 @@ type AuthServices struct {
 
 func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
+	if services.Product != nil {
+		productAPI{mux, services, logger}.routes()
+	}
 	mux.HandleFunc("GET /health/live", func(w http.ResponseWriter, r *http.Request) { jsonResponse(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /health/ready", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)

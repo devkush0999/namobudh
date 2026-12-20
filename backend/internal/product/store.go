@@ -1,0 +1,108 @@
+package product
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"regexp"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Store struct{ Pool *pgxpool.Pool }
+type Request struct{ Actor, ID, Village, Before, Search, Key, Operation string }
+type Result = json.RawMessage
+type Action[T any] func(context.Context, pgx.Tx, Request, T) (Result, error)
+type Empty struct{}
+
+var (
+	Invalid    = errors.New("invalid input")
+	Conflict   = errors.New("state conflict")
+	Hidden     = errors.New("record unavailable")
+	Forbidden  = errors.New("permission denied")
+	uuid       = regexp.MustCompile("^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$")
+	keyPattern = regexp.MustCompile("^[A-Za-z0-9._:-]{8,100}$")
+)
+
+func valid(s string, max int) bool {
+	return strings.TrimSpace(s) != "" && utf8.RuneCountInString(s) <= max && !strings.ContainsRune(s, 0)
+}
+func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (Result, error) {
+	for _, id := range []string{r.ID, r.Village, r.Before} {
+		if id != "" && !uuid.MatchString(id) {
+			return nil, Invalid
+		}
+	}
+	if len(r.Search) > 160 || strings.ContainsRune(r.Search, 0) {
+		return nil, Invalid
+	}
+	create := strings.HasPrefix(r.Operation, "POST ")
+	if create && !keyPattern.MatchString(r.Key) {
+		return nil, Invalid
+	}
+	var out Result
+	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if create {
+			// Unique insert waits for concurrent retries. Only mutation acknowledgements are cached.
+			payload, err := json.Marshal(in)
+			if err != nil {
+				return err
+			}
+			hash := sha256.Sum256(payload)
+			tag, err := tx.Exec(ctx, "insert into command_receipts(actor,operation,key,digest) values($1,$2,$3,$4) on conflict do nothing", r.Actor, r.Operation, r.Key, hash[:])
+			if err != nil {
+				return err
+			}
+			if tag.RowsAffected() == 0 {
+				err = tx.QueryRow(ctx, "select result from command_receipts where actor=$1 and operation=$2 and key=$3 and digest=$4", r.Actor, r.Operation, r.Key, hash[:]).Scan(&out)
+				if errors.Is(err, pgx.ErrNoRows) {
+					return Conflict
+				}
+				return err
+			}
+		}
+		var err error
+		out, err = fn(ctx, tx, r, in)
+		if err != nil {
+			return err
+		}
+		if create {
+			_, err = tx.Exec(ctx, "update command_receipts set result=$4 where actor=$1 and operation=$2 and key=$3", r.Actor, r.Operation, r.Key, out)
+		}
+		return err
+	})
+	var pg *pgconn.PgError
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return nil, Hidden
+	case errors.As(err, &pg):
+		switch pg.Code {
+		case "23505", "40001", "40P01":
+			return nil, Conflict
+		case "23503":
+			return nil, Hidden
+		case "23514", "22007", "22008", "22P02":
+			return nil, Invalid
+		}
+	}
+	return out, err
+}
+func one(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
+	var out Result
+	err := tx.QueryRow(ctx, q, args...).Scan(&out)
+	return out, err
+}
+
+// Only static SQL from the repository is passed here. Bind all caller input.
+func list(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
+	return one(ctx, tx, "select coalesce(json_agg(page),'[]') from ("+q+" limit 20) page", args...)
+}
+func ack(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
+	_, err := tx.Exec(ctx, q, args...)
+	return Result(`{"ok":true}`), err
+}

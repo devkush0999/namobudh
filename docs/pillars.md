@@ -22,3 +22,5 @@ Start with one index. Create a separate page for a pillar when its notes outgrow
 [Mobile architecture and polish log](mobile-structure.md)
 
 [Page-by-page frontend guidebook](mobile-frontend-guidebook.md) · [Frontend progress and handoffs](frontend-progress.md)
+
+[Feature API delivery log and verification](backend-roadmap.md)

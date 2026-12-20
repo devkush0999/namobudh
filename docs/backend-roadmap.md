@@ -1,0 +1,20 @@
+# Backend delivery log
+
+Use this file for handoff together with [the pilot contract](../research/phase-1/build.md), [event rules](../research/phase-1/rules.md) and [auth](backend-auth.md). Go, pgx and PostgreSQL are the deployed API design. Expo still uses local fixtures. A pushed branch is not a deployment.
+
+## Verification and release
+
+Apply new backend/migrations/*.up.sql once in numerical order. Use a disposable migrated database for TEST_DATABASE_URL and run go test -race -count=1 ./... and go vet ./... inside backend. HTTP product tests use signed access tokens and a session repository stub with real PostgreSQL. They leave synthetic records in that disposable database. Auth has separate session integration tests. Never point this suite at production.
+
+All product paths use /v1. Import the Postman collection and Local environment. Supply IDs from real responses in the environment. Private routes require access_token. Lists use 20 rows and after=<last UUID> unless documented otherwise. POST requires Idempotency-Key of 8–100 letters, digits, dots, colons, underscores or hyphens. Save one key per logical action across retries. Postman generates a fresh key on every send. A successful replay returns only the original acknowledgement. Refetch current state. Reusing the key with changed typed input returns 409. Schedule deletion of command_receipts older than the agreed retry window before enabling production writes.
+
+## Scope
+
+- Existing migrations 1–8 cover authentication, linking and private profiles.
+- Keep chant history, timers, goals, reminders, lesson progress and answers on device per the privacy contract. Publish shared bilingual content through the API.
+- Track village access, circles, moderation, events, directory, enquiries, contact consent, reporting and notifications below.
+- Release gates include production village imports, moderator verification, content rights, device integration, delivery providers, operational monitoring, backup restoration, privacy drills and measured 50k concurrency testing. Family, staff, publisher and committee flows need the event rules audit. The website editorial studio remains separate.
+
+## 09 · Villages and safety
+
+Migration 000009 adds canonical villages, membership, expiring moderator grants, blocks and transactional POST receipts. Operators import verified villages with a unique code and grant village_moderators only after identity checks. No public role assignment. GET /villages?q= searches name, code or district. PUT /villages/{id}/membership requires adult self-attestation and rules_version 1. DELETE leaves. This is separate from the free text private profile. GET /blocks lists outgoing blocks. PUT or DELETE /blocks/{id} sets one direction. The SQL blocked function checks both directions. TestVillageAccess covers authentication, rules, rejected actor overrides and repeat membership.

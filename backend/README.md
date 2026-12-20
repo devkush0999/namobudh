@@ -109,3 +109,5 @@ TEST_DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5433/TEST_DB?sslmode=disab
 ~~~
 
 See [Auth API contracts and architecture](../docs/backend-auth.md) for the request and response schemas, queue lifecycle, capacity planning, and open work.
+
+See [product API migrations and setup](../docs/backend-roadmap.md) after migration 000008.
