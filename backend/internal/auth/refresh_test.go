@@ -15,7 +15,7 @@ import (
 )
 
 func TestRefreshTokenFormat(t *testing.T) {
-	token, digest, err := newRefreshToken()
+	token, digest, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func newRefreshFixture(t *testing.T) refreshFixture {
 
 func (f refreshFixture) newSession(t *testing.T) (string, string) {
 	t.Helper()
-	raw, digest, err := newRefreshToken()
+	raw, digest, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +232,7 @@ func TestPostgresRefreshExpiryAndRollback(t *testing.T) {
 	if err := f.pool.QueryRow(f.ctx, "SELECT count(*) FROM auth_sessions WHERE id=$1::uuid", sessionID).Scan(&count); err != nil || count != 0 {
 		t.Fatal("expired session not pruned")
 	}
-	unknown, _, err := newRefreshToken()
+	unknown, _, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}

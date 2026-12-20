@@ -19,11 +19,13 @@ func NewPostgresSessionRepository(db *pgxpool.Pool) *PostgresSessionRepository {
 func (r *PostgresSessionRepository) FindActiveSession(ctx context.Context, identity SessionIdentity) (Principal, error) {
 	var principal Principal
 	err := r.db.QueryRow(ctx, `SELECT s.id::text,u.id::text,COALESCE(u.email,''),u.email_verified_at IS NOT NULL,
-        COALESCE(u.phone_number,''),u.phone_verified_at IS NOT NULL
+        COALESCE(u.phone_number,''),u.phone_verified_at IS NOT NULL,
+        COALESCE(i.provider,''),COALESCE(i.provider_email,''),COALESCE(i.email_verified,false)
         FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
+        LEFT JOIN auth_social_identities i ON i.user_id=u.id
         WHERE s.id=$1::uuid AND s.user_id=$2::uuid
           AND s.revoked_at IS NULL AND s.expires_at > statement_timestamp()
-          AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL)`, identity.SessionID, identity.UserID).Scan(&principal.SessionID, &principal.User.ID, &principal.User.Email, &principal.User.EmailVerified, &principal.User.PhoneNumber, &principal.User.PhoneVerified)
+          AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL OR i.user_id IS NOT NULL)`, identity.SessionID, identity.UserID).Scan(&principal.SessionID, &principal.User.ID, &principal.User.Email, &principal.User.EmailVerified, &principal.User.PhoneNumber, &principal.User.PhoneVerified, &principal.User.SocialProvider, &principal.User.SocialEmail, &principal.User.SocialEmailVerified)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Principal{}, ErrInactiveSession
 	}

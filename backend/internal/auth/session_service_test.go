@@ -33,7 +33,7 @@ func TestVerifySessionIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	opaque, _, err := newRefreshToken()
+	opaque, _, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}

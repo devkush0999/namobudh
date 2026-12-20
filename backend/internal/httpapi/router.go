@@ -27,6 +27,7 @@ type AuthServices struct {
 	Sessions      sessionService
 	PasswordReset passwordResetService
 	PhoneOTP      phoneOTPService
+	Social        socialService
 }
 
 func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) http.Handler {
@@ -52,6 +53,9 @@ func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) h
 	mux.Handle("POST /v1/auth/reset-password", newIPLimiter().protect(resetPassword(services.PasswordReset, logger)))
 	mux.Handle("POST /v1/auth/mobile/otp/request", newIPLimiter().protect(requestPhoneOTP(services.PhoneOTP, logger)))
 	mux.Handle("POST /v1/auth/mobile/otp/verify", newIPLimiter().protect(verifyPhoneOTP(services.PhoneOTP, logger)))
+	mux.Handle("POST /v1/auth/social/challenge", newIPLimiter().protect(socialChallenge(services.Social, logger)))
+	mux.Handle("POST /v1/auth/google", newIPLimiter().protect(socialSignIn(services.Social, "google", logger)))
+	mux.Handle("POST /v1/auth/apple", newIPLimiter().protect(socialSignIn(services.Social, "apple", logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
@@ -80,12 +84,15 @@ func register(service registrationService, logger *slog.Logger) http.HandlerFunc
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	return decodeJSONLimit(w, r, dst, 4096)
+}
+func decodeJSONLimit(w http.ResponseWriter, r *http.Request, dst any, limit int64) bool {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "application/json" {
 		failure(w, http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.")
 		return false
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	defer r.Body.Close()
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()

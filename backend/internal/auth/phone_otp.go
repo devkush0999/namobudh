@@ -101,7 +101,7 @@ func (s *PhoneOTPService) Verify(ctx context.Context, input VerifyPhoneInput) (S
 	var refresh string
 	var digest [32]byte
 	if matches {
-		refresh, digest, err = newRefreshToken()
+		refresh, digest, err = newOpaqueToken()
 		if err != nil {
 			return SessionResult{}, err
 		}

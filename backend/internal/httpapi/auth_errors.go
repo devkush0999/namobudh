@@ -27,6 +27,17 @@ func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 	case errors.Is(err, auth.ErrRefreshRateLimited), errors.Is(err, auth.ErrLoginRateLimited):
 		w.Header().Set("Retry-After", "300")
 		failure(w, 429, "RATE_LIMITED", "Too many attempts. Try again later.")
+	case errors.Is(err, auth.ErrInvalidSocialProvider):
+		failure(w, 422, "INVALID_SOCIAL_PROVIDER", "Choose Google or Apple.")
+	case errors.Is(err, auth.ErrInvalidSocialToken):
+		failure(w, 401, "INVALID_SOCIAL_TOKEN", "Provider credential is invalid or expired.")
+	case errors.Is(err, auth.ErrInvalidSocialChallenge):
+		failure(w, 401, "INVALID_SOCIAL_CHALLENGE", "Social sign-in challenge is invalid or expired.")
+	case errors.Is(err, auth.ErrSocialProviderUnavailable):
+		w.Header().Set("Retry-After", "5")
+		failure(w, 503, "SOCIAL_PROVIDER_UNAVAILABLE", "Social sign-in is temporarily unavailable.")
+	case errors.Is(err, auth.ErrAccountLinkRequired):
+		failure(w, 409, "ACCOUNT_LINK_REQUIRED", "Sign in to your existing account. Provider linking is required.")
 	case errors.Is(err, auth.ErrInvalidPhone):
 		failure(w, 422, "INVALID_PHONE_NUMBER", "Enter a valid Indian mobile number.")
 	case errors.Is(err, auth.ErrInvalidOTP):

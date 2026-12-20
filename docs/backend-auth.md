@@ -2,7 +2,7 @@
 
 ## Status
 
-20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, password recovery and Indian mobile-number OTP authentication are implemented and locally tested. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
+20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, password recovery and Indian mobile-number OTP authentication, and Google/Apple native ID-token sign-in are implemented and locally tested. MSG91 is the selected production SMS provider. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
 
 ## Architecture
 
@@ -556,7 +556,7 @@ The conditional UPDATE checks challenge ID, expiry, consumed status and failure 
 | internal/auth/phone_otp.go | Service normalizes phone numbers, derives a six-digit HMAC code, performs constant-time comparison and issues the common access JWT. The repository interface keeps the service independent of pgx. |
 | internal/auth/phone_otp_postgres.go | Repository uses parameterized SQL and pgx transactions. The atomic upsert controls resend; conditional UPDATE consumes or records failures; COMMIT and deferred ROLLBACK keep account and token records consistent. |
 | internal/auth/delivery.go | A background goroutine runs the shared challenge worker. The queue interface leases rows with FOR UPDATE SKIP LOCKED; the code generator and sender are injected function values. Context deadlines bound claim/send/ack work; the provider call happens outside the transaction. |
-| internal/sms/twilio.go | SMS transport calls Twilio's HTTPS REST API using Go's standard net/http client, Basic authentication and URL-encoded form. Provider acceptance is distinguished from delivery. No extra SDK dependency is required. |
+| internal/sms/msg91.go | SMS transport calls the MSG91 Flow API with a JSON payload, authkey header, approved template ID and OTP template variable. HTTP and application-level success are checked. No extra SDK dependency is required. |
 | internal/email/smtp.go | Local transport captures the SMS in a Mailpit message addressed to the phone's digits at sms.namobudh.local. It is a development transport and sends no real SMS. |
 | internal/auth/session_postgres.go and refresh_postgres.go | Shared session queries load either verified credential and use COALESCE for absent email/phone values; protected routes work for both sign-in methods. |
 | cmd/api/main.go | Composition root chooses the configured SMS sender and wires repositories, services, router and goroutine shutdown. |
@@ -564,17 +564,133 @@ The conditional UPDATE checks challenge ID, expiry, consumed status and failure 
 
 ### Delivery and workload
 
-SMS_DRIVER=mailpit is local capture mode and requires loopback SMTP configuration. Production SMS_DRIVER=twilio uses a configured Messaging Service SID; see [Twilio REST Messaging](https://www.twilio.com/docs/messaging/api/message-resource). The provider must be onboarded for the intended India route, approved sender and required DLT details/templates before live testing. See [Twilio India sender registration guidance](https://help.twilio.com/articles/21162166457755-Documents-Required-and-Instructions-to-Register-Your-Alphanumeric-Sender-ID-in-India).
+SMS_DRIVER=mailpit captures local SMS in loopback Mailpit. The selected production transport is SMS_DRIVER=msg91. Configure SMS_MSG91_AUTH_KEY, SMS_MSG91_TEMPLATE_ID and SMS_MSG91_OTP_VARIABLE matching the approved template. The sender converts +91 numbers to country-code digits, inserts the backend-derived code into the configured template variable, and requires HTTP 200 with type=success. The actual SMS template/sender must be approved for India delivery. Review [MSG91 Flow SMS](https://docs.msg91.com/sms/send-sms) and complete provider onboarding before sending real messages.
 
 SMS transmissions use a durable lease and are retried at most five times per request after lease expiry, while the OTP is usable. Delivery can be at least once when a provider accepts a message but a worker fails before acknowledgement. The sender uses a ten-second context/client timeout and does not log a phone number or OTP. The local/direct-IP request limiter allows five requests per minute per route. Database counters enforce the phone limits across replicas. Before public production launch, configure shared ingress anti-abuse controls, provider quota/spend limits and risk checks for sensitive account operations. SMS possession authentication has limitations such as SIM swap and number recycling; NIST classifies PSTN authentication as restricted. [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html).
 
 For a planning example, 50,000 active users reusing refresh sessions have far lower OTP volume than 50,000 simultaneous sign-ins. Measure new sign-ins per second, SMS queue age, provider throughput and cost, database pool wait and verification failures. The current worker is one bounded sender per API instance, with independent email and password-reset workers. API capacity and provider delivery capacity must be tested separately.
 
+## API 12 · Social sign-in challenge
+
+`POST /v1/auth/social/challenge` accepts the selected provider.
+
+```json
+{"provider":"google"}
+```
+
+Supported provider values are google and apple. The HTTP 201 response contains a cryptographically random 32-byte URL-safe nonce and five-minute lifetime.
+
+```json
+{"data":{"nonce":"<43-character random nonce>","expires_in":300}}
+```
+
+Pass this nonce to the provider authorization request exactly as supplied. The resulting signed ID token must contain that nonce. The database stores only the SHA-256 digest, selected provider, expiry and consumed marker. Challenges are single-use and cleaned after expiry. Configure actual GOOGLE_CLIENT_IDS and APPLE_CLIENT_IDS before using the corresponding endpoints. A provider with no allowed client IDs returns 503 SOCIAL_PROVIDER_UNAVAILABLE without disabling other authentication methods.
+
+## API 13 and 14 · Google and Apple sign-in
+
+- `POST /v1/auth/google`
+- `POST /v1/auth/apple`
+
+Send the provider ID token acquired by the native mobile authorization flow using the backend nonce.
+
+```json
+{"id_token":"<signed provider ID token>"}
+```
+
+The endpoint accepts a bounded JSON body of 16 KiB and a maximum 12 KiB token. Successful HTTP 200 returns the existing Auth session contract.
+
+```json
+{
+  "data": {
+    "access_token": "<Namo Budha access JWT>",
+    "refresh_token": "<Namo Budha refresh token>",
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_expires_in": 2592000,
+    "session_id": "00000000-0000-4000-8000-000000000002",
+    "user": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "email": "",
+      "email_verified": false,
+      "social_provider": "google",
+      "social_email": "owner@example.org",
+      "social_email_verified": true
+    }
+  }
+}
+```
+
+Provider email metadata is separate from the application's verified local email/password credential. Apple may omit email or provide a private relay address. Optional social-email fields are omitted when missing. Stable provider subject is the login identifier. The backend issues its own existing access/refresh session, and the provider token is never persisted.
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 201 | Social challenge issued |
+| 200 | Verified social sign-in succeeded |
+| 400 | INVALID_JSON |
+| 401 | INVALID_SOCIAL_TOKEN or INVALID_SOCIAL_CHALLENGE |
+| 409 | ACCOUNT_LINK_REQUIRED |
+| 413 | BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | INVALID_SOCIAL_PROVIDER |
+| 429 | RATE_LIMITED |
+| 503 | SOCIAL_PROVIDER_UNAVAILABLE, AUTH_BUSY or UNAVAILABLE |
+
+### JWT validation and public keys
+
+The verifier uses the existing audited golang-jwt package and Go's standard RSA and HTTPS libraries. The JWKS endpoint is fixed for each issuer; no token-supplied URL is fetched. RSA RS256 signature, key ID, approved audience, issuer, expiry, issued-at time, authorized party where present, subject and nonce are validated. Google accepts the documented accounts.google.com issuer forms. Apple uses https://appleid.apple.com and its published [RSA signing keys](https://appleid.apple.com/auth/keys). The verifier allows a 30-second clock skew. Provider key caches honor bounded Cache-Control lifetimes and synchronize concurrent refreshes; an unknown key can trigger a throttled refresh. Expired caches fail closed if keys cannot be retrieved. Review [Google backend token verification](https://developers.google.com/identity/sign-in/android/backend-auth) and [Apple user verification](https://developer.apple.com/documentation/signinwithapple/verifying-a-user).
+
+Use configured actual Google OAuth client IDs for the ID token audiences, including authorized native client IDs when applicable. Apple audience must match the configured App ID/Services ID. The native app must support passing the exact nonce in the authorization request, use the appropriate OAuth state and PKCE checks, and send the signed ID token over HTTPS. Native provider transport and live account onboarding remain to be tested. Web-based Apple authorization-code exchange and provider token revocation for account deletion are separate work; these endpoints implement native ID-token authentication.
+
+### Identity data and transactions
+
+Migration 000007 adds social_verified_at to auth_users, extends the verified identity constraint, adds auth_social_identities keyed by provider plus subject, and adds auth_social_challenges. Existing email/phone users are unchanged. A unique user_id on the social identity table supports one provider identity per account in this release.
+
+A signed provider email is never used to automatically log into an existing email or different provider identity. If a newly authenticated provider reports a verified email matching an existing local or social identity, the backend returns ACCOUNT_LINK_REQUIRED. Sign into the existing account first. The explicit linking API is upcoming; the current implementation neither merges identities nor replaces local recovery credentials based on provider metadata. Accounts with different or omitted email addresses may be distinct. The provider subject remains the authoritative social identifier.
+
+```mermaid
+sequenceDiagram
+    participant M as Expo
+    participant S as Social service
+    participant O as Google / Apple
+    participant P as PostgreSQL
+    M->>S: Request nonce for provider
+    S->>P: Save nonce hash and expiry
+    S-->>M: 201 challenge
+    M->>O: Native authorization with nonce
+    O-->>M: Signed ID token
+    M->>S: Send ID token
+    S->>O: Fetch public signing keys if cache expired
+    S->>S: Verify JWT, claims and nonce
+    S->>P: Begin transaction, consume nonce
+    S->>P: Advisory lock for provider subject
+    S->>P: Find or create provider identity and app session
+    S->>P: Commit
+    S-->>M: 200 app access and refresh credentials
+```
+
+The row update consumes the nonce once. A PostgreSQL transaction-scoped advisory lock serializes first sign-ins for the same provider subject, so independent nonces cannot create duplicate users for that identity. A verified-email conflict check is also serialized among new social sign-ins. Account creation, provider identity, app session and refresh digest commit together. If insertion fails, the challenge is rolled back. Subsequent sign-ins resolve to the same user ID even when Apple omits email, and the common protected identity, refresh and logout endpoints operate on social accounts.
+
+### Code walkthrough
+
+| File | Responsibility and concept |
+| --- | --- |
+| internal/httpapi/social.go | Decode request and use context timeout. The HTTP handler delegates the decision to the service. |
+| internal/auth/social.go | Issue random nonce, call the verifier interface, hash the nonce and delegate atomic sign-in, then issue the shared access JWT. |
+| internal/auth/social_tokens.go | JWT claim struct, allowed provider audiences, signature verification and normalized provider metadata. Verifies the received credential before SQL operations. |
+| internal/auth/social_keys.go | Public RSA key decoding and mutex/channel-protected per-provider JWKS cache. A single network fetch serves concurrent requests. |
+| internal/auth/social_postgres.go | Parameterized SQL, nonce single-use row update, advisory lock and transactional identity/session writes. |
+| migrations/000007_social_auth.up.sql | Identity uniqueness, nonce digest constraints and expiry index. |
+| internal/sms/msg91.go | MSG91 template-variable JSON request with API-key header, context/timeout, response status and provider result validation. The durable OTP queue and code verification are unchanged. |
+
+### Capacity
+
+Public key reuse avoids a provider HTTP round trip for every sign-in. The provider client uses short timeout and bounded response size. Social sign-in performs indexed subject/nonce lookups and transactional writes, with locks scoped to one subject and, only for initial verified-email conflict checks, the corresponding email. Unknown signing keys are refresh-throttled; the public Auth endpoints retain direct-peer IP limits. Monitor signing-key cache misses, provider errors, nonce cleanup, lock waits and sign-in latency under realistic traffic. Provider onboarding and live tokens are required to validate delivery and native platform compatibility.
+
 ## Postman collection
 
 Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry, forgot password, reset token validation, reset replay, all-device revocation and new-password login, mobile OTP request/verify, invalid code and replay, phone-based protected identity, refresh and logout. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
 
-Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. For Auth / Password recovery, sign in again, choose a different new_password and retrieve the reset token from Mailpit. The final login updates the local test password and saves the new session. For the Auth / Mobile OTP folder, select SMS_DRIVER=mailpit and use a test phone number, then copy the code into mobile_otp before step 03. The ten requests verify the entire phone session. Use a fresh address per email account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
+Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. For Auth / Password recovery, sign in again, choose a different new_password and retrieve the reset token from Mailpit. The final login updates the local test password and saves the new session. The Auth / Google sign-in and Auth / Apple sign-in folders require configured audiences and fresh provider ID tokens acquired using the backend nonce; replay and logout assertions follow the successful sign-in. For the Auth / Mobile OTP folder, select SMS_DRIVER=mailpit and use a test phone number, then copy the code into mobile_otp before step 03. The ten requests verify the entire phone session. Use a fresh address per email account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
 
 ## Capacity planning for 50,000 users
 
@@ -586,11 +702,11 @@ For production delivery, add TLS termination, deployment-managed secrets, a leas
 
 ## Verification and next steps
 
-Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Password recovery verification passed on 20 December 2026, including token expiry, purpose separation, resend cooldown, daily cap, lease retry, concurrent single-use reset, unchanged unrelated account, old-password rejection and all-device revocation. The running API executed all nine Postman recovery request bodies using a local test SMTP receiver across two API instances. All 34 Postman assertion scripts passed syntax checks. The dependency audit identified and addressed known Go standard-library and x/crypto advisories. See [dependency security and offline builds](backend-dependencies.md). Mobile OTP verification on 20 December 2026 passed migration 000006 with a pre-existing email user, phone normalization, concurrent wrong-attempt limiting, single-use verification, transactional rollback, delivery lease retry, phone-based session refresh/logout and the entire prior Auth suite. Ten mobile Postman requests passed through two actual local API instances with SMTP SMS capture. The Twilio adapter passed an isolated HTTP transport test. All 45 Postman scripts passed syntax checks. Dependency checks on macOS ARM64 and Linux ARM64 reported no known vulnerabilities. Real SMS provider delivery, Mailpit UI, real SMTP credentials, load testing and deployment remain to be verified.
+Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Password recovery verification passed on 20 December 2026, including token expiry, purpose separation, resend cooldown, daily cap, lease retry, concurrent single-use reset, unchanged unrelated account, old-password rejection and all-device revocation. The running API executed all nine Postman recovery request bodies using a local test SMTP receiver across two API instances. All 34 Postman assertion scripts passed syntax checks. The dependency audit identified and addressed known Go standard-library and x/crypto advisories. See [dependency security and offline builds](backend-dependencies.md). Mobile OTP verification on 20 December 2026 passed migration 000006 with a pre-existing email user, phone normalization, concurrent wrong-attempt limiting, single-use verification, transactional rollback, delivery lease retry, phone-based session refresh/logout and the entire prior Auth suite. Ten mobile Postman requests passed through two actual local API instances with SMTP SMS capture. The original SMS adapter passed an isolated HTTP transport test; the selected transport is now MSG91. All 45 Postman scripts passed syntax checks. Dependency checks on macOS ARM64 and Linux ARM64 reported no known vulnerabilities. Social and MSG91 verification on 20 December 2026 passed migration 000007 with existing email and phone users, signed Google/Apple test tokens, wrong issuer/audience/signature/algorithm checks, nonce replay, provider key rotation/cache concurrency, stable subject and email conflict, refresh/logout, transactional rollback and concurrent account creation. MSG91 isolated transport tests passed successful response and HTTP-200 application rejection. All 57 Postman scripts passed syntax checks. Actual Google/Apple native provider login, MSG91 account/template onboarding and real SMS delivery, Mailpit UI, real SMTP credentials, load testing and deployment remain to be verified.
 
 - Run `go test ./...` and `go vet ./...` from `backend/`.
 - Run `go test -race ./...` to verify shared state and concurrent operations.
-- Apply all six migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery, mobile OTP and concurrent throttling.
-- Continue with Google/Apple authentication in the order selected by the product owner.
+- Apply all seven migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery, mobile OTP, social sign-in and concurrent throttling.
+- Continue with authenticated identity linking and profile/API integration in the order selected by the product owner.
 
 [Backend setup](../backend/README.md)

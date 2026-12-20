@@ -36,7 +36,7 @@ func (s *RefreshService) Refresh(ctx context.Context, token string) (SessionResu
 	if err != nil {
 		return SessionResult{}, err
 	}
-	nextToken, nextDigest, err := newRefreshToken()
+	nextToken, nextDigest, err := newOpaqueToken()
 	if err != nil {
 		return SessionResult{}, err
 	}

@@ -79,7 +79,7 @@ func (s *LoginService) Login(ctx context.Context, input LoginInput) (SessionResu
 		return SessionResult{}, ErrInvalidCredentials
 	}
 
-	refresh, digest, err := newRefreshToken()
+	refresh, digest, err := newOpaqueToken()
 	if err != nil {
 		return SessionResult{}, err
 	}

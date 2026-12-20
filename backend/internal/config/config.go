@@ -3,22 +3,23 @@ package config
 import (
 	"bytes"
 	"encoding/base64"
-	"encoding/hex"
 	"fmt"
 	"net"
 	"net/mail"
 	"os"
 	"strconv"
+	"strings"
 )
 
 type Config struct {
-	Address, DatabaseURL                                                    string
-	DBMaxConns                                                              int32
-	HashConcurrency                                                         int
-	VerificationKey, AccessKey, ResetKey, PhoneOTPKey                       []byte
-	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword                       string
-	SMTPAllowInsecureLocal                                                  bool
-	SMSDriver, TwilioAccountSID, TwilioAuthToken, TwilioMessagingServiceSID string
+	Address, DatabaseURL                                       string
+	DBMaxConns                                                 int32
+	HashConcurrency                                            int
+	VerificationKey, AccessKey, ResetKey, PhoneOTPKey          []byte
+	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword          string
+	SMTPAllowInsecureLocal                                     bool
+	SMSDriver, MSG91AuthKey, MSG91TemplateID, MSG91OTPVariable string
+	GoogleClientIDs, AppleClientIDs                            []string
 }
 
 func Load() (Config, error) {
@@ -92,25 +93,40 @@ func Load() (Config, error) {
 		if ip == nil || !ip.IsLoopback() || !cfg.SMTPAllowInsecureLocal {
 			return cfg, fmt.Errorf("local SMS capture requires loopback Mailpit SMTP")
 		}
-	case "twilio":
-		cfg.TwilioAccountSID = os.Getenv("SMS_TWILIO_ACCOUNT_SID")
-		cfg.TwilioAuthToken = os.Getenv("SMS_TWILIO_AUTH_TOKEN")
-		cfg.TwilioMessagingServiceSID = os.Getenv("SMS_TWILIO_MESSAGING_SERVICE_SID")
-		if !validSID(cfg.TwilioAccountSID, "AC") || cfg.TwilioAuthToken == "" || !validSID(cfg.TwilioMessagingServiceSID, "MG") {
-			return cfg, fmt.Errorf("Twilio SMS credentials and messaging service SID are required")
+	case "msg91":
+		cfg.MSG91AuthKey = os.Getenv("SMS_MSG91_AUTH_KEY")
+		cfg.MSG91TemplateID = os.Getenv("SMS_MSG91_TEMPLATE_ID")
+		cfg.MSG91OTPVariable = os.Getenv("SMS_MSG91_OTP_VARIABLE")
+		if cfg.MSG91AuthKey == "" || cfg.MSG91TemplateID == "" || !validOTPVariable(cfg.MSG91OTPVariable) {
+			return cfg, fmt.Errorf("MSG91 auth key, approved template ID and OTP variable are required")
 		}
 	default:
-		return cfg, fmt.Errorf("SMS_DRIVER must be mailpit or twilio")
+		return cfg, fmt.Errorf("SMS_DRIVER must be mailpit or msg91")
 	}
+	cfg.GoogleClientIDs = clientIDs(os.Getenv("GOOGLE_CLIENT_IDS"))
+	cfg.AppleClientIDs = clientIDs(os.Getenv("APPLE_CLIENT_IDS"))
 	return cfg, nil
 }
 
-func validSID(value, prefix string) bool {
-	if len(value) != 34 || value[:2] != prefix {
+func validOTPVariable(value string) bool {
+	if value == "" || len(value) > 64 || strings.EqualFold(value, "mobiles") {
 		return false
 	}
-	_, err := hex.DecodeString(value[2:])
-	return err == nil
+	for _, r := range value {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+func clientIDs(raw string) []string {
+	var ids []string
+	for _, id := range strings.Split(raw, ",") {
+		if trimmed := strings.TrimSpace(id); trimmed != "" {
+			ids = append(ids, trimmed)
+		}
+	}
+	return ids
 }
 
 func integer(name string, fallback, min, max int) (int, error) {

@@ -123,7 +123,7 @@ func TestPostgresPasswordResetAndSessionRevocation(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = f.pool.Exec(f.ctx, "DELETE FROM auth_users WHERE id=$1::uuid", otherID) })
-	_, otherDigest, err := newRefreshToken()
+	_, otherDigest, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +227,7 @@ func TestPostgresResetExpiryThrottleAndConcurrentUse(t *testing.T) {
 		t.Fatal("existing session was not revoked")
 	}
 	// A database session insert holding the old password hash can no longer succeed.
-	_, digest, err := newRefreshToken()
+	_, digest, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,7 +262,7 @@ func TestPostgresConcurrentResetAndOldCredentialLogin(t *testing.T) {
 	if err := f.pool.QueryRow(f.ctx, "SELECT challenge_id::text FROM auth_password_resets WHERE user_id=$1::uuid", f.credential.UserID).Scan(&challenge); err != nil {
 		t.Fatal(err)
 	}
-	_, digest, err := newRefreshToken()
+	_, digest, err := newOpaqueToken()
 	if err != nil {
 		t.Fatal(err)
 	}

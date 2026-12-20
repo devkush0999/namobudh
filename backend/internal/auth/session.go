@@ -7,11 +7,14 @@ import (
 )
 
 type SessionUser struct {
-	ID            string `json:"id"`
-	Email         string `json:"email"`
-	EmailVerified bool   `json:"email_verified"`
-	PhoneNumber   string `json:"phone_number,omitempty"`
-	PhoneVerified bool   `json:"phone_verified,omitempty"`
+	ID                  string `json:"id"`
+	Email               string `json:"email"`
+	EmailVerified       bool   `json:"email_verified"`
+	PhoneNumber         string `json:"phone_number,omitempty"`
+	PhoneVerified       bool   `json:"phone_verified,omitempty"`
+	SocialProvider      string `json:"social_provider,omitempty"`
+	SocialEmail         string `json:"social_email,omitempty"`
+	SocialEmailVerified bool   `json:"social_email_verified,omitempty"`
 }
 
 type SessionResult struct {
@@ -25,7 +28,7 @@ type SessionResult struct {
 }
 
 // The database holds the SHA-256 digest of the randomly generated bearer token.
-func newRefreshToken() (string, [32]byte, error) {
+func newOpaqueToken() (string, [32]byte, error) {
 	var raw [32]byte
 	if _, err := rand.Read(raw[:]); err != nil {
 		return "", [32]byte{}, err
