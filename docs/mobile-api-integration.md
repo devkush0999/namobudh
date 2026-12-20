@@ -60,3 +60,5 @@ Run `npm run check`, `npm run build:test` and `npm test` from frontend with Chro
 ## Pull request checks
 
 The [Expo workflow](../.github/workflows/expo-check.yml) runs on frontend pull requests or manual dispatch with read-only repository permission. It uses a locked npm install, TypeScript checks, three platform exports, the simulated connected suite and the original bilingual preview. Its /v1 base URL is for local browser interception. It does not distribute native bundles or use production credentials. Run device and provider checks separately.
+
+Verified EAS project `@devkush99/namo-budh` uses the slug `namo-budh`. Keep the owner and project ID in app.json aligned with EAS. The iOS bundle and Android package IDs stay unchanged.
