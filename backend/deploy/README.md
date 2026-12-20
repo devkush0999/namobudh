@@ -1,0 +1,16 @@
+# Oracle Linux release package
+
+Build on a trusted clean checkout with the pinned Go toolchain, Docker, PostgreSQL 18 client tools and a current CA bundle. The runtime image contains only the compiled server and public trust roots. No project env file is in the build context.
+
+1. Run scripts/check-backend.sh against an isolated migrated test database. Pull requests can run the read-only GitHub workflow. Tests make destructive changes to synthetic accounts and product switches.
+2. From backend use TARGETARCH=arm64 scripts/build-image.sh for Ampere or TARGETARCH=amd64 for x86. The final offline version check requires native CPU support or configured emulation. The default tag contains the commit and architecture. Move the verified image to a private registry or use docker save and docker load on the intended host. Record its digest.
+3. Use a dedicated managed PostgreSQL 18 instance or a separately secured PostgreSQL host. Restrict the network to the API and trusted operators. Use sslmode=verify-full with the correct hostname and trusted CA. The runtime user must not own the schema. Apply pending migrations once in order with a distinct migration role, after testing the backup.
+4. Put runtime settings in a root-owned 0600 file outside the repository. Use independent random auth secrets, real SMTP credentials, SMS_DRIVER=msg91 and SMTP_ALLOW_INSECURE_LOCAL=false. Keep push off until credentials and opt-in are tested. Set API_ENV_FILE to the absolute path and API_IMAGE to the approved image reference. Container localhost cannot reach a host database.
+5. Run docker compose -f deploy/compose.yaml config --quiet and docker compose -f deploy/compose.yaml up -d. Check curl -fsS http://127.0.0.1:8082/health/ready. Expose only 443 and the required ACME challenge port. Keep 8082 and PostgreSQL private. Configure the host Caddy service with API_DOMAIN and the provided Caddyfile after DNS ownership verification. Set ingress quotas and trusted client addressing before public access. The built-in auth limiter currently sees the direct peer address, which may be shared behind a reverse proxy.
+6. Test TLS, login, protected admin reads, session revocation and a full approval flow with staging accounts. Confirm alerts on errors, DB saturation, latency, exhausted deliveries and failed backups. Promote only after the independent review. The workflow neither pushes images nor deploys a host.
+
+## Backup and recovery
+
+Set PGHOST, PGPORT, PGUSER, PGDATABASE and an operator-only PGPASSFILE. Keep BACKUP_DIR on encrypted storage outside the checkout. Schedule scripts/backup.sh using the site's scheduler. Copy successful .dump files to encrypted off-host storage with a reviewed retention period. Verify with scripts/restore-drill.sh /path/to/backup.dump pointed at a separate test cluster. This creates a uniquely named database and prints selected counts. The operator owns cleanup of restored data. Confirm matching counts, application reads, privileges and extensions before recovery.
+
+For rollback, stop new writes, pin API_IMAGE to the previous verified digest and restart only if the latest schema remains compatible. Otherwise restore into an isolated cluster, reconcile newer writes and validate before moving traffic. Do not apply a destructive reset to production.

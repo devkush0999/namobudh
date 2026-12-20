@@ -1,0 +1,18 @@
+services:
+  api:
+    image: ${API_IMAGE:?Set a verified immutable image tag}
+    env_file:
+      - ${API_ENV_FILE:?Set the absolute runtime env file path}
+    environment:
+      HTTP_ADDR: "0.0.0.0:8082"
+    ports:
+      - "127.0.0.1:8082:8082"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 25s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"

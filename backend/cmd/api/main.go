@@ -20,7 +20,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+var version = "development"
+
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		println(version)
+		return
+	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(logger); err != nil {
 		logger.Error("api stopped", "reason", err.Error())
