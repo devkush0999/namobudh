@@ -106,3 +106,7 @@ The HTTP suite covered 79.4% of statements in internal/product. A local PostgreS
 ## Schema map
 
 [Feature diagrams and column dictionary](backend-erd.md) · [Interactive explorer](backend-erd.html). Run node scripts/schema-map.mjs inside backend with PGHOST, PGPORT and PGDATABASE pointing to the migrated disposable database. Commit both generated files with every schema change.
+
+## 24 · Admin foundation
+
+[Admin API and bootstrap](admin-api.md) extends existing staff permissions. Admin changes are server-authorized and audited. The panel UI is deferred. See the regenerated ERD for account state and admin audit references.

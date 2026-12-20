@@ -15,12 +15,13 @@ import (
 )
 
 type Store struct{ Pool *pgxpool.Pool }
-type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch, Month, Entry string }
+type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch, Month, Entry, Session, Scope string }
 type Result = json.RawMessage
 type Action[T any] func(context.Context, pgx.Tx, Request, T) (Result, error)
 type Empty struct{}
 
 var (
+	Recent     = errors.New("recent sign-in required")
 	Limited    = errors.New("write quota reached")
 	Invalid    = errors.New("invalid input")
 	Conflict   = errors.New("state conflict")
@@ -54,6 +55,11 @@ func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (R
 	}
 	var out Result
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if r.Scope != "" {
+			if err := authorizeAdmin(ctx, tx, r, create); err != nil {
+				return err
+			}
+		}
 		if r.Switch != "" {
 			var enabled bool
 			if err := tx.QueryRow(ctx, "select enabled from product_switches where action=$1", r.Switch).Scan(&enabled); err != nil {

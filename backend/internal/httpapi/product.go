@@ -18,6 +18,7 @@ type productAPI struct {
 }
 
 func (a productAPI) routes() {
+	a.adminRoutes()
 	bind(a, "POST /v1/editorial/{id}/discard", product.DiscardDraft)
 	bind(a, "GET /v1/villages/{id}/calendar", product.Calendar)
 	bind(a, "PUT /v1/family/open", product.OpenUnlisted)
@@ -123,6 +124,9 @@ func (a productAPI) routes() {
 }
 
 func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
+	bindScoped(a, pattern, "", fn)
+}
+func bindScoped[T any](a productAPI, pattern, scope string, fn product.Action[T]) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, ok := AuthenticatedPrincipal(r.Context())
 		if !ok {
@@ -138,7 +142,7 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 			return
 		}
 		q := r.URL.Query()
-		req := product.Request{Actor: p.User.ID, Month: q.Get("month"), Entry: q.Get("entry"), ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
+		req := product.Request{Actor: p.User.ID, Session: p.SessionID, Scope: scope, Month: q.Get("month"), Entry: q.Get("entry"), ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
 		switch pattern {
 		case "POST /v1/events", "POST /v1/listings", "POST /v1/listings/{id}/photos", "POST /v1/listings/{id}/services", "POST /v1/circles/{id}/threads", "POST /v1/threads/{id}/replies", "POST /v1/submissions/{id}/changes":
 			req.Switch = "posting"
@@ -160,6 +164,8 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 			failure(w, 422, "INVALID_INPUT", "Check fields and idempotency key.")
 		case errors.Is(err, product.Hidden):
 			failure(w, 404, "UNAVAILABLE", "Record unavailable.")
+		case errors.Is(err, product.Recent):
+			failure(w, 403, "RECENT_SIGN_IN_REQUIRED", "Sign in again to make changes.")
 		case errors.Is(err, product.Forbidden):
 			failure(w, 403, "FORBIDDEN", "Permission required.")
 		case errors.Is(err, product.Conflict):

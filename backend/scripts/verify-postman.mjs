@@ -22,7 +22,7 @@ function check(node) {
   for (const child of node.item ?? []) check(child);
 }
 check(collection);
-const source = load('internal/httpapi/router.go')+load('internal/httpapi/product.go');
+const source = load('internal/httpapi/router.go')+load('internal/httpapi/product.go')+load('internal/httpapi/admin.go');
 const routes = new Set(Array.from(source.matchAll(/"((?:GET|POST|PUT|DELETE|PATCH) \/[^"]+)"/g),m=>m[1]));
 for (const route of routes) assert(templates.has(route),'Missing request '+route);
 for (const route of templates) assert(routes.has(route),'Unknown route '+route);
