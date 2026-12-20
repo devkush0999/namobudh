@@ -18,6 +18,8 @@ type productAPI struct {
 }
 
 func (a productAPI) routes() {
+	bind(a, "GET /v1/villages/{id}/calendar", product.Calendar)
+	bind(a, "PUT /v1/family/open", product.OpenUnlisted)
 	bind(a, "POST /v1/listings/{id}/photos", product.UploadPhoto)
 	bind(a, "GET /v1/listings/{id}/photos", product.Photos)
 	bind(a, "GET /v1/villages/{id}/photos", product.PhotoQueue)
@@ -135,7 +137,7 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 			return
 		}
 		q := r.URL.Query()
-		req := product.Request{Actor: p.User.ID, ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
+		req := product.Request{Actor: p.User.ID, Month: q.Get("month"), Entry: q.Get("entry"), ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
 		switch pattern {
 		case "POST /v1/events", "POST /v1/listings", "POST /v1/listings/{id}/photos", "POST /v1/listings/{id}/services", "POST /v1/circles/{id}/threads", "POST /v1/threads/{id}/replies", "POST /v1/submissions/{id}/changes":
 			req.Switch = "posting"

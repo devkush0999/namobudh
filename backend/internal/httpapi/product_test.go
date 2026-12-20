@@ -554,3 +554,38 @@ func TestProductSessionRevocation(t *testing.T) {
 	f.call(t, 0, "GET notifications", "", 401)
 	f.call(t, 0, "POST support", `{"body":"denied"}`, 401)
 }
+
+func TestCalendarAndVisibility(t *testing.T) {
+	f := setupProduct(t)
+	c, _ := f.centre(t, "venue")
+	f.join(t, 1)
+	date := time.Now().AddDate(0, 1, 0).In(time.FixedZone("IST", 19800))
+	body := fmt.Sprintf(`{"title":"Family","audience":"unlisted","reference":"private booking","starts_at":"%s"}`, date.Format(time.RFC3339))
+	path := "POST centres/" + c + "/family"
+	f.call(t, 1, path, body, 422)
+	id := idOf(t, f.call(t, 1, path, strings.Replace(body, "{", `{"accept_forwarding":true,`, 1), 200))
+	base := "family/" + id
+	f.call(t, 0, "POST "+base+"/verify", `{"decision":"approved","expected_version":1}`, 200)
+	var result struct{ Data struct{ Token string } }
+	if json.Unmarshal([]byte(f.call(t, 1, "PUT "+base+"/link", `{"expected_version":2}`, 200)), &result) != nil {
+		t.Fatal("token")
+	}
+	token := `{"token":"` + result.Data.Token + `"}`
+	if strings.Contains(f.call(t, 2, "PUT family/open", token, 200), "private booking") {
+		t.Fatal("booking leaked")
+	}
+	f.call(t, 2, "POST family/request", token, 404)
+	f.call(t, 1, "DELETE "+base+"/link", "", 200)
+	f.call(t, 2, "PUT family/open", token, 404)
+	body = fmt.Sprintf(`{"village_id":"%s","title":"Public","description":"Reading","venue":"Hall","entry":"open","starts_at":"%s","ends_at":"%s"}`, f.village, date.Format(time.RFC3339), date.Add(time.Hour).Format(time.RFC3339))
+	public := idOf(t, f.call(t, 1, "POST events", body, 200))
+	f.approve(t, public)
+	calendar := "GET villages/" + f.village + "/calendar?month=" + date.Format("2006-01") + "&entry=open"
+	page := f.call(t, 2, calendar, "", 200)
+	if !strings.Contains(page, public) || strings.Contains(page, "Family") {
+		t.Fatal("calendar visibility")
+	}
+	if strings.Contains(f.call(t, 2, calendar+"&after="+public, "", 200), public) {
+		t.Fatal("duplicate calendar page")
+	}
+}

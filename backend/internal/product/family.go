@@ -12,13 +12,17 @@ import (
 )
 
 type FamilyInput struct {
-	Title     string    `json:"title"`
-	Start     time.Time `json:"starts_at"`
-	Reference string    `json:"reference"`
-	Audience  string    `json:"audience"`
+	Forwardable bool      `json:"accept_forwarding"`
+	Title       string    `json:"title"`
+	Start       time.Time `json:"starts_at"`
+	Reference   string    `json:"reference"`
+	Audience    string    `json:"audience"`
 }
 
 func FamilyRequest(ctx context.Context, tx pgx.Tx, r Request, in FamilyInput) (Result, error) {
+	if in.Audience == "unlisted" && !in.Forwardable {
+		return nil, Invalid
+	}
 	if !valid(in.Title, 120) || !valid(in.Reference, 100) || !in.Start.After(time.Now()) {
 		return nil, Invalid
 	}
@@ -48,7 +52,7 @@ func Rotate(ctx context.Context, tx pgx.Tx, r Request, in Revision) (Result, err
 	rand.Read(secret[:])
 	digest := sha256.Sum256(secret[:])
 	var version int
-	err := tx.QueryRow(ctx, `update family_programmes set link_digest=$3,version=version+1 where host=$1 and id=$2 and version=$4 and status='approved' and audience='private' and starts_at>now() returning version`, r.Actor, r.ID, digest[:], in.Version).Scan(&version)
+	err := tx.QueryRow(ctx, `update family_programmes set link_digest=$3,version=version+1 where host=$1 and id=$2 and version=$4 and status='approved' and audience in ('private','unlisted') and starts_at>now() returning version`, r.Actor, r.ID, digest[:], in.Version).Scan(&version)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +73,7 @@ func RequestGuest(ctx context.Context, tx pgx.Tx, r Request, in Invite) (Result,
 		return nil, Hidden
 	}
 	digest := sha256.Sum256(raw)
-	return one(ctx, tx, `with p as (select id from family_programmes where link_digest=$2 and status='approved' and starts_at>now() and host<>$1 and not blocked(host,$1) for share)
+	return one(ctx, tx, `with p as (select id from family_programmes where link_digest=$2 and audience='private' and status='approved' and starts_at>now() and host<>$1 and not blocked(host,$1) for share)
  insert into family_guests(programme,guest) select id,$1 from p on conflict(programme,guest) do update set guest=excluded.guest where family_guests.status<>'revoked' returning json_build_object('requested',true)`, r.Actor, digest[:])
 }
 
@@ -86,4 +90,15 @@ func DecideGuest(ctx context.Context, tx pgx.Tx, r Request, in MemberDecision) (
 
 func CancelFamily(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `update family_programmes set status='cancelled',link_digest=null,version=version+1 where id=$2 and host=$1 returning json_build_object('ok',true)`, r.Actor, r.ID)
+}
+
+// OpenUnlisted checks the current secret on every read. No guest record or receipt persists it.
+func OpenUnlisted(ctx context.Context, tx pgx.Tx, r Request, in Invite) (Result, error) {
+	raw, err := hex.DecodeString(in.Token)
+	if err != nil || len(raw) != 32 {
+		return nil, Hidden
+	}
+	digest := sha256.Sum256(raw)
+	return one(ctx, tx, `select json_build_object('title',title,'centre_id',centre_id,'starts_at',starts_at)
+ from family_programmes where link_digest=$2 and status='approved' and audience='unlisted' and starts_at>now() and not blocked(host,$1)`, r.Actor, digest[:])
 }

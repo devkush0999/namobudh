@@ -85,8 +85,12 @@ The product suite now exercises real active and revoked sessions. TestConcurrent
 
 ### Release boundary
 
-The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Forwardable unlisted events, arbitrary private links and external push delivery are outside the implemented pilot paths.
+The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Unlisted family access is covered in 22. External push delivery remains outside the pilot.
 
 ### Local verification record
 
 All 21 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 178 requests, 179 parsed scripts and 122 unique routes including health. No production database, SMS or email provider was used.
+
+## 22 · Calendar and unlisted gates
+
+Use YYYY-MM in Indian time for the calendar. Entry is optional. Use the final event ID as after for chronological paging. Notifications and threads now page newest first. Family requests with audience unlisted require accept_forwarding=true. Warn the host that every signed-in holder can open the link. The mobile client sends the token in a PUT body, never a URL. This stateless lookup returns the title, centre and start only. It has no durable receipt. Private tokens follow the separate approval path. TestCalendarAndVisibility verifies consent, separation from public discovery, paging and revocation.

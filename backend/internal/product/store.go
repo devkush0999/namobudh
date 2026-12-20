@@ -15,7 +15,7 @@ import (
 )
 
 type Store struct{ Pool *pgxpool.Pool }
-type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch string }
+type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch, Month, Entry string }
 type Result = json.RawMessage
 type Action[T any] func(context.Context, pgx.Tx, Request, T) (Result, error)
 type Empty struct{}

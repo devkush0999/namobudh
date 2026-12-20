@@ -52,7 +52,7 @@ func Resolve(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, er
 }
 
 func Notices(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at,summary_count from notifications where recipient=$1 and id>`+after+` and (actor is null or not blocked($1,actor)) order by id`, r.Actor, r.Before)
+	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at,summary_count from notifications where recipient=$1 and (nullif($2,'') is null or (created_at,id)<(select created_at,id from notifications where recipient=$1 and id=nullif($2,'')::uuid)) and (actor is null or not blocked($1,actor)) order by created_at desc,id desc`, r.Actor, r.Before)
 }
 
 func MarkRead(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {

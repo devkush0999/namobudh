@@ -97,3 +97,19 @@ func RSVP(join bool) Action[Empty] {
 		return EventDetail(ctx, tx, r, Empty{})
 	}
 }
+
+// Calendar uses Indian calendar boundaries, independently of the database timezone.
+func Calendar(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
+	month, err := time.ParseInLocation("2006-01", r.Month, time.FixedZone("IST", 19800))
+	if err != nil || month.Year() < 1900 || month.Year() > 9998 {
+		return nil, Invalid
+	}
+	switch r.Entry {
+	case "", "open", "registration", "restricted", "unknown":
+	default:
+		return nil, Invalid
+	}
+	return list(ctx, tx, eventQuery+` and s.village_id=$3 and e.starts_at>=$4 and e.starts_at<$5 and ($6='' or e.entry=$6)
+ and (nullif($2,'') is null or (e.starts_at,e.id)>(select starts_at,id from events where id=nullif($2,'')::uuid))
+ order by e.starts_at,e.id`, r.Actor, r.Before, r.ID, month, month.AddDate(0, 1, 0), r.Entry)
+}
