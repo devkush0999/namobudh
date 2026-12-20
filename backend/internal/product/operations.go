@@ -2,8 +2,9 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Preferences struct {
@@ -17,15 +18,18 @@ func SavePreferences(ctx context.Context, tx pgx.Tx, r Request, in Preferences) 
 	}
 	return ack(ctx, tx, `insert into notification_settings values($1,$2,$3) on conflict(user_id) do update set mute=$2,weekly=$3`, r.Actor, in.Mute, in.Weekly)
 }
+
 func Settings(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `select coalesce((select json_build_object('mute',mute,'weekly',weekly) from notification_settings where user_id=$1),'{"mute":false,"weekly":false}'::json)`, r.Actor)
 }
+
 func Ticket(ctx context.Context, tx pgx.Tx, r Request, in Reply) (Result, error) {
 	if !valid(in.Body, 1200) {
 		return nil, Invalid
 	}
 	return one(ctx, tx, "insert into support_tickets(owner,question) values($1,$2) returning json_build_object('id',id)", r.Actor, in.Body)
 }
+
 func Tickets(staff bool) Action[Empty] {
 	return func(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 		filter := "owner=$1"
@@ -35,6 +39,7 @@ func Tickets(staff bool) Action[Empty] {
 		return list(ctx, tx, "select id,question,created_at,response,answered_at from support_tickets where "+filter+" and id>"+after+" order by id", r.Actor, r.Before)
 	}
 }
+
 func Answer(ctx context.Context, tx pgx.Tx, r Request, in Reply) (Result, error) {
 	if !valid(in.Body, 1600) {
 		return nil, Invalid
@@ -75,9 +80,11 @@ func ManageModerator(ctx context.Context, tx pgx.Tx, r Request, in GrantInput) (
 	}
 	return ack(ctx, tx, "insert into staff_audit(village_id,actor,resource,decision) values($1,$2,$3,$4)", r.ID, r.Actor, in.User, action)
 }
+
 func Moderators(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, "select user_id id,expires_at from village_moderators where staff($1,'access') and user_id>"+after+" and village_id=$3 order by user_id", r.Actor, r.Before, r.ID)
 }
+
 func Overview(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `select json_build_object(
  'members',(select count(*) from village_members where village_id=$2),

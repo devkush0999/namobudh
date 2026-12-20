@@ -3,8 +3,9 @@ package product
 import (
 	"context"
 	"encoding/json"
-	"github.com/jackc/pgx/v5"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Change struct {
@@ -23,6 +24,7 @@ type Change struct {
 func CentreEvents(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, eventQuery+" and e.id>"+after+" and e.centre_id=$3 order by e.id", r.Actor, r.Before, r.ID)
 }
+
 func Propose(ctx context.Context, tx pgx.Tx, r Request, in Change) (Result, error) {
 	if !valid(in.Body, 2000) || in.Version < 1 {
 		return nil, Invalid
@@ -54,10 +56,12 @@ func Propose(ctx context.Context, tx pgx.Tx, r Request, in Change) (Result, erro
 	return one(ctx, tx, `insert into proposed_changes(target,proposer,base_version,before_data,proposal)
  select id,$2,version,to_jsonb(s),$3 from review_details s where id=$1 returning json_build_object('id',id)`, r.ID, r.Actor, in)
 }
+
 func Changes(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select c.id,c.target,c.base_version,c.before_data,c.proposal from proposed_changes c join submissions s on s.id=c.target
  where moderates($1,s.village_id) and proposer<>$1 and author<>$1 and c.id>`+after+` and s.village_id=$3 and decision is null and state='published' and version=base_version order by c.id`, r.Actor, r.Before, r.ID)
 }
+
 func DecideChange(ctx context.Context, tx pgx.Tx, r Request, d Decision) (Result, error) {
 	if d.Decision != "approve" && d.Decision != "reject" {
 		return nil, Invalid

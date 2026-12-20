@@ -2,6 +2,7 @@ package product
 
 import (
 	"context"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -18,12 +19,15 @@ func Report(ctx context.Context, tx pgx.Tx, r Request, in ReportInput) (Result, 
  select id,$1,$3 from submissions where id=$2 and state='published' and author<>$1 and (circle_id is null or in_circle($1,circle_id))
  returning json_build_object('id',id)`, r.Actor, in.Submission, in.Reason)
 }
+
 func MyReports(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select id,submission,decision,created_at,decided_at from reports where reporter=$1 and id>`+after+" order by id", r.Actor, r.Before)
 }
+
 func ReportQueue(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select r.id,r.reason,r.submission,s.kind,s.body,s.version,s.event,s.service,s.listing from reports r join review_details s on r.submission=s.id where moderates($1,s.village_id) and s.author<>$1 and r.reporter<>$1 and r.id>`+after+` and s.village_id=$3 and r.decision is null order by r.id`, r.Actor, r.Before, r.ID)
 }
+
 func Resolve(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, error) {
 	if in.Version < 1 || in.Decision != "remove" && in.Decision != "dismiss" {
 		return nil, Invalid
@@ -46,18 +50,23 @@ func Resolve(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, er
 	return ack(ctx, tx, `with done as (update reports set decision=$3,reviewer=$2,decided_at=now() where id=$1 returning reporter,id)
  insert into notifications(recipient,kind,resource_id,version) select reporter,'report_resolved',id,1 from done`, r.ID, r.Actor, in.Decision)
 }
+
 func Notices(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at,summary_count from notifications where recipient=$1 and id>`+after+` and (actor is null or not blocked($1,actor)) order by id`, r.Actor, r.Before)
 }
+
 func MarkRead(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `update notifications set read_at=coalesce(read_at,now()) where recipient=$1 and id=$2 returning json_build_object('read',true)`, r.Actor, r.ID)
 }
+
 func MarkAll(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return ack(ctx, tx, "update notifications set read_at=now() where recipient=$1 and read_at is null", r.Actor)
 }
+
 func Like(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `insert into thread_likes select id,$1 from submissions where id=$2 and in_circle($1,circle_id) and state='published' and not blocked($1,author) on conflict(submission,user_id) do update set user_id=excluded.user_id returning json_build_object('liked',true)`, r.Actor, r.ID)
 }
+
 func Unlike(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return ack(ctx, tx, "delete from thread_likes where submission=$1 and user_id=$2", r.ID, r.Actor)
 }

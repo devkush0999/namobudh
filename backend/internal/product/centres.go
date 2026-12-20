@@ -2,8 +2,9 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Centre struct {
@@ -18,9 +19,11 @@ func Suggest(ctx context.Context, tx pgx.Tx, r Request, in Centre) (Result, erro
 	}
 	return one(ctx, tx, `insert into centres(village_id,suggested_by,name,locality,landmark) select $1,$2,$3,$4,$5 where member_of($2,$1) returning json_build_object('id',id)`, r.ID, r.Actor, in.Name, in.Locality, in.Landmark)
 }
+
 func Centres(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select c.id,name,locality,landmark,alerts from centres c left join follows f on f.centre_id=c.id and f.user_id=$1 where c.id>`+after+` and c.village_id=$3 and status='approved' and strpos(lower(name||' '||locality),lower($4))>0 order by c.id`, r.Actor, r.Before, r.ID, r.Search)
 }
+
 func CentreInfo(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `select json_build_object('id',id,'name',name,'village_id',village_id,'locality',locality,'landmark',landmark,'can_publish',has_grant($1,id,'publish'),'can_verify',has_grant($1,id,'venue')) from centres where id=$2 and status='approved'`, r.Actor, r.ID)
 }
@@ -32,9 +35,11 @@ type FollowInput struct {
 func Follow(ctx context.Context, tx pgx.Tx, r Request, in FollowInput) (Result, error) {
 	return one(ctx, tx, `insert into follows select $1,id,$3 from centres where id=$2 and status='approved' on conflict(user_id,centre_id) do update set alerts=$3 returning json_build_object('alerts',alerts)`, r.Actor, r.ID, in.Alerts)
 }
+
 func Unfollow(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return ack(ctx, tx, "delete from follows where user_id=$1 and centre_id=$2", r.Actor, r.ID)
 }
+
 func Following(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, "select c.id,name,locality,alerts from centres c join follows f on f.centre_id=c.id where user_id=$1 and c.id>"+after+" order by c.id", r.Actor, r.Before)
 }
@@ -55,12 +60,15 @@ func Claim(ctx context.Context, tx pgx.Tx, r Request, in ClaimInput) (Result, er
 	}
 	return one(ctx, tx, `insert into centre_claims(centre_id,applicant,proof,scope,expires_at) select id,$1,$3,$4,$5 from centres where id=$2 and status='approved' and member_of($1,village_id) returning json_build_object('id',id)`, r.Actor, r.ID, in.Proof, in.Scope, in.Expires)
 }
+
 func CentreQueue(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, "select id,name,locality,landmark from centres where moderates($1,village_id) and suggested_by<>$1 and id>"+after+" and village_id=$3 and status='pending' order by id", r.Actor, r.Before, r.ID)
 }
+
 func Claims(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select g.* from centre_claims g join centres c on g.centre_id=c.id where moderates($1,c.village_id) and applicant<>$1 and g.id>`+after+` and c.village_id=$3 and g.status in ('pending','approved') order by g.id`, r.Actor, r.Before, r.ID)
 }
+
 func Audit(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select id,actor,resource,decision,created_at from staff_audit where moderates($1,village_id) and id>`+after+" and village_id=$3 order by id", r.Actor, r.Before, r.ID)
 }

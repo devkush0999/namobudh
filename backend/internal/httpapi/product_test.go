@@ -5,9 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/devkush0999/namobudh/backend/internal/auth"
-	"github.com/devkush0999/namobudh/backend/internal/product"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"image"
 	"image/jpeg"
 	"log/slog"
@@ -17,6 +14,10 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/devkush0999/namobudh/backend/internal/auth"
+	"github.com/devkush0999/namobudh/backend/internal/product"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type fixture struct {
@@ -39,7 +40,7 @@ func setupProduct(t *testing.T) *fixture {
 	}
 	t.Cleanup(pool.Close)
 	access := auth.NewAccessTokens(bytes.Repeat([]byte{4}, 32))
-	f := &fixture{pool: pool, handler: NewRouter(AuthServices{Sessions: auth.NewSessionService(&productSessions{}, access), Product: &product.Store{Pool: pool}}, pool.Ping, slog.Default())}
+	f := &fixture{pool: pool, handler: NewRouter(AuthServices{Sessions: auth.NewSessionService(auth.NewPostgresSessionRepository(pool), access), Product: &product.Store{Pool: pool}}, pool.Ping, slog.Default())}
 	err = pool.QueryRow(ctx, "insert into villages(district,name,state,code) values('Test','गाव','MH',gen_random_uuid()::text) returning id").Scan(&f.village)
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +50,12 @@ func setupProduct(t *testing.T) *fixture {
 		if err != nil {
 			t.Fatal(err)
 		}
-		f.tokens[i], err = access.Issue(f.users[i], f.village, time.Now())
+		var session string
+		err = pool.QueryRow(ctx, "insert into auth_sessions(user_id,expires_at) values($1,now()+interval '1 hour') returning id", f.users[i]).Scan(&session)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.tokens[i], err = access.Issue(f.users[i], session, time.Now())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -58,18 +64,13 @@ func setupProduct(t *testing.T) *fixture {
 	return f
 }
 
-type productSessions struct{}
-
-func (*productSessions) FindActiveSession(_ context.Context, i auth.SessionIdentity) (auth.Principal, error) {
-	return auth.Principal{User: auth.SessionUser{ID: i.UserID}, SessionID: i.SessionID}, nil
-}
-func (*productSessions) RevokeSession(context.Context, auth.SessionIdentity) error { return nil }
 func (f *fixture) sql(t *testing.T, q string, args ...any) {
 	t.Helper()
 	if _, err := f.pool.Exec(context.Background(), q, args...); err != nil {
 		t.Fatal(err)
 	}
 }
+
 func (f *fixture) request(i int, path, body, key string) *httptest.ResponseRecorder {
 	method, url, _ := strings.Cut(path, " ")
 	req := httptest.NewRequest(method, "/v1/"+url, strings.NewReader(body))
@@ -82,6 +83,7 @@ func (f *fixture) request(i int, path, body, key string) *httptest.ResponseRecor
 	f.handler.ServeHTTP(w, req)
 	return w
 }
+
 func (f *fixture) call(t *testing.T, i int, path, body string, status int) string {
 	t.Helper()
 	w := f.request(i, path, body, fmt.Sprintf("test-%d", time.Now().UnixNano()))
@@ -90,6 +92,7 @@ func (f *fixture) call(t *testing.T, i int, path, body string, status int) strin
 	}
 	return w.Body.String()
 }
+
 func idOf(t *testing.T, s string) string {
 	t.Helper()
 	var v struct{ Data struct{ ID string } }
@@ -98,10 +101,12 @@ func idOf(t *testing.T, s string) string {
 	}
 	return v.Data.ID
 }
+
 func (f *fixture) join(t *testing.T, i int) {
 	t.Helper()
 	f.call(t, i, "PUT villages/"+f.village+"/membership", `{"adult":true,"rules_version":1}`, 200)
 }
+
 func TestVillageAccess(t *testing.T) {
 	f := setupProduct(t)
 	path := "PUT villages/" + f.village + "/membership"
@@ -119,10 +124,12 @@ func TestVillageAccess(t *testing.T) {
 	f.call(t, 0, "DELETE blocks/"+f.users[1], "", 200)
 	f.call(t, 0, "DELETE villages/"+f.village+"/membership", "", 200)
 }
+
 func (f *fixture) approve(t *testing.T, id string) {
 	t.Helper()
 	f.call(t, 3, "POST reviews/"+id+"/decision", `{"expected_version":1,"decision":"approve"}`, 200)
 }
+
 func TestCircles(t *testing.T) {
 	f := setupProduct(t)
 	f.join(t, 0)
@@ -171,6 +178,7 @@ func TestCircles(t *testing.T) {
 	f.call(t, 0, "DELETE submissions/"+id, "", 200)
 	f.call(t, 0, "DELETE circles/"+c+"/memberships/me", "", 200)
 }
+
 func TestEventSeat(t *testing.T) {
 	f := setupProduct(t)
 	for i := 0; i < 3; i++ {
@@ -203,6 +211,7 @@ func TestEventSeat(t *testing.T) {
 	f.call(t, 1, "DELETE "+path+"/rsvp/me", "", 200)
 	f.call(t, 1, "DELETE "+path+"/save", "", 200)
 }
+
 func (f *fixture) business(t *testing.T) (string, string) {
 	t.Helper()
 	f.join(t, 0)
@@ -216,6 +225,7 @@ func (f *fixture) business(t *testing.T) (string, string) {
 	f.approve(t, svc)
 	return id, svc
 }
+
 func TestDirectory(t *testing.T) {
 	f := setupProduct(t)
 	id, svc := f.business(t)
@@ -230,6 +240,7 @@ func TestDirectory(t *testing.T) {
 		t.Fatal("paused service visible")
 	}
 }
+
 func TestEnquiries(t *testing.T) {
 	f := setupProduct(t)
 	_, svc := f.business(t)
@@ -270,6 +281,7 @@ func TestEnquiries(t *testing.T) {
 	f.call(t, 1, "DELETE blocks/"+f.users[0], "", 200)
 	f.call(t, 0, "GET "+base+"/contact", "", 404)
 }
+
 func TestReports(t *testing.T) {
 	f := setupProduct(t)
 	id, _ := f.business(t)
@@ -293,6 +305,7 @@ func TestReports(t *testing.T) {
 	f.call(t, 1, path, "", 200)
 	f.call(t, 1, "PUT notifications/read", "", 200)
 }
+
 func TestContent(t *testing.T) {
 	f := setupProduct(t)
 	f.sql(t, "insert into content_editors select id,now()+interval '1 day' from auth_users where id in ($1,$2)", f.users[0], f.users[1])
@@ -322,6 +335,7 @@ func TestContent(t *testing.T) {
 		t.Fatal("withdrawn text")
 	}
 }
+
 func (f *fixture) centre(t *testing.T, scope string) (string, string) {
 	t.Helper()
 	f.join(t, 0)
@@ -336,6 +350,7 @@ func (f *fixture) centre(t *testing.T, scope string) (string, string) {
 	f.call(t, 3, path, body, 200)
 	return id, claim
 }
+
 func TestCentres(t *testing.T) {
 	f := setupProduct(t)
 	id, claim := f.centre(t, "venue")
@@ -353,6 +368,7 @@ func TestCentres(t *testing.T) {
 		t.Fatal("stale grant")
 	}
 }
+
 func TestFamily(t *testing.T) {
 	f := setupProduct(t)
 	c, _ := f.centre(t, "venue")
@@ -387,6 +403,7 @@ func TestFamily(t *testing.T) {
 	}
 	f.call(t, 1, "DELETE "+base, "", 200)
 }
+
 func TestChanges(t *testing.T) {
 	f := setupProduct(t)
 	c, claim := f.centre(t, "publish")
@@ -407,6 +424,7 @@ func TestChanges(t *testing.T) {
 	f.call(t, 3, "POST claims/"+claim+"/decision", `{"decision":"suspended"}`, 200)
 	f.call(t, 0, path, change, 404)
 }
+
 func TestOperations(t *testing.T) {
 	f := setupProduct(t)
 	f.sql(t, "insert into platform_staff values($1,'support',now()+interval '1 hour'),($2,'access',now()+interval '1 hour')", f.users[1], f.users[2])
@@ -430,6 +448,7 @@ func TestOperations(t *testing.T) {
 	f.call(t, 2, "POST "+path+"/moderators", `{"user_id":"`+f.users[0]+`","revoke":true}`, 200)
 	f.call(t, 0, "GET "+path+"/overview", "", 404)
 }
+
 func TestPhotos(t *testing.T) {
 	f := setupProduct(t)
 	id, _ := f.business(t)
@@ -450,6 +469,7 @@ func TestPhotos(t *testing.T) {
 	f.call(t, 0, "DELETE photos/"+photo, "", 200)
 	f.call(t, 1, "GET photos/"+photo, "", 404)
 }
+
 func TestMaintenance(t *testing.T) {
 	f := setupProduct(t)
 	f.call(t, 0, "PUT notifications/settings", `{"mute":false,"weekly":true}`, 200)
@@ -465,4 +485,72 @@ func TestMaintenance(t *testing.T) {
 	}
 	f.sql(t, `update product_limits set writes=60,bucket=date_trunc('minute',now()) where actor=$1`, f.users[0])
 	f.call(t, 0, "POST support", `{"body":"limit"}`, 429)
+}
+
+func TestConcurrentCommands(t *testing.T) {
+	f := setupProduct(t)
+	_, svc := f.business(t)
+	f.join(t, 1)
+	path := "POST services/" + svc + "/enquiries"
+	body := fmt.Sprintf(`{"village_id":"%s","requested_date":"%s","requirement":"Repair","service_version":2}`, f.village, time.Now().Add(24*time.Hour).Format("2006-01-02"))
+	responses := make(chan *httptest.ResponseRecorder, 8)
+	for i := 0; i < 8; i++ {
+		go func() { responses <- f.request(1, path, body, "parallel-key") }()
+	}
+	var id string
+	for i := 0; i < 8; i++ {
+		w := <-responses
+		if w.Code != 200 {
+			t.Fatal(w.Code, w.Body)
+		}
+		got := idOf(t, w.Body.String())
+		if id != "" && id != got {
+			t.Fatal("multiple acknowledgements")
+		}
+		id = got
+	}
+	var count int
+	if err := f.pool.QueryRow(context.Background(), "select count(*) from enquiries where service_id=$1", svc).Scan(&count); err != nil || count != 1 {
+		t.Fatal(count, err)
+	}
+	base := "POST enquiries/" + id
+	go func() {
+		responses <- f.request(0, base+"/decision", `{"expected_version":1,"decision":"accepted"}`, "provider-01")
+	}()
+	go func() {
+		responses <- f.request(1, base+"/close", `{"expected_version":1,"decision":"withdrawn"}`, "withdraw-01")
+	}()
+	success := 0
+	for i := 0; i < 2; i++ {
+		switch w := <-responses; w.Code {
+		case 200:
+			success++
+		case 409, 404:
+		default:
+			t.Fatal(w.Code, w.Body)
+		}
+	}
+	if success != 1 {
+		t.Fatal("conflicting changes both committed")
+	}
+}
+
+func TestScopedReview(t *testing.T) {
+	f := setupProduct(t)
+	other := setupProduct(t)
+	f.join(t, 0)
+	id := idOf(t, f.call(t, 0, "POST listings", `{"village_id":"`+f.village+`","name":"Shop","profession":"Tailor","description":"Repairs"}`, 200))
+	path := "POST reviews/" + id + "/decision"
+	body := `{"decision":"approve","expected_version":1}`
+	other.call(t, 3, path, body, 404)
+	f.sql(t, "update village_moderators set expires_at=now() where village_id=$1", f.village)
+	f.call(t, 3, path, body, 404)
+}
+
+func TestProductSessionRevocation(t *testing.T) {
+	f := setupProduct(t)
+	f.call(t, 0, "GET notifications", "", 200)
+	f.call(t, 0, "POST auth/logout", "", 204)
+	f.call(t, 0, "GET notifications", "", 401)
+	f.call(t, 0, "POST support", `{"body":"denied"}`, 401)
 }

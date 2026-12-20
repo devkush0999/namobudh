@@ -4,16 +4,16 @@ Use this file for handoff together with [the pilot contract](../research/phase-1
 
 ## Verification and release
 
-Apply new backend/migrations/*.up.sql once in numerical order. Use a disposable migrated database for TEST_DATABASE_URL and run go test -race -count=1 ./... and go vet ./... inside backend. HTTP product tests use signed access tokens and a session repository stub with real PostgreSQL. They leave synthetic records in that disposable database. Auth has separate session integration tests. Never point this suite at production.
+Apply new backend/migrations/*.up.sql once in numerical order. Use a disposable migrated database for TEST_DATABASE_URL and run go test -race -count=1 ./... and go vet ./... inside backend. HTTP product tests use signed access tokens and real PostgreSQL session rows. They leave synthetic records in that disposable database. Auth has separate session integration tests. Never point this suite at production.
 
-All product paths use /v1. Import the Postman collection and Local environment. Supply IDs from real responses in the environment. Private routes require access_token. Lists use 20 rows and after=<last UUID> unless documented otherwise. POST requires Idempotency-Key of 8–100 letters, digits, dots, colons, underscores or hyphens. Save one key per logical action across retries. Postman generates a fresh key on every send. A successful replay returns only the original acknowledgement. Refetch current state. Reusing the key with changed typed input returns 409. Schedule deletion of command_receipts older than the agreed retry window before enabling production writes.
+All product paths use /v1. Import the Postman collection and Local environment. Supply IDs from real responses in the environment. Private routes require access_token. Lists use 20 rows and after=<last UUID> unless documented otherwise. POST requires Idempotency-Key of 8–100 letters, digits, dots, colons, underscores or hyphens. Save one key per logical action across retries. Postman generates a fresh key on every send. A successful replay returns only the original acknowledgement. Refetch current state. Reusing the key with changed typed input returns 409. Migration 21 and the API worker set a seven-day retry window.
 
 ## Scope
 
 - Existing migrations 1–8 cover authentication, linking and private profiles.
 - Keep chant history, timers, goals, reminders, lesson progress and answers on device per the privacy contract. Publish shared bilingual content through the API.
 - Track village access, circles, moderation, events, directory, enquiries, contact consent, reporting and notifications below.
-- Release gates include production village imports, moderator verification, content rights, device integration, delivery providers, operational monitoring, backup restoration, privacy drills and measured 50k concurrency testing. Family, staff, publisher and committee flows need the event rules audit. The website editorial studio remains separate.
+- Release gates include production village imports, moderator verification, content rights, device integration, delivery providers, operational monitoring, backup restoration, privacy drills and measured 50k concurrency testing. Family, staff, publisher and committee APIs are included below. Complete the event rules drills on real devices. The website editorial studio remains separate.
 
 ## 09 · Villages and safety
 
@@ -25,11 +25,11 @@ Operators provision circles per village. Village members join open circles direc
 
 ## 11 · Village events
 
-Village members submit public notices with RFC3339 dates through the same review queue. Entry can be open, restricted, unknown or registration. Only registration takes a capacity and permits member RSVP before start. Restricted is an entry label on a public notice. Never submit a private event here. Saving does not reserve a seat. DELETE /submissions/{id} by the host preserves a cancellation at the detail URL. TestEventSeat races two accounts for one seat and checks cancellation. Private invitations, host revisions and delivery reminders remain separate.
+Village members submit public notices with RFC3339 dates through the same review queue. Entry can be open, restricted, unknown or registration. Only registration takes a capacity and permits member RSVP before start. Restricted is an entry label on a public notice. Never submit a private event here. Saving does not reserve a seat. DELETE /submissions/{id} by the host preserves a cancellation at the detail URL. TestEventSeat races two accounts for one seat and checks cancellation. See 17 and 18 for private invitations and revisions. Device reminders remain local.
 
 ## 12 · Business directory
 
-Submit the listing, approve it via reviews, then add services and review each separately. Use both integer paise fields or omit both for quote-only. Village search matches profession, name, aliases and service title. Owners can pause or resume with expected_version. Expired listings disappear after 90 days. TestDirectory checks Marathi aliases, invalid ranges, owner boundaries and hiding paused services. Text is public after review. Moderators must reject sensitive content. Photos, renewal and edited revisions remain open.
+Submit the listing, approve it via reviews, then add services and review each separately. Use both integer paise fields or omit both for quote-only. Village search matches profession, name, aliases and service title. Owners can pause or resume with expected_version. Expired listings disappear after 90 days. TestDirectory checks Marathi aliases, invalid ranges, owner boundaries and hiding paused services. Text is public after review. Moderators must reject sensitive content. See 18 and 20 for renewals, revisions and photos.
 
 ## 13 · Enquiries and consent
 
@@ -68,3 +68,25 @@ At most five JPEGs per listing. Limit each to 1280 pixels per axis and 512 KiB b
 Product writes have a database-backed fixed minute quota of 60 attempts per account after decoding. Protect ingress against unauthenticated floods separately. Operators can set enabled=false on individual product_switches rows for posting, enquiries or contact. Contact revocation remains available. For incidents revoke outstanding grants before restoring contact access.
 
 The API starts one maintenance loop per instance. A transaction advisory lock serializes batches. The loop expires requests and links, drops expired consent and removes receipts after seven days. Weekly notifications contain counts only for opted-in accounts, based on Indian calendar weeks. Centre weekly counts cover the remaining week. TestMaintenance exercises deduplication and rate limits. Check job duration, volume and database plans under realistic traffic before scaling. No external push provider is contacted.
+
+## Verification handoff
+
+Run backend/scripts/check-backend.sh with TEST_DATABASE_URL pointing to a disposable database after applying migrations. The suite uses Go, Node.js and PostgreSQL. The collection verifier checks route coverage and parses Postman scripts. It does not contact providers or execute a collection against production. Use three independent signed-in environments for author, reviewer and reader. Do not run the entire collection against a shared environment because examples include cancellations, revocations and account changes.
+
+The product suite now exercises real active and revoked sessions. TestConcurrentCommands sends eight identical create requests and races provider acceptance with withdrawal. TestScopedReview checks a second village and an expired grant. TestProductSessionRevocation verifies logout invalidates protected reads and writes immediately.
+
+### Setup for an isolated pilot
+
+1. Apply migrations once to a backed-up PostgreSQL 18 database. Never import synthetic records into production.
+2. Add verified villages with a unique local code, name, district and state. Register test accounts with local Mailpit. Obtain account IDs through /v1/auth/me.
+3. A trusted database operator provisions expiring platform_staff access and support scopes, plus separate content_editors accounts. Use POST /villages/{id}/moderators from the access account. Review every grant against evidence offline.
+4. Select the village, accept the community rules and create a circle. Create content, test independent approval and verify the reader receives only approved data. Test block, cancellation, withdrawal and suspension before public access.
+5. For migration recovery restore the pre-change backup in a separate cluster, verify it against the matching API release and reconcile writes before cutover. Forward migrations do not include destructive down scripts.
+
+### Release boundary
+
+The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Forwardable unlisted events, arbitrary private links and external push delivery are outside the implemented pilot paths.
+
+### Local verification record
+
+All 21 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 178 requests, 179 parsed scripts and 122 unique routes including health. No production database, SMS or email provider was used.

@@ -3,8 +3,9 @@ package product
 import (
 	"bytes"
 	"context"
-	"github.com/jackc/pgx/v5"
 	"image/jpeg"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Photo struct {
@@ -42,12 +43,15 @@ func UploadPhoto(ctx context.Context, tx pgx.Tx, r Request, in Photo) (Result, e
 	}
 	return one(ctx, tx, "insert into listing_photos(listing_id,data) values($1,$2) returning json_build_object('id',id)", r.ID, cleaned.Bytes())
 }
+
 func Photos(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select p.id,p.state from listing_photos p join submissions s on s.id=p.listing_id where p.id>`+after+` and p.listing_id=$3 and (s.author=$1 or (p.state='published' and not blocked($1,s.author) and exists(select from active_listings where id=$3))) order by p.id`, r.Actor, r.Before, r.ID)
 }
+
 func PhotoQueue(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select p.id,p.listing_id from listing_photos p join submissions s on s.id=p.listing_id where p.id>`+after+` and s.village_id=$3 and s.author<>$1 and moderates($1,s.village_id) and p.state='pending' order by p.id`, r.Actor, r.Before, r.ID)
 }
+
 func ReadPhoto(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `select json_build_object('jpeg_base64',replace(encode(p.data,'base64'),chr(10),'')) from listing_photos p join submissions s on s.id=p.listing_id
  where p.id=$2 and (s.author=$1 or moderates($1,s.village_id) or (p.state='published' and not blocked($1,s.author) and exists(select from active_listings where id=p.listing_id)))`, r.Actor, r.ID)
@@ -74,6 +78,7 @@ func DecidePhoto(ctx context.Context, tx pgx.Tx, r Request, in PhotoDecision) (R
 	}
 	return ack(ctx, tx, "insert into staff_audit(village_id,actor,resource,decision) values($1,$2,$3,$4)", village, r.Actor, r.ID, "photo_"+in.Decision)
 }
+
 func DeletePhoto(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, "delete from listing_photos p using submissions s where s.id=p.listing_id and p.id=$2 and s.author=$1 returning json_build_object('ok',true)", r.Actor, r.ID)
 }

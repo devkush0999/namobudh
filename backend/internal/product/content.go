@@ -2,9 +2,10 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"net/url"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Content struct {
@@ -30,6 +31,7 @@ func Draft(ctx context.Context, tx pgx.Tx, r Request, in Content) (Result, error
  and ($2=0 or exists(select from content_revisions where id=nullif($1,'')::uuid and revision=$2 and locale=$3 and kind=$4 and published_at is not null))
  returning json_build_object('id',id,'revision',revision)`, in.ID, in.Version, in.Locale, in.Kind, in.Title, in.Body, in.Source, in.Licence, in.Language, r.Actor, in.Due)
 }
+
 func Drafts(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, "select * from content_revisions where editor($1) and published_at is null and id>"+after+" order by id", r.Actor, r.Before)
 }
@@ -52,6 +54,7 @@ func Publish(ctx context.Context, tx pgx.Tx, r Request, in Revision) (Result, er
 	}
 	return one(ctx, tx, `update content_revisions set reviewer=$3,published_at=now() where id=$1 and revision=$2 and editor($3) returning json_build_object('revision',revision)`, r.ID, in.Version, r.Actor)
 }
+
 func Withdraw(ctx context.Context, tx pgx.Tx, r Request, in Revision) (Result, error) {
 	return one(ctx, tx, `update content_revisions set withdrawn_at=now() where id=$1 and revision=$2 and editor($3) and published_at is not null and withdrawn_at is null returning json_build_object('withdrawn',true)`, r.ID, in.Version, r.Actor)
 }

@@ -2,9 +2,10 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"log/slog"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // The quota update commits separately so failed attempts also consume budget.
@@ -20,6 +21,7 @@ func (s *Store) allow(ctx context.Context, actor string) error {
 	}
 	return nil
 }
+
 func (s *Store) Maintain(ctx context.Context) error {
 	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var leader bool
@@ -55,6 +57,7 @@ func (s *Store) Maintain(ctx context.Context) error {
 		return nil
 	})
 }
+
 func (s *Store) RunMaintenance(ctx context.Context, logger *slog.Logger) {
 	tick := time.NewTicker(time.Minute)
 	defer tick.Stop()

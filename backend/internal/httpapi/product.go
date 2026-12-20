@@ -4,10 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/devkush0999/namobudh/backend/internal/product"
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/devkush0999/namobudh/backend/internal/product"
 )
 
 type productAPI struct {
@@ -117,6 +118,7 @@ func (a productAPI) routes() {
 	bind(a, "PUT /v1/blocks/{id}", product.Block)
 	bind(a, "DELETE /v1/blocks/{id}", product.Unblock)
 }
+
 func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, ok := AuthenticatedPrincipal(r.Context())

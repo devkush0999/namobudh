@@ -2,6 +2,7 @@ package product
 
 import (
 	"context"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -36,6 +37,7 @@ func CreateService(ctx context.Context, tx pgx.Tx, r Request, in Service) (Resul
  select village_id,author,'service',$3 from active_listings where author=$1 and id=$2 returning id)
  insert into services(id,listing_id,title,min_paise,max_paise) select id,$2,$4,$5,$6 from s returning json_build_object('id',id,'version',1)`, r.Actor, r.ID, in.Body, in.Title, in.Min, in.Max)
 }
+
 func Directory(services bool) Action[Empty] {
 	return func(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 		if r.Village == "" {
@@ -50,6 +52,7 @@ func Directory(services bool) Action[Empty] {
 		return list(ctx, tx, "select * from "+source+" where not blocked($1,author) and id>"+after+" and village_id=$3 and strpos(lower(name||' '||profession||' '||aliases"+extra+"),lower($4))>0 order by id", r.Actor, r.Before, r.Village, r.Search)
 	}
 }
+
 func ListingDetail(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `select to_jsonb(l)||jsonb_build_object('services',(select coalesce(json_agg(o),'[]') from (select * from active_services where listing_id=l.id order by id limit 20) o)) from active_listings l where id=$2 and not blocked($1,author)`, r.Actor, r.ID)
 }

@@ -2,8 +2,9 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Event struct {
@@ -41,18 +42,23 @@ const eventQuery = `select e.*,s.author,s.body description,s.version,
 func Events(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, eventQuery+" and e.id>"+after+" and s.village_id=$3 and e.ends_at>now() order by e.id", r.Actor, r.Before, r.ID)
 }
+
 func EventDetail(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, "select row_to_json(d) from ("+eventQuery+" and e.id=$2) d", r.Actor, r.ID)
 }
+
 func MyEvents(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, eventQuery+" and e.id>"+after+` and (exists(select from saved_events where event_id=e.id and user_id=$1) or exists(select from event_guests where event_id=e.id and user_id=$1)) order by e.id`, r.Actor, r.Before)
 }
+
 func SaveEvent(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `insert into saved_events select $1,id from submissions where id=$2 and kind='event' and state='published' and not blocked($1,author) on conflict(user_id,event_id) do update set user_id=excluded.user_id returning json_build_object('saved',true)`, r.Actor, r.ID)
 }
+
 func UnsaveEvent(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return ack(ctx, tx, "delete from saved_events where user_id=$1 and event_id=$2", r.Actor, r.ID)
 }
+
 func RSVP(join bool) Action[Empty] {
 	return func(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 		// Serialize on the occurrence before taking a fresh READ COMMITTED snapshot for counting.

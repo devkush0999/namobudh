@@ -2,8 +2,9 @@ package product
 
 import (
 	"context"
-	"github.com/jackc/pgx/v5"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Enquiry struct {
@@ -42,9 +43,11 @@ const inbox = `select to_jsonb(e)-'current_status'||jsonb_build_object('status',
 func Enquiries(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, "select coalesce(json_agg(item),'[]') from ("+inbox+" and id>"+after+" order by id limit 20) page", r.Actor, r.Before)
 }
+
 func EnquiryDetail(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, inbox+" and id=$2", r.Actor, r.ID)
 }
+
 func lockRequest(ctx context.Context, tx pgx.Tx, r Request, expected int, provider bool) (string, error) {
 	if expected < 1 {
 		return "", Invalid
@@ -62,9 +65,11 @@ func lockRequest(ctx context.Context, tx pgx.Tx, r Request, expected int, provid
 	}
 	return state, nil
 }
+
 func change(ctx context.Context, tx pgx.Tx, id, state string) (Result, error) {
 	return one(ctx, tx, `update enquiries set status=$2,version=version+1 where id=$1 returning json_build_object('version',version,'status',status)`, id, state)
 }
+
 func Respond(provider bool) Action[Decision] {
 	return func(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, error) {
 		next := in.Decision
@@ -129,9 +134,11 @@ func Grant(ctx context.Context, tx pgx.Tx, r Request, in Consent) (Result, error
  (($3='phone' and phone_verified_at is not null) or ($3='email' and email_verified_at is not null))
  on conflict(enquiry_id,actor) do update set channel=excluded.channel returning json_build_object('granted',true)`, r.ID, r.Actor, in.Channel)
 }
+
 func Revoke(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return ack(ctx, tx, "delete from contact_grants where enquiry_id=$1 and actor=$2", r.ID, r.Actor)
 }
+
 func Contact(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `with allowed as (select case when requester=$2 then provider else requester end other_id`+contactable+`)
  select json_build_object('channel',a.channel,'value',case a.channel when 'email' then u.email else u.phone_number end)

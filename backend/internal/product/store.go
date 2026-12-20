@@ -33,6 +33,7 @@ var (
 func valid(s string, max int) bool {
 	return strings.TrimSpace(s) != "" && utf8.RuneCountInString(s) <= max && !strings.ContainsRune(s, 0)
 }
+
 func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (Result, error) {
 	for _, id := range []string{r.ID, r.Village, r.Before} {
 		if id != "" && !uuid.MatchString(id) {
@@ -107,6 +108,7 @@ func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (R
 	}
 	return out, err
 }
+
 func one(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
 	var out Result
 	err := tx.QueryRow(ctx, q, args...).Scan(&out)
@@ -117,6 +119,7 @@ func one(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) 
 func list(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
 	return one(ctx, tx, "select coalesce(json_agg(page),'[]') from ("+q+" limit 20) page", args...)
 }
+
 func ack(ctx context.Context, tx pgx.Tx, q string, args ...any) (Result, error) {
 	_, err := tx.Exec(ctx, q, args...)
 	return Result(`{"ok":true}`), err
