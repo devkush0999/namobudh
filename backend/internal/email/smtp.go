@@ -24,6 +24,11 @@ func (m SMTPMailer) SendPasswordReset(ctx context.Context, recipient, token stri
 	return m.send(ctx, recipient, "Reset your Namo Budha password", body)
 }
 
+func (m SMTPMailer) SendLinkEmail(ctx context.Context, recipient, token string) error {
+	body := fmt.Sprintf("Your Namo Budha account-link token is:\r\n\r\n%s\r\n\r\nIt expires within 15 minutes. Enter it only in your signed-in account. Ignore this email if you did not request linking.\r\n", token)
+	return m.send(ctx, recipient, "Link email to your Namo Budha account", body)
+}
+
 // SendLocalOTP captures SMS content in a development-only SMTP inbox.
 func (m SMTPMailer) SendLocalOTP(ctx context.Context, phone, code string) error {
 	recipient := strings.TrimPrefix(phone, "+") + "@sms.namobudh.local"

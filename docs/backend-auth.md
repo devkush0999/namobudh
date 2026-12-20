@@ -2,7 +2,7 @@
 
 ## Status
 
-20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, password recovery and Indian mobile-number OTP authentication, and Google/Apple native ID-token sign-in are implemented and locally tested. MSG91 is the selected production SMS provider. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
+20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, password recovery and Indian mobile-number OTP authentication, and Google/Apple native ID-token sign-in, authenticated account linking, and private user profiles are implemented and locally tested. MSG91 is the selected production SMS provider. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
 
 ## Architecture
 
@@ -513,7 +513,7 @@ An expired, missing, incorrect, locked or consumed challenge returns INVALID_OTP
 
 ### Database and sequence
 
-Migration 000006 adds unique phone_number and phone_verified_at fields to auth_users and makes the email credential fields nullable as a group. CHECK constraints require at least one complete verified identity. Existing email accounts stay intact. A verified mobile sign-in creates one user per canonical phone, with no email password credential. Subsequent sign-ins use the same user ID. Future authenticated account-linking can associate a separately verified email and phone; automatic merging based on an unverified claim would be unsafe.
+Migration 000006 adds unique phone_number and phone_verified_at fields to auth_users and makes the email credential fields nullable as a group. CHECK constraints require at least one complete verified identity. Existing email accounts stay intact. A verified mobile sign-in creates one user per canonical phone, with no email password credential. Subsequent sign-ins use the same user ID. The authenticated linking APIs associate separately verified email and phone credentials with the same existing account.
 
 The auth_phone_otps table has one row per canonical phone, indexed challenge UUID, expiry, consumed timestamp, failure counter, daily request window and durable SMS delivery lease. The secret-derived HMAC-SHA256 code is six decimal digits, using the randomly generated PostgreSQL challenge UUID and canonical phone. No raw OTP is stored or returned by an HTTP endpoint. AUTH_PHONE_OTP_SECRET is separate from the three existing Auth secrets. The database records failures under the challenge row's atomic update, so multiple API replicas share the same limit.
 
@@ -643,9 +643,9 @@ Use configured actual Google OAuth client IDs for the ID token audiences, includ
 
 ### Identity data and transactions
 
-Migration 000007 adds social_verified_at to auth_users, extends the verified identity constraint, adds auth_social_identities keyed by provider plus subject, and adds auth_social_challenges. Existing email/phone users are unchanged. A unique user_id on the social identity table supports one provider identity per account in this release.
+Migration 000007 adds social_verified_at to auth_users, extends the verified identity constraint, adds auth_social_identities keyed by provider plus subject, and adds auth_social_challenges. Existing email/phone users are unchanged. Migration 000008 expands uniqueness to (user_id,provider), allowing Google and Apple to attach to the same user.
 
-A signed provider email is never used to automatically log into an existing email or different provider identity. If a newly authenticated provider reports a verified email matching an existing local or social identity, the backend returns ACCOUNT_LINK_REQUIRED. Sign into the existing account first. The explicit linking API is upcoming; the current implementation neither merges identities nor replaces local recovery credentials based on provider metadata. Accounts with different or omitted email addresses may be distinct. The provider subject remains the authoritative social identifier.
+A signed provider email is never used to automatically log into an existing email or different provider identity. If a newly authenticated provider reports a verified email matching an existing local or social identity, the backend returns ACCOUNT_LINK_REQUIRED. Sign into the existing account first. Use the authenticated account-linking APIs with a recent session and fresh provider proof. Existing account merges and credential replacements remain separate operations. Accounts with different or omitted email addresses may be distinct. The provider subject remains the authoritative social identifier.
 
 ```mermaid
 sequenceDiagram
@@ -686,6 +686,10 @@ The row update consumes the nonce once. A PostgreSQL transaction-scoped advisory
 
 Public key reuse avoids a provider HTTP round trip for every sign-in. The provider client uses short timeout and bounded response size. Social sign-in performs indexed subject/nonce lookups and transactional writes, with locks scoped to one subject and, only for initial verified-email conflict checks, the corresponding email. Unknown signing keys are refresh-throttled; the public Auth endpoints retain direct-peer IP limits. Monitor signing-key cache misses, provider errors, nonce cleanup, lock waits and sign-in latency under realistic traffic. Provider onboarding and live tokens are required to validate delivery and native platform compatibility.
 
+## APIs 15–21 · Account linking and profiles
+
+See [Account linking and user profile](backend-account-profile.md) for complete request/response contracts, transaction locking, profile partial updates and the code walkthrough.
+
 ## Postman collection
 
 Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry, forgot password, reset token validation, reset replay, all-device revocation and new-password login, mobile OTP request/verify, invalid code and replay, phone-based protected identity, refresh and logout. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
@@ -706,7 +710,7 @@ Local verification on 19 December 2026 passed unit tests, `go vet`, dependency v
 
 - Run `go test ./...` and `go vet ./...` from `backend/`.
 - Run `go test -race ./...` to verify shared state and concurrent operations.
-- Apply all seven migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery, mobile OTP, social sign-in and concurrent throttling.
-- Continue with authenticated identity linking and profile/API integration in the order selected by the product owner.
+- Apply all eight migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery, mobile OTP, social sign-in, account linking, profiles and concurrent throttling.
+- Continue with mobile integration and the next product pillar in the order selected by the product owner.
 
 [Backend setup](../backend/README.md)

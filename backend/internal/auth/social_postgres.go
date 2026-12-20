@@ -28,7 +28,7 @@ func (r *PostgresSocialRepository) SignIn(ctx context.Context, identity SocialId
 	}
 	defer tx.Rollback(ctx)
 	consumed, err := tx.Exec(ctx, `UPDATE auth_social_challenges SET consumed_at=clock_timestamp()
-        WHERE nonce_hash=$1 AND provider=$2 AND consumed_at IS NULL AND expires_at>clock_timestamp()`, nonce[:], identity.Provider)
+        WHERE nonce_hash=$1 AND provider=$2 AND link_user_id IS NULL AND link_session_id IS NULL AND consumed_at IS NULL AND expires_at>clock_timestamp()`, nonce[:], identity.Provider)
 	if err != nil {
 		return Principal{}, err
 	}
@@ -43,13 +43,8 @@ func (r *PostgresSocialRepository) SignIn(ctx context.Context, identity SocialId
 	}
 
 	var principal Principal
-	err = tx.QueryRow(ctx, `SELECT u.id::text,COALESCE(u.email,''),u.email_verified_at IS NOT NULL,
-        COALESCE(u.phone_number,''),u.phone_verified_at IS NOT NULL,
-        i.provider,COALESCE(i.provider_email,''),i.email_verified
-        FROM auth_social_identities i JOIN auth_users u ON u.id=i.user_id
-        WHERE i.provider=$1 AND i.subject=$2 FOR UPDATE OF i`, identity.Provider, identity.Subject).
-		Scan(&principal.User.ID, &principal.User.Email, &principal.User.EmailVerified, &principal.User.PhoneNumber, &principal.User.PhoneVerified,
-			&principal.User.SocialProvider, &principal.User.SocialEmail, &principal.User.SocialEmailVerified)
+	err = tx.QueryRow(ctx, `SELECT user_id::text FROM auth_social_identities
+        WHERE provider=$1 AND subject=$2 FOR UPDATE`, identity.Provider, identity.Subject).Scan(&principal.User.ID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		// A claimed email is metadata; it is never used to silently take
 		// ownership of a local-password or different social account.
@@ -74,9 +69,7 @@ func (r *PostgresSocialRepository) SignIn(ctx context.Context, identity SocialId
             VALUES ($1,$2,$3::uuid,NULLIF($4,''),$5)`, identity.Provider, identity.Subject, principal.User.ID, identity.Email, identity.EmailVerified); err != nil {
 			return Principal{}, err
 		}
-		principal.User.SocialProvider = identity.Provider
-		principal.User.SocialEmail = identity.Email
-		principal.User.SocialEmailVerified = identity.EmailVerified
+
 	} else if err != nil {
 		return Principal{}, err
 	} else {
@@ -86,6 +79,10 @@ func (r *PostgresSocialRepository) SignIn(ctx context.Context, identity SocialId
 		}
 	}
 
+	principal.User, err = loadSessionUser(ctx, tx, principal.User.ID)
+	if err != nil {
+		return Principal{}, err
+	}
 	err = tx.QueryRow(ctx, `WITH created AS (
         INSERT INTO auth_sessions (user_id,expires_at)
         VALUES ($1::uuid,now()+($3::bigint*interval '1 second')) RETURNING id

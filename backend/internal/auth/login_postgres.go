@@ -33,14 +33,15 @@ func (r *PostgresLoginRepository) ReserveLoginAttempt(ctx context.Context, key [
 
 func (r *PostgresLoginRepository) FindLoginCredential(ctx context.Context, email string) (*LoginCredential, error) {
 	var credential LoginCredential
-	err := r.db.QueryRow(ctx, `SELECT id::text,password_hash FROM auth_users
-        WHERE email=$1 AND email_verified_at IS NOT NULL`, email).Scan(&credential.UserID, &credential.PasswordHash)
+	err := r.db.QueryRow(ctx, `SELECT u.password_hash,`+identityColumns+` FROM auth_users u `+primarySocialJoin+`
+        WHERE u.email=$1 AND u.email_verified_at IS NOT NULL`, email).Scan(append([]any{&credential.PasswordHash}, identityFields(&credential.User)...)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	credential.UserID = credential.User.ID
 	return &credential, nil
 }
 
@@ -96,6 +97,16 @@ func (r *PostgresLoginRepository) cleanupExpiredAuthData(ctx context.Context) (i
             SELECT nonce_hash FROM auth_social_challenges WHERE expires_at <= now()
             ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
         ) RETURNING 1
+    ), expired_contact_links AS (
+        DELETE FROM auth_contact_links WHERE challenge_id IN (
+            SELECT challenge_id FROM auth_contact_links WHERE window_expires_at <= now() AND expires_at <= now()
+            ORDER BY window_expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
+    ), expired_contact_link_limits AS (
+        DELETE FROM auth_contact_link_limits WHERE (user_id,method) IN (
+            SELECT user_id,method FROM auth_contact_link_limits WHERE expires_at<=now()
+            ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
     ), expired_sessions AS (
         DELETE FROM auth_sessions WHERE id IN (
             SELECT s.id FROM auth_sessions s WHERE s.expires_at <= now()
@@ -103,7 +114,7 @@ func (r *PostgresLoginRepository) cleanupExpiredAuthData(ctx context.Context) (i
             ORDER BY s.expires_at LIMIT 1000 FOR UPDATE OF s SKIP LOCKED
         ) RETURNING 1
     )
-    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)+(SELECT count(*) FROM expired_resets)+(SELECT count(*) FROM expired_otps)+(SELECT count(*) FROM expired_social_challenges)`).Scan(&count)
+    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)+(SELECT count(*) FROM expired_resets)+(SELECT count(*) FROM expired_otps)+(SELECT count(*) FROM expired_social_challenges)+(SELECT count(*) FROM expired_contact_links)+(SELECT count(*) FROM expired_contact_link_limits)`).Scan(&count)
 	return count + pruned.RowsAffected(), err
 }
 

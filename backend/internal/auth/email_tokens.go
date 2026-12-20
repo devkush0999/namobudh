@@ -17,6 +17,10 @@ type EmailChallengeTokens struct {
 func NewVerificationTokens(key []byte) EmailChallengeTokens {
 	return EmailChallengeTokens{key: append([]byte(nil), key...), purpose: "email-verification"}
 }
+func NewLinkEmailTokens(key []byte) EmailChallengeTokens {
+	return EmailChallengeTokens{key: append([]byte(nil), key...), purpose: "link-email"}
+}
+
 func NewPasswordResetTokens(key []byte) EmailChallengeTokens {
 	return EmailChallengeTokens{key: append([]byte(nil), key...), purpose: "password-reset"}
 }

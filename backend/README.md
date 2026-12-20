@@ -1,6 +1,6 @@
 # Namo Budha Go backend
 
-The Auth module implements email registration, verification email delivery, verified account creation, email/password login, refresh-token rotation, protected identity, current-session logout, password recovery, mobile OTP sign-in, and Google/Apple native sign-in using Go, PostgreSQL, pgx, and Argon2id hashing.
+The Auth module implements email registration, verification email delivery, verified account creation, email/password login, refresh-token rotation, protected identity, current-session logout, password recovery, mobile OTP sign-in, and Google/Apple native sign-in, account linking and user profiles using Go, PostgreSQL, pgx, and Argon2id hashing.
 
 ## Run locally
 
@@ -24,10 +24,11 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000004_refresh_token_rotat
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000005_password_reset.up.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000006_phone_otp.up.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000007_social_auth.up.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000008_account_linking_profile.up.sql
 go run -mod=vendor ./cmd/api
 ~~~
 
-Apply migrations in order, once each. If 000001 through 000006 are already applied, apply 000007 only, then restart with the updated code. Migration 000007 adds provider identities and single-use social challenges while preserving email and phone accounts. Keep existing signing keys; no new application signing secret is needed. If an earlier migration is still pending, apply it in order. Configure the same four independent Auth keys on every replica.
+Apply migrations in order, once each. If 000001 through 000007 are already applied, apply 000008 only. Migration 000008 expands social identity uniqueness to allow Google and Apple on one account, creates session-bound contact links, and adds private user profiles. Existing profiles default on first read and save on first patch. Existing keys and provider configuration remain valid; no new environment keys.
 
 ## Mobile SMS delivery
 
@@ -61,7 +62,7 @@ Import both files into Postman and select the **Namo Budha Local** environment.
 - [API collection](postman/NamoBudha.postman_collection.json)
 - [Local environment](postman/NamoBudha-Local.postman_environment.json)
 
-Run Liveness and Readiness, then Register email and Request verification email. Open [Mailpit](http://127.0.0.1:8025), copy the token from the email into the environment's verification_token current value, then run Verify email and create account. Run Login with verified email in the Auth / Login folder. Its tests save access_token, refresh_token, session_id and user_id in the local environment. Run the wrong-password and unknown-email requests to check the generic 401 error. After a successful login, run the Auth / Refresh rotation folder in order. The first request rotates the token; the replay request revokes the test session, and the final request checks that the replacement refresh token is rejected. Sign in again afterward. With a fresh login, run Auth / Protected session and logout in order to verify identity, missing and invalid credentials, logout, access denial, refresh denial, and idempotent logout retry. Run replay and other verification negative requests separately. For password recovery, start a fresh login and set new_password to a value different from password. Run Auth / Password recovery in order. Copy the reset token from Mailpit into password_reset_token before step 04. The folder checks all-device revocation, replay rejection, old-password denial and new-password login. For social sign-in, configure the real audience IDs and run Auth / Google sign-in or Auth / Apple sign-in. Obtain an ID token through the respective provider with the exact nonce saved by the challenge request, paste it into google_id_token or apple_id_token, then run sign-in and negative/revocation checks. Use a fresh email to repeat email account creation. For Auth / Mobile OTP, start with the local SMS driver, set phone_number, request the code and copy the six-digit value from Mailpit to mobile_otp before step 03. Run all ten requests, including valid sign-in, replay, protected identity, refresh and logout. A repeat sign-in requires a new challenge and the same phone number resolves to the existing user. Keep local token and password values private.
+Run Liveness and Readiness, then Register email and Request verification email. Open [Mailpit](http://127.0.0.1:8025), copy the token from the email into the environment's verification_token current value, then run Verify email and create account. Run Login with verified email in the Auth / Login folder. Its tests save access_token, refresh_token, session_id and user_id in the local environment. Run the wrong-password and unknown-email requests to check the generic 401 error. After a successful login, run the Auth / Refresh rotation folder in order. The first request rotates the token; the replay request revokes the test session, and the final request checks that the replacement refresh token is rejected. Sign in again afterward. With a fresh login, run Auth / Protected session and logout in order to verify identity, missing and invalid credentials, logout, access denial, refresh denial, and idempotent logout retry. Run replay and other verification negative requests separately. For password recovery, start a fresh login and set new_password to a value different from password. Run Auth / Password recovery in order. Copy the reset token from Mailpit into password_reset_token before step 04. The folder checks all-device revocation, replay rejection, old-password denial and new-password login. For account linking, sign in freshly (within 15 minutes), then use the Account / Link folders. Contact proofs must use the dedicated link email/SMS code, and social tokens must use the link nonce. Use Profile / Current user to read and patch the authenticated profile. See [account linking and profile API guide](../docs/backend-account-profile.md). For social sign-in, configure the real audience IDs and run Auth / Google sign-in or Auth / Apple sign-in. Obtain an ID token through the respective provider with the exact nonce saved by the challenge request, paste it into google_id_token or apple_id_token, then run sign-in and negative/revocation checks. Use a fresh email to repeat email account creation. For Auth / Mobile OTP, start with the local SMS driver, set phone_number, request the code and copy the six-digit value from Mailpit to mobile_otp before step 03. Run all ten requests, including valid sign-in, replay, protected identity, refresh and logout. A repeat sign-in requires a new challenge and the same phone number resolves to the existing user. Keep local token and password values private.
 
 ## API endpoints
 
@@ -83,6 +84,13 @@ Run Liveness and Readiness, then Register email and Request verification email. 
 | POST | /v1/auth/social/challenge | 201 |
 | POST | /v1/auth/google | 200 |
 | POST | /v1/auth/apple | 200 |
+| GET | /v1/auth/linked-accounts | 200 |
+| POST | /v1/auth/link/contact/request | 202 |
+| POST | /v1/auth/link/contact/confirm | 200 |
+| POST | /v1/auth/link/social/challenge | 201 |
+| POST | /v1/auth/link/social/confirm | 200 |
+| GET | /v1/profile/me | 200 |
+| PATCH | /v1/profile/me | 200 |
 
 Verified accounts are created only after email ownership is confirmed and the owner submits their password. Login issues a 15-minute access JWT and a 30-day refresh session. Refresh rotates the credential within the original 30-day session. Reusing a consumed token revokes that session. Protected routes verify the JWT and read active session state from PostgreSQL. Logout revokes the current device session, including refresh exchange and subsequent access-token use. Password recovery uses a short-lived signed token, asynchronous email delivery and atomic password replacement with all-device session revocation. Mobile sign-in creates a phone-only verified account on first successful OTP and reuses the common session lifecycle on return.
 
@@ -94,7 +102,7 @@ go test -mod=vendor -race ./...
 go vet -mod=vendor ./...
 ~~~
 
-For PostgreSQL integration tests, apply all seven migrations to a dedicated test database, then run:
+For PostgreSQL integration tests, apply all eight migrations to a dedicated test database, then run:
 
 ~~~sh
 TEST_DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5433/TEST_DB?sslmode=disable' go test -race -count=1 ./...

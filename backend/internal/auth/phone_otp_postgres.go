@@ -83,8 +83,11 @@ func (r *PostgresPhoneOTPRepository) ConfirmOTP(ctx context.Context, phone, chal
 	err = tx.QueryRow(ctx, `INSERT INTO auth_users (phone_number,phone_verified_at,email_verified_at)
         VALUES ($1,clock_timestamp(),NULL)
         ON CONFLICT (phone_number) DO UPDATE SET phone_verified_at=EXCLUDED.phone_verified_at
-        RETURNING id::text,COALESCE(email,''),email_verified_at IS NOT NULL,phone_number,phone_verified_at IS NOT NULL`, phone).
-		Scan(&principal.User.ID, &principal.User.Email, &principal.User.EmailVerified, &principal.User.PhoneNumber, &principal.User.PhoneVerified)
+        RETURNING id::text`, phone).Scan(&principal.User.ID)
+	if err != nil {
+		return Principal{}, err
+	}
+	principal.User, err = loadSessionUser(ctx, tx, principal.User.ID)
 	if err != nil {
 		return Principal{}, err
 	}

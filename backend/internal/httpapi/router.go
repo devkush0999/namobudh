@@ -28,6 +28,8 @@ type AuthServices struct {
 	PasswordReset passwordResetService
 	PhoneOTP      phoneOTPService
 	Social        socialService
+	AccountLink   accountLinkService
+	Profile       profileService
 }
 
 func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) http.Handler {
@@ -56,6 +58,13 @@ func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) h
 	mux.Handle("POST /v1/auth/social/challenge", newIPLimiter().protect(socialChallenge(services.Social, logger)))
 	mux.Handle("POST /v1/auth/google", newIPLimiter().protect(socialSignIn(services.Social, "google", logger)))
 	mux.Handle("POST /v1/auth/apple", newIPLimiter().protect(socialSignIn(services.Social, "apple", logger)))
+	mux.Handle("GET /v1/auth/linked-accounts", RequireActiveSession(services.Sessions, logger, linkedAccounts(services.AccountLink, logger)))
+	mux.Handle("POST /v1/auth/link/contact/request", newIPLimiter().protect(RequireActiveSession(services.Sessions, logger, requestContactLink(services.AccountLink, logger))))
+	mux.Handle("POST /v1/auth/link/contact/confirm", newIPLimiter().protect(RequireActiveSession(services.Sessions, logger, confirmContactLink(services.AccountLink, logger))))
+	mux.Handle("POST /v1/auth/link/social/challenge", newIPLimiter().protect(RequireActiveSession(services.Sessions, logger, requestSocialLink(services.AccountLink, logger))))
+	mux.Handle("POST /v1/auth/link/social/confirm", newIPLimiter().protect(RequireActiveSession(services.Sessions, logger, confirmSocialLink(services.AccountLink, logger))))
+	mux.Handle("GET /v1/profile/me", RequireActiveSession(services.Sessions, logger, getProfile(services.Profile, logger)))
+	mux.Handle("PATCH /v1/profile/me", RequireActiveSession(services.Sessions, logger, updateProfile(services.Profile, logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")

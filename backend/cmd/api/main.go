@@ -14,6 +14,7 @@ import (
 	"github.com/devkush0999/namobudh/backend/internal/config"
 	"github.com/devkush0999/namobudh/backend/internal/email"
 	"github.com/devkush0999/namobudh/backend/internal/httpapi"
+	"github.com/devkush0999/namobudh/backend/internal/profile"
 	"github.com/devkush0999/namobudh/backend/internal/sms"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -52,7 +53,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -76,6 +77,10 @@ func run(logger *slog.Logger) error {
 	phoneSvc := auth.NewPhoneOTPService(phoneRepo, phoneTokens, access)
 	socialVerifier := auth.NewSocialTokenVerifier(cfg.GoogleClientIDs, cfg.AppleClientIDs, nil)
 	socialSvc := auth.NewSocialService(auth.NewPostgresSocialRepository(pool), socialVerifier, access)
+	linkEmailTokens := auth.NewLinkEmailTokens(cfg.VerificationKey)
+	linkPhoneTokens := auth.NewLinkPhoneTokens(cfg.PhoneOTPKey)
+	linkSvc := auth.NewAccountLinkService(auth.NewPostgresAccountLinkRepository(pool), linkEmailTokens, linkPhoneTokens, svc, socialVerifier)
+	profileSvc := profile.NewService(profile.NewPostgresRepository(pool))
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
 	workerCtx, stopWorker := context.WithCancel(root)
 	workerDone := make(chan struct{})
@@ -97,9 +102,27 @@ func run(logger *slog.Logger) error {
 		defer close(phoneWorkerDone)
 		auth.RunChallengeDelivery(workerCtx, phoneRepo, sendOTP, phoneTokens.Issue, "phone-otp", logger)
 	}()
+	linkEmailDone := make(chan struct{})
+	go func() {
+		defer close(linkEmailDone)
+		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "email"), mailer.SendLinkEmail, linkEmailTokens.Issue, "link-email", logger)
+	}()
+	linkPhoneDone := make(chan struct{})
+	go func() {
+		defer close(linkPhoneDone)
+		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "phone"), sendOTP, linkPhoneTokens.Issue, "link-phone", logger)
+	}()
 	cleanupDone := make(chan struct{})
 	go func() { defer close(cleanupDone); auth.RunAuthCleanup(workerCtx, loginRepo, logger) }()
-	defer func() { stopWorker(); <-workerDone; <-resetWorkerDone; <-phoneWorkerDone; <-cleanupDone }()
+	defer func() {
+		stopWorker()
+		<-workerDone
+		<-resetWorkerDone
+		<-phoneWorkerDone
+		<-linkEmailDone
+		<-linkPhoneDone
+		<-cleanupDone
+	}()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
 		Registration:  svc,
 		Verification:  verification,
@@ -109,6 +132,8 @@ func run(logger *slog.Logger) error {
 		PasswordReset: resetSvc,
 		PhoneOTP:      phoneSvc,
 		Social:        socialSvc,
+		AccountLink:   linkSvc,
+		Profile:       profileSvc,
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

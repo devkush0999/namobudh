@@ -27,6 +27,14 @@ func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 	case errors.Is(err, auth.ErrRefreshRateLimited), errors.Is(err, auth.ErrLoginRateLimited):
 		w.Header().Set("Retry-After", "300")
 		failure(w, 429, "RATE_LIMITED", "Too many attempts. Try again later.")
+	case errors.Is(err, auth.ErrInvalidLinkMethod):
+		failure(w, 422, "INVALID_LINK_METHOD", "Choose email or phone.")
+	case errors.Is(err, auth.ErrRecentSignInRequired):
+		failure(w, 403, "RECENT_SIGN_IN_REQUIRED", "Sign in again before linking an account.")
+	case errors.Is(err, auth.ErrLinkConflict):
+		failure(w, 409, "LINK_CONFLICT", "This login method is already in use.")
+	case errors.Is(err, auth.ErrInvalidLinkChallenge):
+		failure(w, 422, "INVALID_LINK_CHALLENGE", "Link challenge is invalid or expired.")
 	case errors.Is(err, auth.ErrInvalidSocialProvider):
 		failure(w, 422, "INVALID_SOCIAL_PROVIDER", "Choose Google or Apple.")
 	case errors.Is(err, auth.ErrInvalidSocialToken):

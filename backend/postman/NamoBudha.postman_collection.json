@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Namo Budha API",
-    "description": "Versioned API collection. Auth includes email, phone OTP via MSG91/local capture, Google and Apple native sign-in, shared sessions, logout and recovery. For social sign-in configure the provider client IDs, request a nonce, and acquire a fresh signed provider ID token using that nonce.",
+    "description": "Versioned Namo Budha Auth, Account Linking and Profile API. Use the Local environment. Complete email/phone or native social sign-in before protected requests. Account linking requires a fresh sign-in within 15 minutes, and separate verified proof of the new login method.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4349,6 +4349,1790 @@
               ],
               "cookie": [],
               "body": "{\n  \"error\": {\n    \"code\": \"SESSION_INACTIVE\",\n    \"message\": \"Session is inactive. Sign in again.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account / Linked methods",
+      "item": [
+        {
+          "name": "List linked methods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Lists only the authenticated account’s email, phone and provider identities."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Linked methods list\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Lists only the authenticated account’s email, phone and provider identities."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"method\": \"email\",\n      \"identifier\": \"learner@example.org\",\n      \"linked_at\": \"2026-12-20T08:00:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Missing authentication (negative)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Access token is mandatory."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Auth required\", () => pm.expect(pm.response.json().error.code).to.eql(\"AUTHENTICATION_REQUIRED\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Access token is mandatory."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"AUTHENTICATION_REQUIRED\",\n    \"message\": \"Sign in to continue.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account / Link email",
+      "description": "Freshly sign in to an account without a linked email. Use a free destination belonging to you. Retrieve the new linking challenge from Mailpit (local) or the configured provider, then complete within the same recent session. Existing credentials on another account produce 409.",
+      "item": [
+        {
+          "name": "01 · Request email link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/request",
+            "description": "The challenge is bound to the active user/session. Copy the delivered code into link_email_code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Link requested\", () => pm.expect(pm.response.json().data.status).to.eql(\"link_requested\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "202 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/request",
+                "description": "The challenge is bound to the active user/session. Copy the delivered code into link_email_code.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"link_requested\",\n    \"resend_after\": 60\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Confirm email link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/confirm",
+            "description": "Proof of the new credential attaches it to the current account. No separate user or session is created.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\",\n  \"code\": \"{{link_email_code}}\",\n  \"password\": \"{{link_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Account linked\", () => { const d=pm.response.json().data; pm.expect(d.status).to.eql(\"account_linked\"); pm.expect(d.method).to.eql(\"email\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/confirm",
+                "description": "Proof of the new credential attaches it to the current account. No separate user or session is created.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\",\n  \"code\": \"{{link_email_code}}\",\n  \"password\": \"{{link_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"account_linked\",\n    \"method\": \"email\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · List linked email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Confirm the email credential now belongs to the same account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Linked email\", () => pm.expect(pm.response.json().data.map(x=>x.method)).to.include(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Confirm the email credential now belongs to the same account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"method\": \"email\",\n      \"identifier\": \"<verified identifier>\",\n      \"linked_at\": \"2026-12-20T08:00:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay link proof (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/confirm",
+            "description": "A consumed contact challenge cannot be used twice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\",\n  \"code\": \"{{link_email_code}}\",\n  \"password\": \"{{link_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Consumed proof rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_LINK_CHALLENGE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/confirm",
+                "description": "A consumed contact challenge cannot be used twice.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"email\",\n  \"destination\": \"{{link_email}}\",\n  \"code\": \"{{link_email_code}}\",\n  \"password\": \"{{link_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_LINK_CHALLENGE\",\n    \"message\": \"Link challenge is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account / Link phone",
+      "description": "Freshly sign in to an account without a linked phone. Use a free destination belonging to you. Retrieve the new linking challenge from Mailpit (local) or the configured provider, then complete within the same recent session. Existing credentials on another account produce 409.",
+      "item": [
+        {
+          "name": "01 · Request phone link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/request",
+            "description": "The challenge is bound to the active user/session. Copy the delivered code into link_phone_otp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Link requested\", () => pm.expect(pm.response.json().data.status).to.eql(\"link_requested\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "202 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/request",
+                "description": "The challenge is bound to the active user/session. Copy the delivered code into link_phone_otp.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"link_requested\",\n    \"resend_after\": 60\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Confirm phone link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/confirm",
+            "description": "Proof of the new credential attaches it to the current account. No separate user or session is created.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\",\n  \"code\": \"{{link_phone_otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Account linked\", () => { const d=pm.response.json().data; pm.expect(d.status).to.eql(\"account_linked\"); pm.expect(d.method).to.eql(\"phone\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/confirm",
+                "description": "Proof of the new credential attaches it to the current account. No separate user or session is created.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\",\n  \"code\": \"{{link_phone_otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"account_linked\",\n    \"method\": \"phone\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · List linked phone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Confirm the phone credential now belongs to the same account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Linked phone\", () => pm.expect(pm.response.json().data.map(x=>x.method)).to.include(\"phone\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Confirm the phone credential now belongs to the same account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"method\": \"phone\",\n      \"identifier\": \"<verified identifier>\",\n      \"linked_at\": \"2026-12-20T08:00:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay link proof (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/contact/confirm",
+            "description": "A consumed contact challenge cannot be used twice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\",\n  \"code\": \"{{link_phone_otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Consumed proof rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_LINK_CHALLENGE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/contact/confirm",
+                "description": "A consumed contact challenge cannot be used twice.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"phone\",\n  \"destination\": \"{{link_phone_number}}\",\n  \"code\": \"{{link_phone_otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_LINK_CHALLENGE\",\n    \"message\": \"Link challenge is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account / Link Google",
+      "description": "Freshly sign in to your existing account without google attached. Obtain a provider ID token using the link nonce in step 01. This differs from ordinary sign-in nonce.",
+      "item": [
+        {
+          "name": "01 · Request social link nonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/challenge",
+            "description": "Use the nonce saved to link_google_nonce in your google authorization request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"google\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "const data=pm.response.json().data;",
+                  "if (pm.response.code===201&&data) { pm.environment.set(\"link_google_nonce\",data.nonce); pm.environment.unset(\"link_google_id_token\"); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/challenge",
+                "description": "Use the nonce saved to link_google_nonce in your google authorization request.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"google\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"nonce\": \"<random nonce>\",\n    \"expires_in\": 300\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Confirm social link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/confirm",
+            "description": "Paste the fresh ID token into link_google_id_token. Both the native provider proof and original session are required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"google\",\n  \"id_token\": \"{{link_google_id_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Provider linked\", () => pm.expect(pm.response.json().data.method).to.eql(\"google\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/confirm",
+                "description": "Paste the fresh ID token into link_google_id_token. Both the native provider proof and original session are required.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"google\",\n  \"id_token\": \"{{link_google_id_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"account_linked\",\n    \"method\": \"google\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · List linked google",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Confirm the google credential now belongs to the same account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Linked google\", () => pm.expect(pm.response.json().data.map(x=>x.method)).to.include(\"google\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Confirm the google credential now belongs to the same account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"method\": \"google\",\n      \"identifier\": \"<verified identifier>\",\n      \"linked_at\": \"2026-12-20T08:00:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay link nonce (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/confirm",
+            "description": "Replay of the signed token and consumed link nonce is rejected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"google\",\n  \"id_token\": \"{{link_google_id_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Consumed nonce rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_LINK_CHALLENGE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/confirm",
+                "description": "Replay of the signed token and consumed link nonce is rejected.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"google\",\n  \"id_token\": \"{{link_google_id_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_LINK_CHALLENGE\",\n    \"message\": \"Link challenge is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account / Link Apple",
+      "description": "Freshly sign in to your existing account without apple attached. Obtain a provider ID token using the link nonce in step 01. This differs from ordinary sign-in nonce.",
+      "item": [
+        {
+          "name": "01 · Request social link nonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/challenge",
+            "description": "Use the nonce saved to link_apple_nonce in your apple authorization request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"apple\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "const data=pm.response.json().data;",
+                  "if (pm.response.code===201&&data) { pm.environment.set(\"link_apple_nonce\",data.nonce); pm.environment.unset(\"link_apple_id_token\"); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/challenge",
+                "description": "Use the nonce saved to link_apple_nonce in your apple authorization request.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"apple\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"nonce\": \"<random nonce>\",\n    \"expires_in\": 300\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Confirm social link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/confirm",
+            "description": "Paste the fresh ID token into link_apple_id_token. Both the native provider proof and original session are required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"apple\",\n  \"id_token\": \"{{link_apple_id_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Provider linked\", () => pm.expect(pm.response.json().data.method).to.eql(\"apple\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/confirm",
+                "description": "Paste the fresh ID token into link_apple_id_token. Both the native provider proof and original session are required.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"apple\",\n  \"id_token\": \"{{link_apple_id_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"account_linked\",\n    \"method\": \"apple\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · List linked apple",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/linked-accounts",
+            "description": "Confirm the apple credential now belongs to the same account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Linked apple\", () => pm.expect(pm.response.json().data.map(x=>x.method)).to.include(\"apple\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/linked-accounts",
+                "description": "Confirm the apple credential now belongs to the same account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"method\": \"apple\",\n      \"identifier\": \"<verified identifier>\",\n      \"linked_at\": \"2026-12-20T08:00:00Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Replay link nonce (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/link/social/confirm",
+            "description": "Replay of the signed token and consumed link nonce is rejected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"apple\",\n  \"id_token\": \"{{link_apple_id_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Consumed nonce rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_LINK_CHALLENGE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/link/social/confirm",
+                "description": "Replay of the signed token and consumed link nonce is rejected.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"provider\": \"apple\",\n  \"id_token\": \"{{link_apple_id_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_LINK_CHALLENGE\",\n    \"message\": \"Link challenge is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile / Current user",
+      "description": "Any active verified session can read and edit only its own profile. Profile fields are separate from login credentials.",
+      "item": [
+        {
+          "name": "01 · Read own profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/profile/me",
+            "description": "Defaults are returned for existing accounts with no profile row."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Current user profile\", () => pm.expect(pm.response.json().data.user_id).to.eql(pm.environment.get(\"user_id\")));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/profile/me",
+                "description": "Defaults are returned for existing accounts with no profile row."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"user_id\": \"<authenticated user ID>\",\n    \"display_name\": \"नमो बुद्ध\",\n    \"profession\": \"Developer\",\n    \"interests\": \"Education\",\n    \"district\": \"Nagpur\",\n    \"village\": \"Sonegaon\",\n    \"language\": \"mr\",\n    \"updated_at\": \"2026-12-20T08:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/profile/me",
+            "description": "Save English/Marathi display name, occupation, interests and location labels.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"नमो बुद्ध\",\n  \"profession\": \"Developer\",\n  \"interests\": \"Education\",\n  \"district\": \"Nagpur\",\n  \"village\": \"Sonegaon\",\n  \"language\": \"mr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Profile saved\", () => { const p=pm.response.json().data; pm.expect(p.display_name).to.eql(\"नमो बुद्ध\"); pm.expect(p.profession).to.eql(\"Developer\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/profile/me",
+                "description": "Save English/Marathi display name, occupation, interests and location labels.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"display_name\": \"नमो बुद्ध\",\n  \"profession\": \"Developer\",\n  \"interests\": \"Education\",\n  \"district\": \"Nagpur\",\n  \"village\": \"Sonegaon\",\n  \"language\": \"mr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"user_id\": \"<authenticated user ID>\",\n    \"display_name\": \"नमो बुद्ध\",\n    \"profession\": \"Developer\",\n    \"interests\": \"Education\",\n    \"district\": \"Nagpur\",\n    \"village\": \"Sonegaon\",\n    \"language\": \"mr\",\n    \"updated_at\": \"2026-12-20T08:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · Partial profile patch",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/profile/me",
+            "description": "Only language changes; previously saved name and profile text remain.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Partial merge\", () => {const p=pm.response.json().data; pm.expect(p.language).to.eql(\"en\"); pm.expect(p.display_name).to.eql(\"नमो बुद्ध\");});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/profile/me",
+                "description": "Only language changes; previously saved name and profile text remain.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"language\": \"en\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"user_id\": \"<authenticated user ID>\",\n    \"display_name\": \"नमो बुद्ध\",\n    \"profession\": \"Developer\",\n    \"interests\": \"Education\",\n    \"district\": \"Nagpur\",\n    \"village\": \"Sonegaon\",\n    \"language\": \"en\",\n    \"updated_at\": \"2026-12-20T08:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Invalid language (negative)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/profile/me",
+            "description": "Only English (en) and Marathi (mr) are supported.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"hi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Invalid profile rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_PROFILE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/profile/me",
+                "description": "Only English (en) and Marathi (mr) are supported.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"language\": \"hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_PROFILE\",\n    \"message\": \"Check the profile fields and language.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "05 · Inject another user ID (negative)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/profile/me",
+            "description": "A client cannot choose the profile owner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"untrusted-user\",\n  \"display_name\": \"Invalid owner\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Owner input rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_JSON\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "400 example",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/profile/me",
+                "description": "A client cannot choose the profile owner.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"untrusted-user\",\n  \"display_name\": \"Invalid owner\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_JSON\",\n    \"message\": \"Send a valid JSON object.\"\n  }\n}"
             }
           ]
         }

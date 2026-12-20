@@ -15,6 +15,7 @@ var (
 type LoginCredential struct {
 	UserID       string
 	PasswordHash string
+	User         SessionUser
 }
 
 type LoginRepository interface {
@@ -94,7 +95,7 @@ func (s *LoginService) Login(ctx context.Context, input LoginInput) (SessionResu
 	return SessionResult{
 		AccessToken: access, RefreshToken: refresh, TokenType: "Bearer",
 		ExpiresIn: int64(AccessTokenLifetime / time.Second), RefreshExpiresIn: int64(RefreshTokenLifetime / time.Second),
-		SessionID: sessionID, User: SessionUser{ID: credential.UserID, Email: email, EmailVerified: true},
+		SessionID: sessionID, User: credential.User,
 	}, nil
 }
 

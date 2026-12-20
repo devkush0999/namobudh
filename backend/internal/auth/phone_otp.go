@@ -21,17 +21,24 @@ const (
 	PhoneOTPResendDelay = time.Minute
 )
 
-type PhoneOTPTokens struct{ key []byte }
+type PhoneOTPTokens struct {
+	key     []byte
+	purpose string
+}
 
 func NewPhoneOTPTokens(key []byte) PhoneOTPTokens {
-	return PhoneOTPTokens{key: append([]byte(nil), key...)}
+	return PhoneOTPTokens{key: append([]byte(nil), key...), purpose: "phone-otp"}
+}
+
+func NewLinkPhoneTokens(key []byte) PhoneOTPTokens {
+	return PhoneOTPTokens{key: append([]byte(nil), key...), purpose: "link-phone"}
 }
 
 // The server derives an unpredictable six-digit code from the randomly
 // generated challenge UUID and a dedicated secret. No raw OTP is persisted.
 func (t PhoneOTPTokens) Issue(phone, challenge string) string {
 	mac := hmac.New(sha256.New, t.key)
-	mac.Write([]byte("namo:phone-otp:v1\x00" + phone + "\x00" + challenge))
+	mac.Write([]byte("namo:" + t.purpose + ":v1\x00" + phone + "\x00" + challenge))
 	value := binary.BigEndian.Uint64(mac.Sum(nil)[:8]) % 1000000
 	return fmt.Sprintf("%06d", value)
 }

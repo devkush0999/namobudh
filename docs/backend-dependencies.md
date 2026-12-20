@@ -53,6 +53,7 @@ Review go.mod, go.sum and vendor changes together. Regenerating the vendor tree 
 - Final govulncheck v1.8.0 scans on Go 1.27.5 reported no known vulnerabilities for macOS ARM64 and Linux ARM64 (Oracle Cloud target candidate). go mod verify succeeded. The vendor snapshot is approximately 5.1 MiB.
 - Mobile OTP implementation added no third-party dependency. Repeated govulncheck on 20 December 2026 for macOS ARM64 and Linux ARM64 with the SMS HTTP adapter; no known vulnerabilities found.
 - Google/Apple token validation and MSG91 Flow SMS use existing golang-jwt and Go standard-library crypto/HTTP packages. No new application modules added. Repeated govulncheck on 20 December 2026 for macOS ARM64 and Linux ARM64; no known vulnerabilities reported.
+- Account linking and profile APIs use the existing pgx and Go standard library. No module changes. Govulncheck repeated on macOS ARM64 and Linux ARM64 on 20 December 2026; no known vulnerabilities reported.
 - Repeat the scan when dependencies or Go versions change and regularly before releasing to Oracle Cloud. Track findings in this document.
 
 The vulnerability scan tool is not an application dependency. See the [Go vulnerability database](https://vuln.go.dev/) for current advisory data.
