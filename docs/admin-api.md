@@ -27,7 +27,7 @@ An owner receives no implicit editorial, village review or support rights. Use d
 ## Platform operations
 
 - Operations can GET /admin/villages?q=, POST /admin/villages and POST /admin/villages/{id}. Use the registered code and expected_version for edits. Village IDs remain stable and there is no cascade-delete endpoint.
-- Operations can GET /admin/switches. Only owner can POST /admin/switches with action, enabled, reason and expected_version. Actions include posting, enquiries and contact. **Disabling contact deletes all current grants** so re-enabling requires both parties to consent again. Posting limits new submissions, replies, listings, photos, services, changes and events. It does not hide published items.
+- Operations can GET /admin/switches. Only owner can POST /admin/switches with action, enabled, reason and expected_version. Actions include posting, enquiries, contact and push. **Disabling contact deletes all current grants** so re-enabling requires both parties to consent again. Posting limits new submissions, replies, listings, photos, services, changes and events. It does not hide published items.
 - Trust can GET /admin/submissions?q=pending and GET /admin/reports. Optional village_id scopes either query. These return metadata only. A separate staff member can POST /admin/submissions/{id}/actions with expected_version, reason and remove or cancel. Cancel keeps a published event cancellation visible. Remove is a takedown. Review reports in the village queue for private details and formal decisions.
 
 ## Existing scoped APIs for the panel

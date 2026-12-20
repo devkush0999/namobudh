@@ -29,6 +29,7 @@ func (s *Store) Maintain(ctx context.Context) error {
 			return err
 		}
 		for _, q := range []string{
+			`delete from push_outbox where id in (select o.id from push_outbox o join notifications n on n.id=o.notification_id where n.read_at is not null or n.created_at<=now()-interval '24 hours' limit 1000 for update of o skip locked)`,
 			`delete from command_receipts where ctid in (select ctid from command_receipts where created_at<now()-interval '7 days' order by created_at limit 5000 for update skip locked)`,
 			`with batch as (select id from enquiries where status in ('pending','accepted','estimated') and expires_at<=now() limit 500 for update skip locked)
  update enquiries set status='expired',version=version+1 where id in (select id from batch)`,

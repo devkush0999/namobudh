@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/devkush0999/namobudh/backend/internal/auth"
+	"github.com/devkush0999/namobudh/backend/internal/product"
 )
 
 func (f *fixture) owner(t *testing.T) {
@@ -130,4 +131,31 @@ func TestAccountDeletion(t *testing.T) {
 	if err := f.pool.QueryRow(context.Background(), "select deleted_at is not null and email is null and password_hash is null from auth_users where id=$1", f.users[0]).Scan(&erased); err != nil || !erased {
 		t.Fatal(err)
 	}
+}
+
+func TestPushQueue(t *testing.T) {
+	f := setupProduct(t)
+	f.owner(t)
+	f.sql(t, "update product_switches set enabled=true where action='push'")
+	t.Cleanup(func() { f.sql(t, "update product_switches set enabled=false where action='push'") })
+	device := idOf(t, f.call(t, 1, "PUT notifications/devices", `{"token":"ExpoPushToken[`+f.village+`]"}`, 200))
+	f.sql(t, "insert into notifications(recipient,actor,kind,resource_id,version) values($1,$2,'test',$2,1)", f.users[1], f.users[2])
+	store := product.Store{Pool: f.pool}
+	n := 0
+	send := func(ctx context.Context, token string) error { n++; return nil }
+	f.call(t, 1, "PUT notifications/settings", `{"mute":true,"weekly":false}`, 200)
+	if _, err := store.DeliverOne(context.Background(), send); err != nil || n != 0 {
+		t.Fatal(err, n)
+	}
+	f.call(t, 1, "PUT notifications/settings", `{"mute":false,"weekly":false}`, 200)
+	for i := 0; i < 2; i++ {
+		if _, err := store.DeliverOne(context.Background(), send); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n != 1 {
+		t.Fatal("duplicate push")
+	}
+	f.call(t, 0, "GET admin/push", "", 200)
+	f.call(t, 1, "DELETE notifications/devices/"+device, "", 200)
 }

@@ -3,6 +3,9 @@ package httpapi
 import "github.com/devkush0999/namobudh/backend/internal/product"
 
 func (a productAPI) adminRoutes() {
+	bind(a, "PUT /v1/notifications/devices", product.RegisterDevice)
+	bind(a, "DELETE /v1/notifications/devices/{id}", product.UnregisterDevice)
+	bindScoped(a, "GET /v1/admin/push", "operations", product.PushHealth)
 	bind(a, "GET /v1/account/deletion", product.DeletionStatus)
 	bind(a, "POST /v1/account/deletion", product.RequestDeletion)
 	bind(a, "DELETE /v1/account/deletion/{id}", product.CancelDeletion)

@@ -20,7 +20,7 @@ const groups={
  'Events and invitations':/^(event|family|saved_events)/,
  'Business and contact consent':/^(listing|services|enquir|estimates|contact_grants)/,
  'Centres and editorial':/^(centre|follow|content)/,
- 'Operations and safety':/^(product_|command_|report|notification|support|platform_|staff_|admin_|account_)/
+ 'Operations and safety':/^(push_|product_|command_|report|notification|support|platform_|staff_|admin_|account_)/
 };
 for(const n of names) assert.equal(Object.values(groups).filter(g=>g.test(n)).length,1,n);
 assert(names.includes('auth_users')&&links.length>0,'Select a migrated Namo Budha database');

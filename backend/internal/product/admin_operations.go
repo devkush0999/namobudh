@@ -75,7 +75,7 @@ func SetSwitch(ctx context.Context, tx pgx.Tx, r Request, in SwitchInput) (Resul
 		return nil, Invalid
 	}
 	switch in.Action {
-	case "posting", "enquiries", "contact":
+	case "posting", "enquiries", "contact", "push":
 	default:
 		return nil, Invalid
 	}

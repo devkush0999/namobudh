@@ -95,7 +95,7 @@ The product suite now exercises real active and revoked sessions. TestConcurrent
 
 ### Release boundary
 
-The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Unlisted family access is covered in 22. External push delivery remains outside the pilot.
+The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Unlisted family access is covered in 22. Live push delivery requires provider configuration. See 27.
 
 ### Local verification record
 
@@ -120,3 +120,7 @@ Admin operations now cover versioned village records, audited switch changes and
 Added active session management and a two-party account closure workflow. See [retention and limitations](admin-api.md). TestAccountDeletion uses only synthetic accounts and verifies cancellation, authorization and credential removal.
 
 [Five-phase delivery plan and verification status](backend-phases.md)
+
+## 27 · Expo notification queue
+
+The optional push worker is disabled by default. See [delivery configuration](backend-phases.md). TestPushQueue uses an injected sender, tests mute and duplicate suppression and never sends a real alert.

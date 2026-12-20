@@ -21,3 +21,7 @@ The target Oracle host, API domain, TLS termination and secrets need environment
 ## 5. Mobile handoff
 
 The existing Expo application is still local. Its integration requires mobile work after the backend-only phase. Use secure session storage, single-flight refresh, per-account offline queues and explicit cache invalidation on logout. The admin panel UI is deferred.
+
+### Expo transport
+
+Register after OS opt-in via PUT /v1/notifications/devices with token. Use DELETE /v1/notifications/devices/{id} to unregister. The API accepts up to five Expo devices per user. Revoked sessions drop registrations and pending sends. New inbox records queue an opaque, generic alert. Workers use expiring leases and skip locked rows, retry up to five times and recheck eligibility before sending. Only enable after provisioning the Expo project, access token and testing on actual devices. Set EXPO_PUSH_ACCESS_TOKEN in server secrets and enable the push switch separately. GET /v1/admin/push shows queue counts. Old entries expire after a day. Acceptance means provider acceptance, not confirmed device delivery. A crash between acceptance and settlement can duplicate a notification. Receipt polling, mobile token lifecycle and live device validation remain open.
