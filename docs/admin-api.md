@@ -45,3 +45,9 @@ An owner receives no implicit editorial, village review or support rights. Use d
 | Village audit and metrics | /villages/{id}/audit and /villages/{id}/overview | separate role decisions | village moderator |
 
 Private invitation tokens, contact values, OTPs and password material are excluded. Admin commands cover the platform, while independent reviewers still approve local submissions.
+
+## Account closure
+
+GET /account/sessions shows current active sessions. DELETE /account/sessions/others ends other sessions. With a recent sign-in POST /account/deletion with confirm=true to request closure. GET /account/deletion returns the latest state. DELETE /account/deletion/{request_id} cancels a pending request.
+
+Trust staff list /admin/deletions. **POST /admin/deletions/{request_id}/complete is irreversible.** Match the requesting user_id, supply a reason, confirm operational handoffs and remove privileged roles first. No admin can open a request on another user's behalf. Completion removes login methods, sessions, profile, uploads, guest access, consent and private records, closes enquiries and redacts authored submissions. It retains an opaque account tombstone, decisions, reports, institutional records, editorial publications and other participants' data. This is not a guarantee of legal erasure. Define backup expiry, report retention, provider revocation, and a manual review for personal data in retained free text before enabling production closures. On-device data is separate.

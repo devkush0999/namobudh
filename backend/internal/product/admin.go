@@ -83,7 +83,7 @@ func SetRole(ctx context.Context, tx pgx.Tx, r Request, in RoleInput) (Result, e
 		return nil, Forbidden
 	}
 	var owner bool
-	if err := tx.QueryRow(ctx, "select staff(id,'owner') from auth_users where id=$1 for update", r.ID).Scan(&owner); err != nil {
+	if err := tx.QueryRow(ctx, "select staff(id,'owner') from auth_users where id=$1 and deleted_at is null for update", r.ID).Scan(&owner); err != nil {
 		return nil, err
 	}
 	if owner {

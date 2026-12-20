@@ -5,7 +5,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const safeUsers = `select u.id,u.created_at,u.suspended_at,u.admin_version version,p.display_name,
+const safeUsers = `select u.id,u.created_at,u.deleted_at,u.suspended_at,u.admin_version version,p.display_name,
  u.email_verified_at is not null email_verified,u.phone_verified_at is not null phone_verified,
  exists(select from auth_social_identities i where i.user_id=u.id) social_linked,
  (select count(*) from auth_sessions a where a.user_id=u.id and a.revoked_at is null and a.expires_at>now()) active_sessions
@@ -33,7 +33,7 @@ func UserAction(ctx context.Context, tx pgx.Tx, r Request, in Intervention) (Res
 	}
 	var version int
 	var suspended, protected bool
-	err := tx.QueryRow(ctx, `select admin_version,suspended_at is not null from auth_users where id=$1 for update`, r.ID).Scan(&version, &suspended)
+	err := tx.QueryRow(ctx, `select admin_version,suspended_at is not null from auth_users where id=$1 and deleted_at is null for update`, r.ID).Scan(&version, &suspended)
 	if err != nil {
 		return nil, err
 	}

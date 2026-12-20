@@ -26,7 +26,7 @@ done
 go run -mod=vendor ./cmd/api
 ~~~
 
-Apply migrations in order, once each. For existing databases apply only the missing migrations up to 000025. Back up first and test restoration in staging. Migration 000008 expands social identity uniqueness to allow Google and Apple on one account, creates session-bound contact links, and adds private user profiles. Existing profiles default on first read and save on first patch. Existing keys and provider configuration remain valid; no new environment keys.
+Apply migrations in order, once each. For existing databases apply only the missing migrations up to 000026. Back up first and test restoration in staging. Migration 000008 expands social identity uniqueness to allow Google and Apple on one account, creates session-bound contact links, and adds private user profiles. Existing profiles default on first read and save on first patch. Existing keys and provider configuration remain valid; no new environment keys.
 
 ## Mobile SMS delivery
 
@@ -100,7 +100,7 @@ go test -mod=vendor -race ./...
 go vet -mod=vendor ./...
 ~~~
 
-For PostgreSQL integration tests, apply all 25 migrations to a dedicated test database, then run:
+For PostgreSQL integration tests, apply all 26 migrations to a dedicated test database, then run:
 
 ~~~sh
 TEST_DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5433/TEST_DB?sslmode=disable' go test -race -count=1 ./...

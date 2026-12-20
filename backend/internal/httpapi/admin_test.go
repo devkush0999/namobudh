@@ -106,3 +106,28 @@ func TestAdminSwitch(t *testing.T) {
 	f.call(t, 1, "POST listings", `{}`, 403)
 	f.call(t, 0, path, fmt.Sprintf(`{"action":"posting","expected_version":%d,"enabled":true,"reason":"recovered"}`, v+1), 200)
 }
+func TestAccountDeletion(t *testing.T) {
+	f := setupProduct(t)
+	listing, _ := f.business(t)
+	f.sql(t, "insert into platform_staff values($1,'trust',now()+interval '1 hour')", f.users[2])
+	f.call(t, 0, "GET account/sessions", "", 200)
+	f.call(t, 0, "DELETE account/sessions/others", "", 200)
+	path := "POST account/deletion"
+	first := idOf(t, f.call(t, 0, path, `{"confirm":true}`, 200))
+	f.call(t, 1, "DELETE account/deletion/"+first, "", 404)
+	f.call(t, 0, "DELETE account/deletion/"+first, "", 200)
+	complete := func(id string) string { return "POST admin/deletions/" + id + "/complete" }
+	body := `{"user_id":"` + f.users[0] + `","reason":"Verified withdrawal request"}`
+	f.call(t, 2, complete(first), body, 404)
+	second := idOf(t, f.call(t, 0, path, `{"confirm":true}`, 200))
+	f.call(t, 0, "GET account/deletion", "", 200)
+	f.call(t, 2, "GET admin/deletions", "", 200)
+	f.call(t, 1, complete(second), body, 403)
+	f.call(t, 2, complete(second), body, 200)
+	f.call(t, 0, "GET villages", "", 401)
+	f.call(t, 1, "GET listings/"+listing, "", 404)
+	var erased bool
+	if err := f.pool.QueryRow(context.Background(), "select deleted_at is not null and email is null and password_hash is null from auth_users where id=$1", f.users[0]).Scan(&erased); err != nil || !erased {
+		t.Fatal(err)
+	}
+}

@@ -114,3 +114,7 @@ The HTTP suite covered 79.4% of statements in internal/product. A local PostgreS
 ## 25 · Platform controls
 
 Admin operations now cover versioned village records, audited switch changes and intervention for published submissions. Disabling contact clears prior consent atomically. See [admin controls](admin-api.md) for the role map and destructive switch behavior. Run TestAdminVillage, TestAdminIntervention and TestAdminSwitch only on a dedicated test database.
+
+## 26 · Account privacy
+
+Added active session management and a two-party account closure workflow. See [retention and limitations](admin-api.md). TestAccountDeletion uses only synthetic accounts and verifies cancellation, authorization and credential removal.

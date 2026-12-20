@@ -3,6 +3,13 @@ package httpapi
 import "github.com/devkush0999/namobudh/backend/internal/product"
 
 func (a productAPI) adminRoutes() {
+	bind(a, "GET /v1/account/deletion", product.DeletionStatus)
+	bind(a, "POST /v1/account/deletion", product.RequestDeletion)
+	bind(a, "DELETE /v1/account/deletion/{id}", product.CancelDeletion)
+	bind(a, "GET /v1/account/sessions", product.MySessions)
+	bind(a, "DELETE /v1/account/sessions/others", product.EndOtherSessions)
+	bindScoped(a, "GET /v1/admin/deletions", "trust", product.DeletionQueue)
+	bindScoped(a, "POST /v1/admin/deletions/{id}/complete", "trust", product.CompleteDeletion)
 	bindScoped(a, "GET /v1/admin/villages", "operations", product.VillageInventory)
 	bindScoped(a, "POST /v1/admin/villages", "operations", product.ManageVillage)
 	bindScoped(a, "POST /v1/admin/villages/{id}", "operations", product.ManageVillage)
