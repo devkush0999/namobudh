@@ -117,3 +117,53 @@ func TestVillageAccess(t *testing.T) {
 	f.call(t, 0, "DELETE blocks/"+f.users[1], "", 200)
 	f.call(t, 0, "DELETE villages/"+f.village+"/membership", "", 200)
 }
+func (f *fixture) approve(t *testing.T, id string) {
+	t.Helper()
+	f.call(t, 3, "POST reviews/"+id+"/decision", `{"expected_version":1,"decision":"approve"}`, 200)
+}
+func TestCircles(t *testing.T) {
+	f := setupProduct(t)
+	f.join(t, 0)
+	f.join(t, 1)
+	var c string
+	if err := f.pool.QueryRow(context.Background(), "insert into circles(village_id,name,restricted) values($1,'Study',true) returning id", f.village).Scan(&c); err != nil {
+		t.Fatal(err)
+	}
+	f.call(t, 0, "GET villages/"+f.village+"/circles", "", 200)
+	for _, i := range []int{0, 1} {
+		f.call(t, i, "POST circles/"+c+"/memberships", "", 200)
+		f.call(t, 3, "GET circles/"+c+"/requests", "", 200)
+		f.call(t, 3, "POST circles/"+c+"/decision", `{"user_id":"`+f.users[i]+`","decision":"approve"}`, 200)
+	}
+	path := "circles/" + c + "/threads"
+	body := `{"kind":"question","body":"शिक्षण"}`
+	f.call(t, 2, "POST "+path, body, 404)
+	w := f.request(0, "POST "+path, body, "retry-001")
+	id := idOf(t, w.Body.String())
+	if idOf(t, f.request(0, "POST "+path, body, "retry-001").Body.String()) != id || f.request(0, "POST "+path, strings.Replace(body, "question", "post", 1), "retry-001").Code != 409 {
+		t.Fatal("retry")
+	}
+	if strings.Contains(f.call(t, 1, "GET "+path, "", 200), id) {
+		t.Fatal("unapproved")
+	}
+	f.sql(t, "insert into village_moderators values($1,$2,now()+interval '1 hour')", f.village, f.users[0])
+	for _, i := range []int{0, 1} {
+		f.call(t, i, "POST reviews/"+id+"/decision", `{"expected_version":1,"decision":"approve"}`, 404)
+	}
+	f.call(t, 3, "GET villages/"+f.village+"/reviews", "", 200)
+	f.approve(t, id)
+	f.call(t, 3, "POST reviews/"+id+"/decision", `{"expected_version":1,"decision":"reject"}`, 409)
+	replies := "threads/" + id + "/replies"
+	reply := idOf(t, f.call(t, 1, "POST "+replies, `{"body":"answer"}`, 200))
+	f.approve(t, reply)
+	if !strings.Contains(f.call(t, 0, "GET "+replies, "", 200), reply) {
+		t.Fatal("missing answer")
+	}
+	f.call(t, 0, "PUT blocks/"+f.users[1], "", 200)
+	if strings.Contains(f.call(t, 1, "GET "+path, "", 200), id) {
+		t.Fatal("block bypass")
+	}
+	f.call(t, 0, "GET submissions/me", "", 200)
+	f.call(t, 0, "DELETE submissions/"+id, "", 200)
+	f.call(t, 0, "DELETE circles/"+c+"/memberships/me", "", 200)
+}

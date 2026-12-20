@@ -18,3 +18,7 @@ All product paths use /v1. Import the Postman collection and Local environment. 
 ## 09 · Villages and safety
 
 Migration 000009 adds canonical villages, membership, expiring moderator grants, blocks and transactional POST receipts. Operators import verified villages with a unique code and grant village_moderators only after identity checks. No public role assignment. GET /villages?q= searches name, code or district. PUT /villages/{id}/membership requires adult self-attestation and rules_version 1. DELETE leaves. This is separate from the free text private profile. GET /blocks lists outgoing blocks. PUT or DELETE /blocks/{id} sets one direction. The SQL blocked function checks both directions. TestVillageAccess covers authentication, rules, rejected actor overrides and repeat membership.
+
+## 10 · Community
+
+Operators provision circles per village. Village members join open circles directly. Restricted circles require moderator approval. Leaving a village clears circle memberships. Submit a post or question, then a single level of replies. Only active members see approved content. The author can inspect submissions or remove one. Review locks the submission, checks expected_version and appends a decision audit atomically. Approve and reject are the only review decisions. TestCircles exercises restricted membership, concurrent-safe receipt reuse, stale reviews, self-approval denial and bilateral blocks.
