@@ -15,12 +15,13 @@ import (
 )
 
 type Store struct{ Pool *pgxpool.Pool }
-type Request struct{ Actor, ID, Village, Before, Search, Key, Operation string }
+type Request struct{ Actor, ID, Village, Before, Search, Key, Operation, Switch string }
 type Result = json.RawMessage
 type Action[T any] func(context.Context, pgx.Tx, Request, T) (Result, error)
 type Empty struct{}
 
 var (
+	Limited    = errors.New("write quota reached")
 	Invalid    = errors.New("invalid input")
 	Conflict   = errors.New("state conflict")
 	Hidden     = errors.New("record unavailable")
@@ -45,8 +46,22 @@ func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (R
 	if create && !keyPattern.MatchString(r.Key) {
 		return nil, Invalid
 	}
+	if !strings.HasPrefix(r.Operation, "GET ") && !strings.HasPrefix(r.Operation, "HEAD ") {
+		if err := s.allow(ctx, r.Actor); err != nil {
+			return nil, err
+		}
+	}
 	var out Result
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if r.Switch != "" {
+			var enabled bool
+			if err := tx.QueryRow(ctx, "select enabled from product_switches where action=$1", r.Switch).Scan(&enabled); err != nil {
+				return err
+			}
+			if !enabled {
+				return Forbidden
+			}
+		}
 		if create {
 			// Unique insert waits for concurrent retries. Only mutation acknowledgements are cached.
 			payload, err := json.Marshal(in)

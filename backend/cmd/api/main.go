@@ -54,7 +54,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text || 'product_switches'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -113,6 +113,9 @@ func run(logger *slog.Logger) error {
 		defer close(linkPhoneDone)
 		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "phone"), sendOTP, linkPhoneTokens.Issue, "link-phone", logger)
 	}()
+	products := &product.Store{Pool: pool}
+	productDone := make(chan struct{})
+	go func() { defer close(productDone); products.RunMaintenance(workerCtx, logger) }()
 	cleanupDone := make(chan struct{})
 	go func() { defer close(cleanupDone); auth.RunAuthCleanup(workerCtx, loginRepo, logger) }()
 	defer func() {
@@ -123,6 +126,7 @@ func run(logger *slog.Logger) error {
 		<-linkEmailDone
 		<-linkPhoneDone
 		<-cleanupDone
+		<-productDone
 	}()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
 		Registration:  svc,
@@ -135,7 +139,7 @@ func run(logger *slog.Logger) error {
 		Social:        socialSvc,
 		AccountLink:   linkSvc,
 		Profile:       profileSvc,
-		Product:       &product.Store{Pool: pool},
+		Product:       products,
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

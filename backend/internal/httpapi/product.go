@@ -134,12 +134,23 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 		}
 		q := r.URL.Query()
 		req := product.Request{Actor: p.User.ID, ID: r.PathValue("id"), Village: q.Get("village_id"), Search: q.Get("q"), Before: q.Get("after"), Operation: r.Method + " " + r.URL.Path, Key: r.Header.Get("Idempotency-Key")}
+		switch pattern {
+		case "POST /v1/events", "POST /v1/listings", "POST /v1/listings/{id}/photos", "POST /v1/listings/{id}/services", "POST /v1/circles/{id}/threads", "POST /v1/threads/{id}/replies", "POST /v1/submissions/{id}/changes":
+			req.Switch = "posting"
+		case "POST /v1/services/{id}/enquiries":
+			req.Switch = "enquiries"
+		case "PUT /v1/enquiries/{id}/contact/me", "GET /v1/enquiries/{id}/contact":
+			req.Switch = "contact"
+		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
 		out, err := product.Run(ctx, a.services.Product, req, body, fn)
 		switch {
 		case err == nil:
 			jsonResponse(w, 200, map[string]any{"data": out})
+		case errors.Is(err, product.Limited):
+			w.Header().Set("Retry-After", "60")
+			failure(w, 429, "RATE_LIMITED", "Try again later.")
 		case errors.Is(err, product.Invalid):
 			failure(w, 422, "INVALID_INPUT", "Check fields and idempotency key.")
 		case errors.Is(err, product.Hidden):

@@ -47,7 +47,7 @@ func Resolve(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, er
  insert into notifications(recipient,kind,resource_id,version) select reporter,'report_resolved',id,1 from done`, r.ID, r.Actor, in.Decision)
 }
 func Notices(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at from notifications where recipient=$1 and id>`+after+` and (actor is null or not blocked($1,actor)) order by id`, r.Actor, r.Before)
+	return list(ctx, tx, `select id,kind,resource_id,created_at,read_at,summary_count from notifications where recipient=$1 and id>`+after+` and (actor is null or not blocked($1,actor)) order by id`, r.Actor, r.Before)
 }
 func MarkRead(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return one(ctx, tx, `update notifications set read_at=coalesce(read_at,now()) where recipient=$1 and id=$2 returning json_build_object('read',true)`, r.Actor, r.ID)

@@ -62,3 +62,9 @@ Provision platform_staff with support or access scope directly after offline ide
 ## 20 · Listing photos
 
 At most five JPEGs per listing. Limit each to 1280 pixels per axis and 512 KiB before and after re-encoding. Send plain Base64 without a data URL prefix. Each photo needs independent review. Reject deletes the bytes. GET /photos/{id} checks visibility and returns jpeg_base64. TestPhotos verifies malformed input, owner checks, moderation and deletion. The pilot stores bounded media in PostgreSQL. Move blobs to private object storage behind the same authorization checks before high-volume rollout.
+
+## 21 · Operational controls
+
+Product writes have a database-backed fixed minute quota of 60 attempts per account after decoding. Protect ingress against unauthenticated floods separately. Operators can set enabled=false on individual product_switches rows for posting, enquiries or contact. Contact revocation remains available. For incidents revoke outstanding grants before restoring contact access.
+
+The API starts one maintenance loop per instance. A transaction advisory lock serializes batches. The loop expires requests and links, drops expired consent and removes receipts after seven days. Weekly notifications contain counts only for opted-in accounts, based on Indian calendar weeks. Centre weekly counts cover the remaining week. TestMaintenance exercises deduplication and rate limits. Check job duration, volume and database plans under realistic traffic before scaling. No external push provider is contacted.

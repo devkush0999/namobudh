@@ -450,3 +450,19 @@ func TestPhotos(t *testing.T) {
 	f.call(t, 0, "DELETE photos/"+photo, "", 200)
 	f.call(t, 1, "GET photos/"+photo, "", 404)
 }
+func TestMaintenance(t *testing.T) {
+	f := setupProduct(t)
+	f.call(t, 0, "PUT notifications/settings", `{"mute":false,"weekly":true}`, 200)
+	f.sql(t, `insert into notifications(recipient,kind,resource_id,version,created_at) values($1,'example',$1,1,now()-interval '7 days')`, f.users[0])
+	s := product.Store{Pool: f.pool}
+	for i := 0; i < 2; i++ {
+		if err := s.Maintain(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if strings.Count(f.call(t, 0, "GET notifications", "", 200), `"weekly"`) != 1 {
+		t.Fatal("weekly deduplication")
+	}
+	f.sql(t, `update product_limits set writes=60,bucket=date_trunc('minute',now()) where actor=$1`, f.users[0])
+	f.call(t, 0, "POST support", `{"body":"limit"}`, 429)
+}
