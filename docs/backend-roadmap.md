@@ -124,3 +124,5 @@ Added active session management and a two-party account closure workflow. See [r
 ## 27 · Expo notification queue
 
 The optional push worker is disabled by default. See [delivery configuration](backend-phases.md). TestPushQueue uses an injected sender, tests mute and duplicate suppression and never sends a real alert.
+
+The [local performance baseline](backend-phases.md) is opt-in and uses in-process HTTP with a disposable database.

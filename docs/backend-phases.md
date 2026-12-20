@@ -25,3 +25,9 @@ The existing Expo application is still local. Its integration requires mobile wo
 ### Expo transport
 
 Register after OS opt-in via PUT /v1/notifications/devices with token. Use DELETE /v1/notifications/devices/{id} to unregister. The API accepts up to five Expo devices per user. Revoked sessions drop registrations and pending sends. New inbox records queue an opaque, generic alert. Workers use expiring leases and skip locked rows, retry up to five times and recheck eligibility before sending. Only enable after provisioning the Expo project, access token and testing on actual devices. Set EXPO_PUSH_ACCESS_TOKEN in server secrets and enable the push switch separately. GET /v1/admin/push shows queue counts. Old entries expire after a day. Acceptance means provider acceptance, not confirmed device delivery. A crash between acceptance and settlement can duplicate a notification. Receipt polling, mobile token lifecycle and live device validation remain open.
+
+### Local read baseline
+
+Run NB_LOCAL_LOAD=1 go test -mod=vendor -count=1 -run '^TestLocalReadLoad$' -v ./internal/httpapi with TEST_DATABASE_URL set to an isolated migrated database. The first local run used PostgreSQL 18.6, four synthetic accounts, 32 goroutines and 1,000 total reads of notifications, villages, active sessions and settings. It returned zero errors. The median was 1.56 ms, p95 was 3.03 ms and p99 was 9.11 ms. This brief in-process sample includes JWT validation and PostgreSQL, with no network, TLS, SMS, media or external provider load.
+
+Before claiming capacity, use isolated staging with realistic cardinalities. Ramp separate scenarios for reads, sign-in and concurrent writes. Start at 1k connected users and assess 5k, 10k, 25k and 50k only after reviewing connection waits, DB CPU, memory, queue lag, errors and latency at the prior level. Measure active requests and arrival rates separately from connected clients. Stop on sustained saturation or integrity failures.
