@@ -1,3 +1,7 @@
+import { liveScreens } from "./src/features/connected/routes";
+import { demo } from "./src/app/api/config";
+import { schedule } from "./src/app/api/jobs";
+import { logout } from "./src/app/api/client";
 import { OnboardingScreen } from "./src/features/launch/screens/OnboardingScreen";
 import { LaunchSplashScreen } from "./src/features/launch/screens/LaunchSplashScreen";
 import { colors, fontFamily, fontSize, fontAssets, theme } from "./src/theme";
@@ -60,7 +64,9 @@ function Root() {
   const ledger = useAppSelector(selectLedger);
   const v = useAppSelector(selectAppValues);
   const sessions = useAppSelector(selectPracticeSessions);
-  const ready = useAppSelector(selectLocalReady);
+  const localReady = useAppSelector(selectLocalReady);
+  const remoteReady = useAppSelector((s) => s.remote.ready);
+  const ready = localReady && remoteReady;
   const storageIssue = useAppSelector(selectStorageIssue);
   const [stack, push] = useState<Route[]>([current()]);
   const [toast, message] = useState(""),
@@ -71,8 +77,25 @@ function Root() {
   const requestedRoute = stack[stack.length - 1];
   const signedIn = v.signed === "1";
   const needsOnboarding = !signedIn && v.onboardingVersion !== "1";
-  const id = !signedIn && requestedRoute !== "A02" ? "A01" : requestedRoute;
-  const Page = screens[id];
+  const id =
+    !signedIn && requestedRoute !== "A02"
+      ? "A01"
+      : !demo &&
+          signedIn &&
+          (requestedRoute === "A01" || requestedRoute === "A02")
+        ? "H01D"
+        : requestedRoute;
+  useEffect(() => {
+    if (!demo && !signedIn) {
+      ask(undefined);
+      open(false);
+      message("");
+    }
+  }, [signedIn]);
+  const Page =
+    demo || id.startsWith("JP")
+      ? screens[id]
+      : liveScreens[id] || liveScreens.H01D!;
   const isAuthScreen = id === "A01" || id === "A02";
   const data = model(id, v),
     { t, title } = data;
@@ -164,7 +187,13 @@ function Root() {
     ...data,
     ledger,
     dispatch: (change) => dispatch(ledgerChanged(change)),
-    signOut: () => dispatch(demoSignedOut()),
+    signOut: () => {
+      if (demo) dispatch(demoSignedOut());
+      else
+        void schedule(dispatch, logout).catch(() =>
+          notify(t("Sign out failed", "पुन्हा प्रयत्न करा")),
+        );
+    },
     set,
     go,
     back,

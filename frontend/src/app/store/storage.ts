@@ -1,12 +1,14 @@
+import { demo } from "../api/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { persisted, type Values } from "../../model";
 import { empty, migrate } from "../../records";
 import type { LocalSnapshot } from "./actions";
 
-const key = "namo.native.v1";
+const key = (id = "") =>
+  demo ? "namo.native.v1" : "namo.live.v1." + (id || "guest");
 
-export async function readLocalSnapshot(): Promise<LocalSnapshot> {
-  const raw = await AsyncStorage.getItem(key);
+export async function readLocalSnapshot(id = ""): Promise<LocalSnapshot> {
+  const raw = await AsyncStorage.getItem(key(id));
   if (!raw) return { v: {}, sessions: [], ledger: empty };
   const parsed = JSON.parse(raw);
   if (
@@ -29,6 +31,6 @@ export async function readLocalSnapshot(): Promise<LocalSnapshot> {
   return { v: persisted(values), sessions: parsed.sessions, ledger };
 }
 
-export function writeLocalSnapshot(json: string): Promise<void> {
-  return AsyncStorage.setItem(key, json);
+export function writeLocalSnapshot(json: string, id = ""): Promise<void> {
+  return AsyncStorage.setItem(key(id), json);
 }

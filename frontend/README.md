@@ -1,6 +1,8 @@
 # Namo Budha · Expo frontend
 
-The 107 React Native screen components correspond to the [Stitch project](https://stitch.google.com/projects/15688990334992189301) and the [screen inventory](../research/phase-1/screens.csv). Home uses H01D. Three earlier home variants remain available for comparison. The nine staff layouts use stacked cards and a horizontal menu for phones.
+The default app connects to the Go API using Redux Saga. Follow [the setup guide](../docs/mobile-api-integration.md) and [release checklist](../docs/release-tasks.md). The original preview remains available with EXPO_PUBLIC_DEMO=true.
+
+The 107 preview screen components correspond to the [Stitch project](https://stitch.google.com/projects/15688990334992189301) and the [screen inventory](../research/phase-1/screens.csv). Home uses H01D. Three earlier home variants remain available for comparison. The nine staff layouts use stacked cards and a horizontal menu for phones.
 
 ## Local development
 
@@ -15,11 +17,13 @@ Use Node 24 LTS. Run these commands in this directory.
 | npm run web | Preview the same components with React Native Web |
 | npm run check | Strict TypeScript checks |
 | npm run build | Type check and generate Android, iOS and web exports |
-| npm test | Run Chrome against the latest web export after building |
+| npm run build:test | Build a same-origin web bundle for the connected tests |
+| npm test | Test this bundle in Chrome with simulated API and Cloudinary |
+| npm run test:demo | Run the original checks after exporting with EXPO_PUBLIC_DEMO=true |
 
-The exports are Metro bundles. Signed APK and IPA packages require separate builds. Use a compatible Expo Go version or Expo development build. No backend, keys or environment file are required.
+The exports are Metro bundles. Signed APK and IPA packages require separate builds. Use a compatible Expo Go version or Expo development build. For connected development configure the API base in frontend/.env. Provider secrets belong on the server.
 
-## Explore the app
+## Explore the optional demo
 
 - Tap EN or मराठी on Home to change language. Long press the wordmark or open Profile → All 107 screens to browse routes. On web, open a route directly with a hash such as #VB01.
 - Try Chanting → Three Refuges → Start. Tap the counter, undo, pause, resume and finish. History shows local sessions from the last seven days.
@@ -27,7 +31,7 @@ The exports are Metro bundles. Signed APK and IPA packages require separate buil
 - Create an event or business listing, preview it and submit it for local review. Under Profile → Village moderation, approve the corresponding item. Open Village events or Business to see the local entry.
 - From Profile, try the email sign-in or account creation, Google or Apple preview, or Indian mobile number and OTP. Use sample details. Demo OTP is 482916. To clear the demo, go to Profile → Account and privacy → Delete and confirm.
 
-## Architecture and boundaries
+## Demo architecture and boundaries
 
 The entry point is index.tsx. src/routes.ts maps stable route IDs to named screens under src/features. See [mobile structure and polish log](../docs/mobile-structure.md). src/controls.tsx and src/components.tsx contain shared React Native components. src/model.ts owns the local state model, field definitions and language helpers. src/actions.ts binds navigation, validation and demo actions. src/content.ts resolves dynamic labels and list filters. Screen action, field and link numbers are local to their screen and should stay stable when editing layouts.
 

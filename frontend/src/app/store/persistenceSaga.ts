@@ -1,3 +1,6 @@
+import { demo } from "../api/config";
+import { sessionReady } from "../api/slice";
+import type { RootState } from "./rootReducer";
 import { isAnyOf } from "@reduxjs/toolkit";
 import { buffers, type SagaIterator } from "redux-saga";
 import { actionChannel, call, put, select, take } from "redux-saga/effects";
@@ -28,6 +31,7 @@ const isLocalChange = isAnyOf(
   demoSignInCompleted,
   demoSignedOut,
   appReset,
+  sessionReady,
 );
 
 export function* persistenceSaga(): SagaIterator {
@@ -45,8 +49,25 @@ export function* persistenceSaga(): SagaIterator {
   }
 
   while (true) {
-    yield take(changes);
-    const snapshot: LocalSnapshot = yield select(selectSnapshot);
+    const action = yield take(changes);
+    if (!demo && action.type === appReset.type) continue;
+    const state: RootState = yield select();
+    if (!demo && !state.remote.ready) continue;
+    const snapshot: LocalSnapshot = selectSnapshot(state);
+    if (!demo) {
+      const { signed, ...v } = snapshot.v;
+      const json = JSON.stringify({ ...snapshot, v });
+      const cacheKey = state.remote.userId + "|" + json;
+      if (cacheKey === lastSaved) continue;
+      try {
+        yield call(writeLocalSnapshot, json, state.remote.userId);
+        lastSaved = cacheKey;
+        yield put(localDataSaved());
+      } catch {
+        yield put(localDataWriteFailed());
+      }
+      continue;
+    }
     const json = JSON.stringify(snapshot);
     if (json !== lastSaved) {
       try {

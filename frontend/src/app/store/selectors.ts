@@ -1,8 +1,10 @@
+import { demo } from "../api/config";
 import { createSelector } from "@reduxjs/toolkit";
 import { persisted, type Values } from "../../model";
 import type { RootState } from "./rootReducer";
 
-export const selectDemoSignedIn = (state: RootState) => state.auth.demoSignedIn;
+export const selectDemoSignedIn = (state: RootState) =>
+  demo ? state.auth.demoSignedIn : !!state.remote.userId;
 export const selectLocalValues = (state: RootState) => state.local.values;
 export const selectLocalReady = (state: RootState) => state.local.ready;
 export const selectStorageIssue = (state: RootState) =>

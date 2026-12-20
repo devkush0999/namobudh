@@ -6,7 +6,7 @@
 
 - Existing Expo frontend has 107 registered routes. Android, iOS and web exports and 214 bilingual browser render checks passed in the prior audit. That audit also covered representative local interactions, legacy storage hydration and reset.
 - Auth, phone verification, Life Journey and Library have an initial polish pass. They will be revisited against their current guidebook criteria.
-- Redux Toolkit and Redux Saga manage shared state and local persistence. Real API integration follows mobile frontend sign-off.
+- Redux Toolkit and Redux Saga manage shared state and local persistence. Connected mode is the default. See [API integration](mobile-api-integration.md) and [pending tasks](release-tasks.md).
 - Start with **A1 / JP01**. No batch is marked device verified in this log.
 
 ## Handoff history

@@ -1,6 +1,6 @@
 # Backend delivery log
 
-Use this file for handoff together with [the pilot contract](../research/phase-1/build.md), [event rules](../research/phase-1/rules.md) and [auth](backend-auth.md). The API uses Go, pgx and PostgreSQL. Expo still uses local fixtures. A pushed branch is not a deployment.
+Use this file for handoff together with [the pilot contract](../research/phase-1/build.md), [event rules](../research/phase-1/rules.md) and [auth](backend-auth.md). The API uses Go, pgx and PostgreSQL. The [Expo app](mobile-api-integration.md) uses this API by default. A pushed branch is not a deployment.
 
 [API and file map](backend-product-map.md) · [Postman](../backend/postman/NamoBudha.postman_collection.json) · [Local environment](../backend/postman/NamoBudha-Local.postman_environment.json)
 
@@ -131,9 +131,9 @@ The [local performance baseline](backend-phases.md) is opt-in and uses in-proces
 
 [Oracle deployment and rollback guide](../backend/deploy/README.md) · [Verification and open work](backend-phases.md).
 
-## Latest verification · migration 27
+## Historical verification · migration 27
 
-The current schema has 51 tables and 84 foreign keys. A fresh PostgreSQL 18 install through migration 27 generated the same ERD. Browser search and relationship navigation passed at 390px. All 151 unique HTTP routes including health have Postman coverage in 208 requests. The local verifier parsed 209 scripts. This checks structure, not live provider behavior. The full race suite, vet, repeated concurrency tests and module verification passed. The HTTP tests covered 75.2% of internal/product statements. Mocked Expo ticket tests separately cover acceptance, invalid registration, malformed responses and throttling.
+Migration 27 has 51 tables and 84 foreign keys. A fresh PostgreSQL 18 install through migration 27 generated the same ERD. Browser search and relationship navigation passed at 390px. All 151 unique HTTP routes including health have Postman coverage in 208 requests. The local verifier parsed 209 scripts. This checks structure, not live provider behavior. The full race suite, vet, repeated concurrency tests and module verification passed. The HTTP tests covered 75.2% of internal/product statements. Mocked Expo ticket tests separately cover acceptance, invalid registration, malformed responses and throttling.
 
 Product writes revalidate their actor and session inside the mutation transaction to serialize with account closure. Admin routes require explicit scopes. The worker checks current event participation and follow preferences when claiming alerts. Remaining work and the local release boundary are in [backend phases](backend-phases.md).
 
@@ -146,3 +146,7 @@ POST /v1/media/presign accepts purpose avatar or submission with submission_id. 
 ### Expo API compatibility
 
 Migration 28 is required. GET /v1/submissions/me includes the owner's event, listing and service fields to prefill edits, including the current listing pause state. Threads and owner submissions return has_media so text-only pages can skip per-card gallery requests. EXPO_WEB_ORIGIN optionally allows one exact HTTPS browser origin or loopback development origin. Leave it blank for native clients and same-origin web. Browser permission adds no authentication privileges.
+
+### Current verification through migration 28
+
+The schema has 52 tables and 87 foreign keys. The Postman verifier checks 159 routes, 216 requests and 217 scripts. Vet, race tests and repeated command, seat and review checks passed with isolated PostgreSQL. [Release tasks](release-tasks.md) tracks remaining rollout work.

@@ -8,7 +8,7 @@ Admin commands require scoped authorization and recent sessions. Account closure
 
 ## 2. Infrastructure
 
-PostgreSQL transactions coordinate state changes and in-app notifications. The maintenance worker expires old data and issues digest notifications. JPEG uploads are bounded and normalized. Keep current authorization checks for every private read. Validate any Redis cache with measured plans and TTLs first. Replace database blobs with private OCI object storage when a bucket and identity are available.
+PostgreSQL transactions coordinate state changes and in-app notifications. The maintenance worker expires old data and issues digest notifications. JPEG uploads are bounded and normalized. Keep current authorization checks for every private read. Validate any Redis cache with measured plans and TTLs first. New images use authenticated Cloudinary uploads. Existing database photos remain readable.
 
 ## 3. Verification
 
@@ -20,7 +20,7 @@ The target Oracle host, API domain, TLS termination and secrets need environment
 
 ## 5. Mobile handoff
 
-The existing Expo application is still local. Its integration requires mobile work after the backend-only phase. Use secure session storage, single-flight refresh, per-account offline queues and explicit cache invalidation on logout. The admin panel UI is deferred.
+The [Expo integration](mobile-api-integration.md) includes native SecureStore, single-flight refresh and per-account snapshots. Mutations require connectivity. See the [release checklist](release-tasks.md). The admin panel UI is deferred.
 
 ### Expo transport
 

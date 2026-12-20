@@ -1,3 +1,4 @@
+import { demo } from "./app/api/config";
 import { colors, fontFamily, fontSize } from "./theme";
 import { guides } from "./features/babasaheb/readingGuides";
 import { Entries, Notices } from "./Activity";
@@ -192,9 +193,9 @@ export function Screen({
             )}
           </Text>
         )}
-        {id === "N01" && <Notices />}
+        {demo && id === "N01" && <Notices />}
         {children}
-        <Additional />
+        {demo && <Additional />}
       </ScrollView>
       {footer}
       {tabs && <Tabs />}
@@ -208,7 +209,7 @@ export function HomeHeader() {
       <Pressable
         accessibilityLabel={t("Menu", "मेनू")}
         onPress={() => go("D01")}
-        onLongPress={directory}
+        onLongPress={demo ? directory : undefined}
         style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}
       >
         <Glyph name="brightness-7" color={colors.accent} />
@@ -240,14 +241,14 @@ export function HomeHeader() {
       >
         <Glyph name="place" size={14} />
         <Text style={[s.text, { fontSize: fontSize.px12 }]}>
-          {
-            [
-              t("Nagpur", "नागपूर"),
-              t("North", "उत्तर"),
-              t("West", "पश्चिम"),
-              t("Kamptee", "कामठी"),
-            ][Number(v.area || 0)]
-          }
+          {!demo
+            ? t("Village", "गाव")
+            : [
+                t("Nagpur", "नागपूर"),
+                t("North", "उत्तर"),
+                t("West", "पश्चिम"),
+                t("Kamptee", "कामठी"),
+              ][Number(v.area || 0)]}
         </Text>
         <Glyph name="expand-more" size={14} />
       </Pressable>
@@ -264,7 +265,7 @@ export function HomeHeader() {
         style={[s.pill, { width: 36, height: 36 }]}
       >
         <Glyph name="notifications-none" size={19} />
-        {(v.read !== "1" || ledger.notices.some((n) => !n.read)) && (
+        {demo && (v.read !== "1" || ledger.notices.some((n) => !n.read)) && (
           <View
             style={{
               position: "absolute",
