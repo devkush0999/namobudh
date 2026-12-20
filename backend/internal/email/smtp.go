@@ -15,8 +15,8 @@ type SMTPMailer struct {
 }
 
 func (m SMTPMailer) SendVerification(ctx context.Context, recipient, token string) error {
-	body := fmt.Sprintf("Your Namo Budha verification token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with a password you choose. It expires within 15 minutes. Ignore this message if you did not request it.\r\n", token)
-	return m.send(ctx, recipient, "Verify your Namo Budha email", body)
+	body := fmt.Sprintf("Your sai ki family verification token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with a password you choose. It expires within 15 minutes. Ignore this message if you did not request it.\r\n", token)
+	return m.send(ctx, recipient, "Verify your sai ki family email", body)
 }
 
 func (m SMTPMailer) SendPasswordReset(ctx context.Context, recipient, token string) error {
