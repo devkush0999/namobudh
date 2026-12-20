@@ -42,3 +42,7 @@ Report a published submission. Only scoped reviewers other than the reporter and
 ## 15 · Editorial
 
 The public GET /content?locale=mr&kind=lesson and /content/{id} endpoints support conditional ETag reads. English uses en. Kinds include practice, vandana, lesson, quiz, scholarship, babasaheb, guide and article. Store reviewed text and HTTPS source links only. Operators provision two time-limited content_editors. One submits a draft and another publishes it. Submit the same ID and expected_version to revise. Each language has its own ID. Replacing, retiring or passing review_due prevents the old body being returned. Clients must purge withdrawn items when syncing. TestContent verifies anonymous reads, separation of duties, 304 and tombstones. Editorial data and interactive quiz packs still require curation.
+
+## 16 · Vihara and committee
+
+Suggest and search centres by village. Follow with changes, weekly, all or mute. Local moderators review suggestions and can mark a duplicate against an approved centre in the same village. Claims use a private offline proof reference with venue or publish scope and up to one year of validity. Staff must independently verify evidence, venue, scope and expiry. Decisions use approved, rejected or suspended. Staff audit records the actor, resource and action. TestCentres checks follow preferences, missing checks, self-approval and suspension.

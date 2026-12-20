@@ -320,3 +320,34 @@ func TestContent(t *testing.T) {
 		t.Fatal("withdrawn text")
 	}
 }
+func (f *fixture) centre(t *testing.T, scope string) (string, string) {
+	t.Helper()
+	f.join(t, 0)
+	id := idOf(t, f.call(t, 0, "POST villages/"+f.village+"/centres", `{"name":"Vihara","locality":"Test"}`, 200))
+	f.call(t, 3, "GET villages/"+f.village+"/suggestions", "", 200)
+	f.call(t, 3, "POST centres/"+id+"/decision", `{"decision":"approved"}`, 200)
+	claim := idOf(t, f.call(t, 0, "POST centres/"+id+"/claims", fmt.Sprintf(`{"scope":"%s","proof":"fixture","expires_at":"%s"}`, scope, time.Now().Add(time.Hour).Format(time.RFC3339)), 200))
+	path := "POST claims/" + claim + "/decision"
+	f.call(t, 3, path, `{"decision":"approved"}`, 422)
+	body := `{"decision":"approved","evidence_checked":true,"venue_checked":true,"scope_checked":true,"expiry_checked":true}`
+	f.call(t, 0, path, body, 404)
+	f.call(t, 3, path, body, 200)
+	return id, claim
+}
+func TestCentres(t *testing.T) {
+	f := setupProduct(t)
+	id, claim := f.centre(t, "venue")
+	f.call(t, 1, "GET villages/"+f.village+"/centres", "", 200)
+	f.call(t, 1, "PUT centres/"+id+"/follow", `{"alerts":"changes"}`, 200)
+	f.call(t, 1, "GET following", "", 200)
+	f.call(t, 1, "DELETE centres/"+id+"/follow", "", 200)
+	f.call(t, 3, "GET villages/"+f.village+"/claims", "", 200)
+	f.call(t, 3, "GET villages/"+f.village+"/audit", "", 200)
+	if !strings.Contains(f.call(t, 0, "GET centres/"+id, "", 200), `"can_verify":true`) {
+		t.Fatal("missing grant")
+	}
+	f.call(t, 3, "POST claims/"+claim+"/decision", `{"decision":"suspended"}`, 200)
+	if strings.Contains(f.call(t, 0, "GET centres/"+id, "", 200), `"can_verify":true`) {
+		t.Fatal("stale grant")
+	}
+}
