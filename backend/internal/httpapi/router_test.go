@@ -33,7 +33,7 @@ func TestRegistrationHTTP(t *testing.T) {
 		{"busy", `{}`, "application/json", auth.ErrBusy, 503, "AUTH_BUSY"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := NewRouter(registerFunc(func(context.Context, auth.RegisterInput) error { return tc.err }), nil, nil, nil, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+			handler := NewRouter(AuthServices{Registration: registerFunc(func(context.Context, auth.RegisterInput) error { return tc.err })}, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 			req := httptest.NewRequest(http.MethodPost, "/v1/auth/register", strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", tc.contentType)
 			res := httptest.NewRecorder()
@@ -45,7 +45,7 @@ func TestRegistrationHTTP(t *testing.T) {
 	}
 }
 func TestRateLimit(t *testing.T) {
-	handler := NewRouter(registerFunc(func(context.Context, auth.RegisterInput) error { return nil }), nil, nil, nil, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	handler := NewRouter(AuthServices{Registration: registerFunc(func(context.Context, auth.RegisterInput) error { return nil })}, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	for i := 0; i < 6; i++ {
 		req := httptest.NewRequest(http.MethodPost, "/v1/auth/register", strings.NewReader(`{}`))
 		req.Header.Set("Content-Type", "application/json")
@@ -81,7 +81,7 @@ func TestEmailVerificationHTTP(t *testing.T) {
 		{"/v1/auth/verify-email", `{"token":"invalid"}`, verificationStub{verifyError: auth.ErrInvalidVerification}, 422, "INVALID_VERIFICATION_TOKEN"},
 		{"/v1/auth/verify-email", `{"token":"invalid","unexpected":true}`, verificationStub{}, 400, "INVALID_JSON"},
 	} {
-		handler := NewRouter(nil, tc.stub, nil, nil, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+		handler := NewRouter(AuthServices{Verification: tc.stub}, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 		req := httptest.NewRequest(http.MethodPost, tc.path, strings.NewReader(tc.body))
 		req.Header.Set("Content-Type", "application/json")
 		res := httptest.NewRecorder()

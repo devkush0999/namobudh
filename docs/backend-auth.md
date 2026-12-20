@@ -2,7 +2,7 @@
 
 ## Status
 
-20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login and refresh-token rotation with replay detection are implemented and locally tested. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
+20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, and current-session logout are implemented and locally tested. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
 
 ## Architecture
 
@@ -186,9 +186,9 @@ The new `auth_login_limits` table uses a SHA-256 digest of the canonical email a
 
 Migration 000003 creates `auth_sessions` and `auth_login_limits`. Each successful login creates a separate session with a unique UUID, verified user foreign key, creation time, 30-day absolute expiry, and nullable revocation time. Migration 000004 moves the refresh-token digest into the related auth_refresh_tokens table; initial session creation and token insertion now happen in one SQL statement. The refresh credential is 32 random bytes encoded as URL-safe base64. Only its digest is stored. The insert rechecks the account hash under a row share lock to avoid issuing a session using a password changed before the insert. The cleanup worker removes expired session rows in bounded batches.
 
-The signed JWT uses HS256 through the [golang-jwt library](https://pkg.go.dev/github.com/golang-jwt/jwt/v5). It includes issuer `namobudh-api`, audience `namobudh-mobile`, subject user ID, `sid`, `token_use=access`, unique `jti`, issue time and expiry. The token verifier enforces the algorithm, signature, issuer, audience, lifetime and token purpose. A separate 32-byte secret in `AUTH_ACCESS_SECRET` is required on all replicas. Keep it independent of `AUTH_VERIFICATION_SECRET`. The JWT provides a stateless verification path for future authenticated routes. Auth middleware and session revocation enforcement are upcoming work.
+The signed JWT uses HS256 through the [golang-jwt library](https://pkg.go.dev/github.com/golang-jwt/jwt/v5). It includes issuer `namobudh-api`, audience `namobudh-mobile`, subject user ID, `sid`, `token_use=access`, unique `jti`, issue time and expiry. The token verifier enforces the algorithm, signature, issuer, audience, lifetime and token purpose. A separate 32-byte secret in `AUTH_ACCESS_SECRET` is required on all replicas. Keep it independent of `AUTH_VERIFICATION_SECRET`. The JWT provides signature verification before protected-route middleware checks current session state. APIs 06 and 07 enforce active-session authentication and explicit revocation.
 
-Expo should keep the access token in memory and persist the refresh token using secure device storage. Never log either token or persist them in ordinary Redux state. Login issues the initial refresh credential. API 05 exchanges and rotates it using retained digests to detect replay. Explicit logout and password-reset revocation will follow.
+Expo should keep the access token in memory and persist the refresh token using secure device storage. Never log either token or persist them in ordinary Redux state. Login issues the initial refresh credential. API 05 exchanges and rotates it using retained digests to detect replay. API 07 supports explicit current-session logout. Password-reset revocation remains upcoming.
 
 ## API 05 · Refresh-token rotation
 
@@ -270,31 +270,108 @@ All exchanges belonging to a session serialize on the same PostgreSQL row lock. 
 
 Use a single-flight refresh exchange across concurrent Expo requests. Redux Saga should coordinate refresh, atomically replace the saved credential pair on success, and retry eligible pending requests once with the returned access token. In a strict single-use flow, two refresh requests with the same token cause one rotation followed by replay revocation. If a refresh response is lost or the network outcome is ambiguous, require a new login instead of resubmitting the consumed credential. A 401 clears the local session and returns to authentication. A 429 must respect Retry-After; the current token remains eligible when the throttle window permits it.
 
-Revocation currently prevents subsequent refresh exchanges for the affected session. Access JWTs already issued expire within their signed lifetime; protected-route middleware checking active session state is upcoming work and is needed for immediate server-side access revocation. Use HTTPS for bearer token transport and device-secure storage for refresh credentials. Keep tokens out of logs and ordinary Redux persistence.
+Revocation prevents subsequent refresh exchanges and causes the active-session middleware to reject access JWTs belonging to that session, even before their signed expiry. The middleware reads committed session state for each protected request. Use HTTPS for bearer token transport and device-secure storage for refresh credentials. Keep tokens out of logs and ordinary Redux persistence.
 
 The route retains five requests per direct-peer IP per minute per process. PostgreSQL also permits at most five successful refresh exchanges per session in a rolling five-minute window across replicas. A rejected throttle request does not consume the token. A replay reaching the service takes precedence over the session throttle and revokes the active family. Token history is retained until the original session expires, even after revocation. The cleanup worker first prunes expired token histories in 1,000-row batches and then removes empty expired sessions, avoiding large cascading deletions during routine expiry.
 
+## API 06 · Current authenticated identity
+
+`GET /v1/auth/me`
+
+Header: `Authorization: Bearer <access_token>`. No request body.
+
+Success is HTTP 200.
+
+```json
+{
+  "data": {
+    "session_id": "00000000-0000-4000-8000-000000000002",
+    "user": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "email": "learner@example.org",
+      "email_verified": true
+    }
+  }
+}
+```
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 200 | Active verified account and session |
+| 401 | AUTHENTICATION_REQUIRED, INVALID_ACCESS_TOKEN or SESSION_INACTIVE |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+A validly signed JWT with a missing, expired, revoked, non-matching or deleted session receives HTTP 401 with the following response.
+
+```json
+{"error":{"code":"SESSION_INACTIVE","message":"Session is inactive. Sign in again."}}
+```
+
+The reusable `RequireActiveSession` middleware accepts exactly one Authorization header with a Bearer credential, bounds its size, verifies JWT signature, HS256 algorithm, issuer, audience, expiry, issued-at time and access purpose, and validates the UUID-shaped subject and session ID. Invalid tokens are rejected before querying PostgreSQL. It then loads the session by primary key with a matching user ID, requiring unrevoked status, unexpired lifetime and a verified user. The database check has a two-second deadline and fails closed. It attaches the typed `auth.Principal` to the original request context; authenticated feature handlers obtain it through `httpapi.AuthenticatedPrincipal`. Only the identity from the signed token and verified database record is trusted. Requests with a missing bearer header receive a standard Bearer challenge, and invalid or inactive tokens receive the invalid-token challenge according to [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html#section-3).
+
+```mermaid
+sequenceDiagram
+    participant M as Expo / Postman
+    participant A as Auth middleware
+    participant P as PostgreSQL
+    participant H as Protected handler
+    M->>A: Authorization Bearer access JWT
+    A->>A: Verify signature, claims and IDs
+    A->>P: Read session by ID and user
+    alt verified and active
+        P-->>A: Principal
+        A->>H: Principal in request context
+        H-->>M: 200 verified user
+    else invalid or inactive session
+        A-->>M: 401
+    else database unavailable
+        A-->>M: 503
+    end
+```
+
+This establishes authentication for future profile, education, community, events and business routes. Each feature must separately enforce ownership and permissions on its own resources. The route wiring uses named AuthServices dependencies so additional Auth endpoints can be registered without positional service arguments.
+
+## API 07 · Logout current session
+
+`POST /v1/auth/logout`
+
+Header: `Authorization: Bearer <access_token>`. No request body.
+
+Success is HTTP 204 with an empty response body.
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 204 | Current session revoked or already absent/revoked |
+| 401 | AUTHENTICATION_REQUIRED or INVALID_ACCESS_TOKEN |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+Logout uses the signed user and session identity to execute a conditional PostgreSQL update of `auth_sessions.revoked_at`. A client cannot select a different device session by providing a body, query parameter or header containing a different user ID. The update requires matching session and owner IDs and a null revocation timestamp. Repeating logout with the same unexpired signed JWT returns 204 and preserves the original revocation timestamp, including when the session was already removed. This is why logout requires the signed-access middleware but intentionally permits an already revoked session. Other device sessions remain active.
+
+The update takes the same database row lock used by refresh rotation. If refresh commits before logout, the resulting pair is unusable against subsequent protected endpoints or refresh exchanges after logout commits. If logout commits first, the pending refresh fails. An already-authenticated request that started before revocation can finish; requests whose database session check starts after the revocation commit reject the token. No migration or new signing key is required.
+
+For Expo, use the current access token for logout. When the access token is expired, the existing single-flight refresh flow can obtain an access token before logout; if the refresh credential is rejected, clear the inactive local session. On confirmed logout or inactive-session response, clear secure refresh credentials, access token and Redux session state, then reset navigation to Auth. Keep access-token expiry handling distinct from SESSION_INACTIVE, which requires signing in again. If logout returns 503, retry with the same unexpired token so the server can confirm revocation.
+
 ## Postman collection
 
-Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token after revocation. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
+Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
 
-Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the five refresh requests in order and log in again after the last request clears the test session. Use a fresh address per account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
+Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. Use a fresh address per account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
 
 ## Capacity planning for 50,000 users
 
 Treat 50,000 simultaneous users as a workload target. Measure active sessions, registration and login requests per second, read/write traffic, and peaks separately. Four simultaneous password hashes consume roughly 76 MiB of configured Argon2 memory per instance, plus runtime overhead. A bounded semaphore rejects extra work with 503 instead of accumulating an unlimited queue.
 
-The initial pool permits 16 PostgreSQL connections per API instance. Tune this using Oracle VM resources and database capacity, accounting for the sum of pool sizes across replicas and reserving connections for operations. PostgreSQL enforces uniqueness during concurrent registration. Each Auth route has a process-local limiter allowing five requests per IP per minute and bounding storage to 10,000 IPs. The email queue has a per-registration database cooldown and request cap that apply across replicas. Login adds an indexed email lookup, one shared throttle write and an atomic session/token insert. Refresh has an indexed digest lookup, session row lock, bounded recent-use query, token history update, and new digest insertion. For planning, 50,000 users refreshing every 15 minutes with uniformly distributed activity would average about 56 refreshes per second, with substantially higher synchronized peaks. Over 30 days of continuous use that represents about 144 million token-history rows before cleanup; measure actual activity, index size, write amplification and expired-history backlog when sizing PostgreSQL. Future protected reads can use JWT verification without a database connection per request, subject to the chosen revocation policy. Start with one delivery worker per instance; tune worker concurrency and provider quota alongside queue depth and oldest delivery age. Production ingress must apply shared rate limiting with trusted client address handling, accounting for shared IPs. The application only reads the direct peer address at present.
+The initial pool permits 16 PostgreSQL connections per API instance. Tune this using Oracle VM resources and database capacity, accounting for the sum of pool sizes across replicas and reserving connections for operations. PostgreSQL enforces uniqueness during concurrent registration. Each Auth route has a process-local limiter allowing five requests per IP per minute and bounding storage to 10,000 IPs. The email queue has a per-registration database cooldown and request cap that apply across replicas. Login adds an indexed email lookup, one shared throttle write and an atomic session/token insert. Refresh has an indexed digest lookup, session row lock, bounded recent-use query, token history update, and new digest insertion. For planning, 50,000 users refreshing every 15 minutes with uniformly distributed activity would average about 56 refreshes per second, with substantially higher synchronized peaks. Over 30 days of continuous use that represents about 144 million token-history rows before cleanup; measure actual activity, index size, write amplification and expired-history backlog when sizing PostgreSQL. Protected routes check active sessions in PostgreSQL on each authenticated request using the existing session and user primary-key indexes. This provides shared revocation semantics without a stale positive cache. If 50,000 active clients each make one protected request every 10 seconds, the workload requires roughly 5,000 session-state checks per second, before feature queries. Measure pool wait time and database saturation at realistic request rates; introduce a shared revocation cache only if invalidation and consistency preserve the required behavior. Start with one delivery worker per instance; tune worker concurrency and provider quota alongside queue depth and oldest delivery age. Production ingress must apply shared rate limiting with trusted client address handling, accounting for shared IPs. The application only reads the direct peer address at present.
 
 For production delivery, add TLS termination, deployment-managed secrets, a least-privilege database role, migration automation, and readiness checks at ingress. Measure p50/p95/p99 latency, response errors, goroutine count, CPU, RSS and DB pool wait time under realistic load. Run load and soak tests on the intended instance shape before claiming the 50,000-user capacity.
 
 ## Verification and next steps
 
-Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Mailpit UI, real SMTP provider credentials, load testing, and deployment remain to be verified.
+Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Mailpit UI, real SMTP provider credentials, load testing, and deployment remain to be verified.
 
 - Run `go test ./...` and `go vet ./...` from `backend/`.
 - Run `go test -race ./...` to verify shared state and concurrent operations.
-- Apply all four migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback and concurrent throttling.
-- Continue with authenticated-route middleware and explicit logout, password recovery, mobile OTP and Google/Apple authentication in the order selected by the product owner.
+- Apply all four migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout and concurrent throttling.
+- Continue with password recovery, mobile OTP and Google/Apple authentication in the order selected by the product owner.
 
 [Backend setup](../backend/README.md)

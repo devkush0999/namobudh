@@ -64,6 +64,7 @@ func run(logger *slog.Logger) error {
 		return errors.New("login service initialization failed")
 	}
 	refreshSvc := auth.NewRefreshService(auth.NewPostgresRefreshRepository(pool), access)
+	sessionSvc := auth.NewSessionService(auth.NewPostgresSessionRepository(pool), access)
 	tokens := auth.NewVerificationTokens(cfg.VerificationKey)
 	verification := auth.NewVerificationService(repo, svc, tokens)
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
@@ -73,9 +74,16 @@ func run(logger *slog.Logger) error {
 	cleanupDone := make(chan struct{})
 	go func() { defer close(cleanupDone); auth.RunLoginCleanup(workerCtx, loginRepo, logger) }()
 	defer func() { stopWorker(); <-workerDone; <-cleanupDone }()
+	routes := httpapi.NewRouter(httpapi.AuthServices{
+		Registration: svc,
+		Verification: verification,
+		Login:        loginSvc,
+		Refresh:      refreshSvc,
+		Sessions:     sessionSvc,
+	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(svc, verification, loginSvc, refreshSvc, pool.Ping, logger),
+		Handler:           routes,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

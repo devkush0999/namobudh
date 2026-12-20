@@ -33,7 +33,7 @@ func TestRefreshHTTP(t *testing.T) {
 		{"invalid JSON", `{"refresh_token":"sample","extra":true}`, nil, 400, "INVALID_JSON", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := NewRouter(nil, nil, nil, refreshStub{tc.err}, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+			handler := NewRouter(AuthServices{Refresh: refreshStub{tc.err}}, func(context.Context) error { return nil }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 			req := httptest.NewRequest(http.MethodPost, "/v1/auth/refresh", strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", "application/json")
 			res := httptest.NewRecorder()

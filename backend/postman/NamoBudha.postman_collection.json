@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Namo Budha API",
-    "description": "Versioned API collection. Auth includes registration, verification, email/password login and refresh-token rotation. Import the Local environment, start the backend and Mailpit, and complete verification and login before exercising the refresh folder. The replay test deliberately revokes the test session.",
+    "description": "Versioned API collection. Auth includes registration, verification, login, refresh-token rotation, protected account identity and current-session logout. Complete verification first. Use a fresh login session for each of the refresh and logout scenarios because both replay and logout revoke the test session.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1296,7 +1296,73 @@
           ]
         },
         {
-          "name": "05 · Current token after replay (negative)",
+          "name": "05 · Protected identity after replay (negative)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Replay has revoked the session; the newest signed access JWT must now fail the protected route."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Bearer challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer realm=\\\"namobudh-api\\\", error=\\\"invalid_token\\\"\"));",
+                  "pm.test(\"Session inactive\", () => pm.expect(pm.response.json().error.code).to.eql(\"SESSION_INACTIVE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "Replay has revoked the session; the newest signed access JWT must now fail the protected route."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer realm=\"namobudh-api\", error=\"invalid_token\""
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"SESSION_INACTIVE\",\n    \"message\": \"Session is inactive. Sign in again.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "06 · Current refresh token after replay (negative)",
           "request": {
             "method": "POST",
             "header": [
@@ -1373,6 +1439,452 @@
               ],
               "cookie": [],
               "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth / Protected session and logout",
+      "description": "Requires a fresh successful login. Inspect the active identity, test invalid credentials, revoke the current session, confirm access and refresh denial, then retry logout. Other device sessions are unaffected.",
+      "item": [
+        {
+          "name": "01 · Current verified identity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Returns the authenticated principal from the active database session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"Authenticated session and user\", () => { pm.expect(data.session_id).to.eql(pm.environment.get(\"session_id\")); pm.expect(data.user.id).to.eql(pm.environment.get(\"user_id\")); pm.expect(data.user.email).to.eql(pm.environment.get(\"email\").trim().toLowerCase()); pm.expect(data.user.email_verified).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "Returns the authenticated principal from the active database session."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"session_id\": \"00000000-0000-4000-8000-000000000002\",\n    \"user\": {\n      \"id\": \"00000000-0000-4000-8000-000000000001\",\n      \"email\": \"learner@example.org\",\n      \"email_verified\": true\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Missing bearer token (negative)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Protected routes require an Authorization bearer header."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Bearer challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer realm=\\\"namobudh-api\\\"\"));",
+                  "pm.test(\"Authentication required\", () => pm.expect(pm.response.json().error.code).to.eql(\"AUTHENTICATION_REQUIRED\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "Protected routes require an Authorization bearer header."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer realm=\"namobudh-api\""
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"AUTHENTICATION_REQUIRED\",\n    \"message\": \"Sign in to continue.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · Invalid bearer token (negative)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid-access-token",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Malformed access credentials fail before a session lookup."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Bearer challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer realm=\\\"namobudh-api\\\", error=\\\"invalid_token\\\"\"));",
+                  "pm.test(\"Invalid access token\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_ACCESS_TOKEN\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-access-token",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "Malformed access credentials fail before a session lookup."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer realm=\"namobudh-api\", error=\"invalid_token\""
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_ACCESS_TOKEN\",\n    \"message\": \"Access token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Logout current session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/logout",
+            "description": "Revokes the session identified by the signed access token. Keeps test credentials locally until the negative and retry requests finish."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Empty response\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/logout",
+                "description": "Revokes the session identified by the signed access token. Keeps test credentials locally until the negative and retry requests finish."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "05 · Protected identity after logout (negative)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "The same signed JWT must fail the active-session check immediately after logout."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Bearer challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer realm=\\\"namobudh-api\\\", error=\\\"invalid_token\\\"\"));",
+                  "pm.test(\"Session inactive\", () => pm.expect(pm.response.json().error.code).to.eql(\"SESSION_INACTIVE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "The same signed JWT must fail the active-session check immediately after logout."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer realm=\"namobudh-api\", error=\"invalid_token\""
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"SESSION_INACTIVE\",\n    \"message\": \"Session is inactive. Sign in again.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "06 · Refresh after logout (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "The current refresh token must fail after the session is revoked.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Refresh session revoked\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "The current refresh token must fail after the session is revoked.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "07 · Retry logout (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/logout",
+            "description": "With the same unexpired signed access token, repeat logout. An already revoked session still returns 204. Clear local test token values afterward."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Empty response\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if (pm.response.code === 204) { [\"access_token\", \"refresh_token\", \"previous_refresh_token\", \"session_id\", \"user_id\"].forEach(key => pm.environment.unset(key)); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/logout",
+                "description": "With the same unexpired signed access token, repeat logout. An already revoked session still returns 204. Clear local test token values afterward."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": ""
             }
           ]
         }

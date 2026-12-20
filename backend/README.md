@@ -1,6 +1,6 @@
 # Namo Budha Go backend
 
-The Auth module implements email registration, verification email delivery, verified account creation, email/password login, and refresh-token rotation using Go, PostgreSQL, pgx, and Argon2id hashing.
+The Auth module implements email registration, verification email delivery, verified account creation, email/password login, refresh-token rotation, protected identity, and current-session logout using Go, PostgreSQL, pgx, and Argon2id hashing.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ Import both files into Postman and select the **Namo Budha Local** environment.
 - [API collection](postman/NamoBudha.postman_collection.json)
 - [Local environment](postman/NamoBudha-Local.postman_environment.json)
 
-Run Liveness and Readiness, then Register email and Request verification email. Open [Mailpit](http://127.0.0.1:8025), copy the token from the email into the environment's verification_token current value, then run Verify email and create account. Run Login with verified email in the Auth / Login folder. Its tests save access_token, refresh_token, session_id and user_id in the local environment. Run the wrong-password and unknown-email requests to check the generic 401 error. After a successful login, run the Auth / Refresh rotation folder in order. The first request rotates the token; the replay request revokes the test session, and the final request checks that the replacement refresh token is rejected. Sign in again afterward. Run replay and other verification negative requests separately. Use a fresh email to repeat account creation. Keep local token and password values private.
+Run Liveness and Readiness, then Register email and Request verification email. Open [Mailpit](http://127.0.0.1:8025), copy the token from the email into the environment's verification_token current value, then run Verify email and create account. Run Login with verified email in the Auth / Login folder. Its tests save access_token, refresh_token, session_id and user_id in the local environment. Run the wrong-password and unknown-email requests to check the generic 401 error. After a successful login, run the Auth / Refresh rotation folder in order. The first request rotates the token; the replay request revokes the test session, and the final request checks that the replacement refresh token is rejected. Sign in again afterward. With a fresh login, run Auth / Protected session and logout in order to verify identity, missing and invalid credentials, logout, access denial, refresh denial, and idempotent logout retry. Run replay and other verification negative requests separately. Use a fresh email to repeat account creation. Keep local token and password values private.
 
 ## API endpoints
 
@@ -44,8 +44,10 @@ Run Liveness and Readiness, then Register email and Request verification email. 
 | POST | /v1/auth/verify-email | 201 |
 | POST | /v1/auth/login | 200 |
 | POST | /v1/auth/refresh | 200 |
+| GET | /v1/auth/me | 200 |
+| POST | /v1/auth/logout | 204 |
 
-Verified accounts are created only after email ownership is confirmed and the owner submits their password. Login issues a 15-minute access JWT and a 30-day refresh session. Refresh rotates the credential within the original 30-day session. Reusing a consumed token revokes that session. Authenticated route middleware and explicit logout are the next Auth work.
+Verified accounts are created only after email ownership is confirmed and the owner submits their password. Login issues a 15-minute access JWT and a 30-day refresh session. Refresh rotates the credential within the original 30-day session. Reusing a consumed token revokes that session. Protected routes verify the JWT and read active session state from PostgreSQL. Logout revokes the current device session, including refresh exchange and subsequent access-token use. These endpoints use the existing schema and keys. Apply migration 000004 if it is still pending.
 
 ## Tests and design
 

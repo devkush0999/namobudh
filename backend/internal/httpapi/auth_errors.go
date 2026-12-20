@@ -11,6 +11,12 @@ import (
 
 func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 	switch {
+	case errors.Is(err, auth.ErrInvalidAccessToken):
+		w.Header().Set("WWW-Authenticate", `Bearer realm="namobudh-api", error="invalid_token"`)
+		failure(w, 401, "INVALID_ACCESS_TOKEN", "Access token is invalid or expired.")
+	case errors.Is(err, auth.ErrInactiveSession):
+		w.Header().Set("WWW-Authenticate", `Bearer realm="namobudh-api", error="invalid_token"`)
+		failure(w, 401, "SESSION_INACTIVE", "Session is inactive. Sign in again.")
 	case errors.Is(err, auth.ErrRefreshReplay):
 		logger.Warn("refresh token replay detected; session revoked")
 		failure(w, 401, "INVALID_REFRESH_TOKEN", "Refresh token is invalid or expired.")
