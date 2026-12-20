@@ -167,3 +167,35 @@ func TestCircles(t *testing.T) {
 	f.call(t, 0, "DELETE submissions/"+id, "", 200)
 	f.call(t, 0, "DELETE circles/"+c+"/memberships/me", "", 200)
 }
+func TestEventSeat(t *testing.T) {
+	f := setupProduct(t)
+	for i := 0; i < 3; i++ {
+		f.join(t, i)
+	}
+	body := fmt.Sprintf(`{"village_id":"%s","title":"Study","description":"Reading","venue":"Hall","entry":"registration","capacity":1,"starts_at":"%s","ends_at":"%s"}`, f.village, time.Now().Add(time.Hour).Format(time.RFC3339), time.Now().Add(2*time.Hour).Format(time.RFC3339))
+	id := idOf(t, f.call(t, 0, "POST events", body, 200))
+	path := "events/" + id
+	f.call(t, 1, "GET "+path, "", 404)
+	f.approve(t, id)
+	f.call(t, 1, "GET villages/"+f.village+"/events", "", 200)
+	f.call(t, 1, "PUT "+path+"/save", "", 200)
+	f.call(t, 1, "GET events/me", "", 200)
+	results := make(chan int, 2)
+	for _, i := range []int{1, 2} {
+		go func() { results <- f.request(i, "PUT "+path+"/rsvp/me", "", "").Code }()
+	}
+	a, b := <-results, <-results
+	if a+b != 609 || a*b != 200*409 {
+		t.Fatalf("last seat %d %d", a, b)
+	}
+	if !strings.Contains(f.call(t, 0, "GET "+path, "", 200), `"participant_count":1`) {
+		t.Fatal("capacity")
+	}
+	f.call(t, 0, "DELETE submissions/"+id, "", 200)
+	if !strings.Contains(f.call(t, 1, "GET "+path, "", 200), "cancelled") {
+		t.Fatal("missing cancellation")
+	}
+	f.call(t, 1, "PUT "+path+"/rsvp/me", "", 404)
+	f.call(t, 1, "DELETE "+path+"/rsvp/me", "", 200)
+	f.call(t, 1, "DELETE "+path+"/save", "", 200)
+}

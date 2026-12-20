@@ -22,3 +22,7 @@ Migration 000009 adds canonical villages, membership, expiring moderator grants,
 ## 10 · Community
 
 Operators provision circles per village. Village members join open circles directly. Restricted circles require moderator approval. Leaving a village clears circle memberships. Submit a post or question, then a single level of replies. Only active members see approved content. The author can inspect submissions or remove one. Review locks the submission, checks expected_version and appends a decision audit atomically. Approve and reject are the only review decisions. TestCircles exercises restricted membership, concurrent-safe receipt reuse, stale reviews, self-approval denial and bilateral blocks.
+
+## 11 · Village events
+
+Village members submit public notices with RFC3339 dates through the same review queue. Entry can be open, restricted, unknown or registration. Only registration takes a capacity and permits member RSVP before start. Restricted is an entry label on a public notice. Never submit a private event here. Saving does not reserve a seat. DELETE /submissions/{id} by the host preserves a cancellation at the detail URL. TestEventSeat races two accounts for one seat and checks cancellation. Private invitations, host revisions and delivery reminders remain separate.
