@@ -68,7 +68,7 @@ func CreateReply(ctx context.Context, tx pgx.Tx, r Request, in Reply) (Result, e
  returning json_build_object('id',id,'version',version)`, r.Actor, r.ID, in.Body)
 }
 func Threads(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,author,kind,body,version,created_at from submissions where in_circle($1,$3) and id>`+after+` and circle_id=$3 and parent is null and state='published' and not blocked($1,author) order by id`, r.Actor, r.Before, r.ID)
+	return list(ctx, tx, `select id,author,kind,body,version,created_at,(select count(*) from thread_likes where submission=id and not blocked($1,user_id)) likes,exists(select from thread_likes where submission=id and user_id=$1) liked from submissions where in_circle($1,$3) and id>`+after+` and circle_id=$3 and parent is null and state='published' and not blocked($1,author) order by id`, r.Actor, r.Before, r.ID)
 }
 func Replies(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select s.id,s.author,s.body,s.version,s.created_at from submissions s join submissions p on p.id=s.parent where s.id>`+after+` and p.id=$3 and in_circle($1,p.circle_id) and p.state='published' and s.state='published' and not blocked($1,p.author) and not blocked($1,s.author) order by s.id`, r.Actor, r.Before, r.ID)

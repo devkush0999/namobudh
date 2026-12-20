@@ -34,3 +34,7 @@ Submit the listing, approve it via reviews, then add services and review each se
 ## 13 · Enquiries and consent
 
 Use two member accounts. Send the current service_version and an Indian calendar requested_date (YYYY-MM-DD). Active requests are unique per customer and service for seven days. Provider decisions are accepted or declined. Estimates use INR paise and RFC3339 valid_until. The customer closes as helped, withdrawn or unresolved. Locking and expected_version protect state changes. Both parties must explicitly grant the same verified channel after acceptance or estimate. Contact is looked up on every read with no-store headers. DELETE revokes. A block closes active requests and deletes grants in the same transaction. TestEnquiries covers duplicate requests, role boundaries, version checks, consent and block followed by unblock.
+
+## 14 · Reports and notices
+
+Report a published submission. Only scoped reviewers other than the reporter and author can remove or dismiss with the current submission version. The reason stays in the private queue. Database triggers insert in-app notifications in the same transaction as a review, cancellation or enquiry change. Clients fetch the current resource at open time. No OS push is sent. TestReports checks visibility, takedown and recipient-only marking. Circle members can like approved posts.

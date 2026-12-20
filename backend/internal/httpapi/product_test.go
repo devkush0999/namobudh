@@ -154,6 +154,8 @@ func TestCircles(t *testing.T) {
 	f.approve(t, id)
 	f.call(t, 3, "POST reviews/"+id+"/decision", `{"expected_version":1,"decision":"reject"}`, 409)
 	replies := "threads/" + id + "/replies"
+	f.call(t, 1, "PUT submissions/"+id+"/like", "", 200)
+	f.call(t, 1, "DELETE submissions/"+id+"/like", "", 200)
 	reply := idOf(t, f.call(t, 1, "POST "+replies, `{"body":"answer"}`, 200))
 	f.approve(t, reply)
 	if !strings.Contains(f.call(t, 0, "GET "+replies, "", 200), reply) {
@@ -265,4 +267,27 @@ func TestEnquiries(t *testing.T) {
 	f.call(t, 1, "PUT blocks/"+f.users[0], "", 200)
 	f.call(t, 1, "DELETE blocks/"+f.users[0], "", 200)
 	f.call(t, 0, "GET "+base+"/contact", "", 404)
+}
+func TestReports(t *testing.T) {
+	f := setupProduct(t)
+	id, _ := f.business(t)
+	report := idOf(t, f.call(t, 1, "POST reports", `{"submission_id":"`+id+`","reason":"private reason"}`, 200))
+	f.call(t, 1, "GET reports/me", "", 200)
+	path := "GET villages/" + f.village + "/reports"
+	if strings.Contains(f.call(t, 2, path, "", 200), "private reason") || !strings.Contains(f.call(t, 3, path, "", 200), "private reason") {
+		t.Fatal("report boundary")
+	}
+	path = "POST reports/" + report + "/decision"
+	body := `{"decision":"remove","expected_version":2}`
+	f.call(t, 0, path, body, 404)
+	f.call(t, 3, path, body, 200)
+	f.call(t, 1, "GET listings/"+id, "", 404)
+	var out struct{ Data []struct{ ID string } }
+	if json.Unmarshal([]byte(f.call(t, 1, "GET notifications", "", 200)), &out) != nil || len(out.Data) != 1 {
+		t.Fatal("missing notice")
+	}
+	path = "PUT notifications/" + out.Data[0].ID + "/read"
+	f.call(t, 0, path, "", 404)
+	f.call(t, 1, path, "", 200)
+	f.call(t, 1, "PUT notifications/read", "", 200)
 }
