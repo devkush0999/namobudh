@@ -1,3 +1,4 @@
+import { expoProjectId } from "../../app/api/expoProject";
 import { Platform, Switch } from "react-native";
 import { useState } from "react";
 import { useApp } from "../../model";
@@ -292,7 +293,7 @@ export function Preferences() {
   async function subscribe() {
     if (Platform.OS === "web")
       throw new Error("Use the mobile app for push alerts.");
-    if (!process.env.EXPO_PUBLIC_EAS_PROJECT_ID)
+    if (!expoProjectId)
       throw new Error("Push notifications are not configured.");
     const actor = sessionId();
     const api = await import("expo-notifications");
@@ -305,7 +306,7 @@ export function Preferences() {
       throw new Error("Notifications are disabled.");
     const token = (
       await api.getExpoPushTokenAsync({
-        projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID,
+        projectId: expoProjectId,
       })
     ).data;
     if (!actor || actor !== sessionId()) throw new Error("Session changed.");

@@ -1,3 +1,4 @@
+import { expoProjectId } from "../../app/api/expoProject";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import type { DevicePushToken } from "expo-notifications";
@@ -14,7 +15,7 @@ export function usePushRenewal(
 ) {
   const dispatch = useAppDispatch();
   useEffect(() => {
-    const projectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
+    const projectId = expoProjectId;
     if (
       Platform.OS === "web" ||
       !enabled ||
