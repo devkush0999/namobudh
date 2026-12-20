@@ -70,11 +70,7 @@ func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) h
 	mux.Handle("POST /v1/auth/link/social/confirm", newIPLimiter().protect(RequireActiveSession(services.Sessions, logger, confirmSocialLink(services.AccountLink, logger))))
 	mux.Handle("GET /v1/profile/me", RequireActiveSession(services.Sessions, logger, getProfile(services.Profile, logger)))
 	mux.Handle("PATCH /v1/profile/me", RequireActiveSession(services.Sessions, logger, updateProfile(services.Profile, logger)))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Cache-Control", "no-store")
-		mux.ServeHTTP(w, r)
-	})
+	return traced(mux, logger)
 }
 
 func register(service registrationService, logger *slog.Logger) http.HandlerFunc {

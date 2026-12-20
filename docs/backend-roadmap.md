@@ -118,3 +118,5 @@ Admin operations now cover versioned village records, audited switch changes and
 ## 26 · Account privacy
 
 Added active session management and a two-party account closure workflow. See [retention and limitations](admin-api.md). TestAccountDeletion uses only synthetic accounts and verifies cancellation, authorization and credential removal.
+
+[Five-phase delivery plan and verification status](backend-phases.md)
