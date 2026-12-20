@@ -46,3 +46,7 @@ The public GET /content?locale=mr&kind=lesson and /content/{id} endpoints suppor
 ## 16 · Vihara and committee
 
 Suggest and search centres by village. Follow with changes, weekly, all or mute. Local moderators review suggestions and can mark a duplicate against an approved centre in the same village. Claims use a private offline proof reference with venue or publish scope and up to one year of validity. Staff must independently verify evidence, venue, scope and expiry. Decisions use approved, rejected or suspended. Staff audit records the actor, resource and action. TestCentres checks follow preferences, missing checks, self-approval and suspension.
+
+## 17 · Family and guest gates
+
+Private or venue_only requests are isolated from public events. A separate venue grant verifies the reference. Rotate with PUT and current version to receive a one-time 32-byte random token. Only its digest is stored. Pass tokens in request bodies and keep them out of logs, URLs and synced environments. Guests sign in and request approval. Hosts choose approved or revoked. Revoking the link invalidates new access while preserving approved guests. GET /family shows details only to the host or a current approved guest before start. TestFamily verifies the gate, link revocation, guest removal and cancellation.

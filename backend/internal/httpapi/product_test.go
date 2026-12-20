@@ -351,3 +351,37 @@ func TestCentres(t *testing.T) {
 		t.Fatal("stale grant")
 	}
 }
+func TestFamily(t *testing.T) {
+	f := setupProduct(t)
+	c, _ := f.centre(t, "venue")
+	f.join(t, 1)
+	body := fmt.Sprintf(`{"title":"Private event","audience":"private","reference":"private booking","starts_at":"%s"}`, time.Now().Add(time.Hour).Format(time.RFC3339))
+	id := idOf(t, f.call(t, 1, "POST centres/"+c+"/family", body, 200))
+	f.call(t, 0, "GET centres/"+c+"/venue-checks", "", 200)
+	base := "family/" + id
+	f.call(t, 0, "POST "+base+"/verify", `{"decision":"approved","expected_version":1}`, 200)
+	var result struct{ Data struct{ Token string } }
+	if json.Unmarshal([]byte(f.call(t, 1, "PUT "+base+"/link", `{"expected_version":2}`, 200)), &result) != nil || len(result.Data.Token) != 64 {
+		t.Fatal("token")
+	}
+	path := "POST family/request"
+	token := `{"token":"` + result.Data.Token + `"}`
+	f.call(t, -1, path, token, 401)
+	f.call(t, 2, path, token, 200)
+	if strings.Contains(f.call(t, 2, "GET family", "", 200), id) {
+		t.Fatal("guest leak")
+	}
+	f.call(t, 1, "GET "+base+"/guests", "", 200)
+	guest := "POST " + base + "/guests"
+	f.call(t, 1, guest, `{"user_id":"`+f.users[2]+`","decision":"approved"}`, 200)
+	f.call(t, 1, "DELETE "+base+"/link", "", 200)
+	f.call(t, 3, path, token, 404)
+	if !strings.Contains(f.call(t, 2, "GET family", "", 200), id) {
+		t.Fatal("approval lost")
+	}
+	f.call(t, 1, guest, `{"user_id":"`+f.users[2]+`","decision":"revoked"}`, 200)
+	if strings.Contains(f.call(t, 2, "GET family", "", 200), id) {
+		t.Fatal("guest revocation")
+	}
+	f.call(t, 1, "DELETE "+base, "", 200)
+}
