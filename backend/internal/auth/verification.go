@@ -2,11 +2,7 @@ package auth
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/base64"
 	"errors"
-	"strings"
 )
 
 var ErrInvalidVerification = errors.New("invalid or expired verification token")
@@ -20,33 +16,11 @@ type VerificationRepository interface {
 type VerificationService struct {
 	repo      VerificationRepository
 	passwords *Service
-	tokens    VerificationTokens
+	tokens    EmailChallengeTokens
 }
 
-func NewVerificationService(repo VerificationRepository, passwords *Service, tokens VerificationTokens) *VerificationService {
+func NewVerificationService(repo VerificationRepository, passwords *Service, tokens EmailChallengeTokens) *VerificationService {
 	return &VerificationService{repo: repo, passwords: passwords, tokens: tokens}
-}
-
-// The delivery worker can reconstruct a token from the challenge UUID and
-// email without storing the bearer credential in the database.
-type VerificationTokens struct{ key []byte }
-
-func NewVerificationTokens(key []byte) VerificationTokens {
-	return VerificationTokens{key: append([]byte(nil), key...)}
-}
-
-func (t VerificationTokens) Issue(email, challengeID string) string {
-	mac := hmac.New(sha256.New, t.key)
-	mac.Write([]byte("namo:email-verification:v1\x00" + challengeID + "\x00" + email))
-	return challengeID + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-}
-
-func (t VerificationTokens) challenge(email, token string) (string, bool) {
-	id, signature, ok := strings.Cut(token, ".")
-	if !ok || len(id) != 36 || len(signature) != 43 {
-		return "", false
-	}
-	return id, hmac.Equal([]byte(t.Issue(email, id)), []byte(token))
 }
 
 func (s *VerificationService) Request(ctx context.Context, rawEmail string) error {

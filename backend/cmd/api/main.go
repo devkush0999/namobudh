@@ -51,7 +51,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -67,19 +67,31 @@ func run(logger *slog.Logger) error {
 	sessionSvc := auth.NewSessionService(auth.NewPostgresSessionRepository(pool), access)
 	tokens := auth.NewVerificationTokens(cfg.VerificationKey)
 	verification := auth.NewVerificationService(repo, svc, tokens)
+	resetRepo := auth.NewPostgresPasswordResetRepository(pool)
+	resetTokens := auth.NewPasswordResetTokens(cfg.ResetKey)
+	resetSvc := auth.NewPasswordResetService(resetRepo, svc, resetTokens)
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
 	workerCtx, stopWorker := context.WithCancel(root)
 	workerDone := make(chan struct{})
-	go func() { defer close(workerDone); auth.RunVerificationDelivery(workerCtx, repo, mailer, tokens, logger) }()
+	go func() {
+		defer close(workerDone)
+		auth.RunChallengeDelivery(workerCtx, repo, mailer.SendVerification, tokens, logger)
+	}()
+	resetWorkerDone := make(chan struct{})
+	go func() {
+		defer close(resetWorkerDone)
+		auth.RunChallengeDelivery(workerCtx, resetRepo, mailer.SendPasswordReset, resetTokens, logger)
+	}()
 	cleanupDone := make(chan struct{})
-	go func() { defer close(cleanupDone); auth.RunLoginCleanup(workerCtx, loginRepo, logger) }()
-	defer func() { stopWorker(); <-workerDone; <-cleanupDone }()
+	go func() { defer close(cleanupDone); auth.RunAuthCleanup(workerCtx, loginRepo, logger) }()
+	defer func() { stopWorker(); <-workerDone; <-resetWorkerDone; <-cleanupDone }()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
-		Registration: svc,
-		Verification: verification,
-		Login:        loginSvc,
-		Refresh:      refreshSvc,
-		Sessions:     sessionSvc,
+		Registration:  svc,
+		Verification:  verification,
+		Login:         loginSvc,
+		Refresh:       refreshSvc,
+		Sessions:      sessionSvc,
+		PasswordReset: resetSvc,
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

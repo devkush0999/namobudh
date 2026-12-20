@@ -222,7 +222,7 @@ func TestPostgresRefreshExpiryAndRollback(t *testing.T) {
 	if _, err := f.service.Refresh(f.ctx, result.RefreshToken); !errors.Is(err, ErrInvalidRefreshToken) {
 		t.Fatal("expired session accepted")
 	}
-	if _, err := f.login.cleanupExpiredLoginData(f.ctx); err != nil {
+	if _, err := f.login.cleanupExpiredAuthData(f.ctx); err != nil {
 		t.Fatal(err)
 	}
 	var count int

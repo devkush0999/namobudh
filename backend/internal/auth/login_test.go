@@ -203,7 +203,7 @@ func TestPostgresLogin(t *testing.T) {
 	if _, err := pool.Exec(ctx, "UPDATE auth_sessions SET created_at=now()-interval '2 days', expires_at=now()-interval '1 day' WHERE id=$1::uuid", first.SessionID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := repo.cleanupExpiredLoginData(ctx); err != nil {
+	if _, err := repo.cleanupExpiredAuthData(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if err := pool.QueryRow(ctx, "SELECT count(*) FROM auth_sessions WHERE user_id=$1::uuid", userID).Scan(&count); err != nil || count != 1 {
@@ -256,7 +256,7 @@ func TestPostgresLoginThrottle(t *testing.T) {
 	if _, err := pool.Exec(ctx, "UPDATE auth_login_limits SET expires_at=now()-interval '1 second' WHERE email_key=$1", key[:]); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := repo.cleanupExpiredLoginData(ctx); err != nil {
+	if _, err := repo.cleanupExpiredAuthData(ctx); err != nil {
 		t.Fatal(err)
 	}
 	var count int

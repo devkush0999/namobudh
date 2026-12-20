@@ -6,42 +6,40 @@ import (
 	"time"
 )
 
-type VerificationDelivery struct {
+type EmailDelivery struct {
 	Email, ChallengeID, LeaseID string
 }
 
-type VerificationQueue interface {
-	ClaimVerificationEmail(context.Context) (*VerificationDelivery, error)
-	AcknowledgeVerificationEmail(context.Context, VerificationDelivery) error
+type EmailQueue interface {
+	ClaimEmail(context.Context) (*EmailDelivery, error)
+	AcknowledgeEmail(context.Context, EmailDelivery) error
 }
 
-type VerificationMailer interface {
-	SendVerification(context.Context, string, string) error
-}
+type SendChallengeEmail func(context.Context, string, string) error
 
-// RunVerificationDelivery runs until shutdown. Multiple instances can process
+// RunChallengeDelivery runs until shutdown. Multiple instances can process
 // the queue concurrently; the repository leases each row before sending.
-func RunVerificationDelivery(ctx context.Context, queue VerificationQueue, mailer VerificationMailer, tokens VerificationTokens, logger *slog.Logger) {
+func RunChallengeDelivery(ctx context.Context, queue EmailQueue, send SendChallengeEmail, tokens EmailChallengeTokens, logger *slog.Logger) {
 	for ctx.Err() == nil {
 		claimCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-		delivery, err := queue.ClaimVerificationEmail(claimCtx)
+		delivery, err := queue.ClaimEmail(claimCtx)
 		cancel()
 		if err == nil && delivery != nil {
 			sendCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-			err = mailer.SendVerification(sendCtx, delivery.Email, tokens.Issue(delivery.Email, delivery.ChallengeID))
+			err = send(sendCtx, delivery.Email, tokens.Issue(delivery.Email, delivery.ChallengeID))
 			cancel()
 			if err == nil {
 				ackCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-				err = queue.AcknowledgeVerificationEmail(ackCtx, *delivery)
+				err = queue.AcknowledgeEmail(ackCtx, *delivery)
 				cancel()
 				if err == nil {
 					continue
 				}
 			}
 			// Lease expiry schedules a retry; logging excludes email and token.
-			logger.Warn("verification email delivery will retry if eligible")
+			logger.Warn("challenge email delivery will retry if eligible", "purpose", tokens.purpose)
 		} else if err != nil {
-			logger.Warn("verification email queue unavailable")
+			logger.Warn("challenge email queue unavailable", "purpose", tokens.purpose)
 		}
 		select {
 		case <-ctx.Done():

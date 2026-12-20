@@ -75,8 +75,8 @@ func (r *PostgresRegistrationRepository) ConfirmVerification(ctx context.Context
 	return userID, err
 }
 
-func (r *PostgresRegistrationRepository) ClaimVerificationEmail(ctx context.Context) (*VerificationDelivery, error) {
-	var delivery VerificationDelivery
+func (r *PostgresRegistrationRepository) ClaimEmail(ctx context.Context) (*EmailDelivery, error) {
+	var delivery EmailDelivery
 	err := r.db.QueryRow(ctx, `WITH candidate AS (
         SELECT id FROM auth_registrations
         WHERE verification_send_after <= now()
@@ -99,7 +99,7 @@ func (r *PostgresRegistrationRepository) ClaimVerificationEmail(ctx context.Cont
 	return &delivery, nil
 }
 
-func (r *PostgresRegistrationRepository) AcknowledgeVerificationEmail(ctx context.Context, delivery VerificationDelivery) error {
+func (r *PostgresRegistrationRepository) AcknowledgeEmail(ctx context.Context, delivery EmailDelivery) error {
 	_, err := r.db.Exec(ctx, `UPDATE auth_registrations
         SET verification_send_after=NULL,verification_delivery_id=NULL
         WHERE email=$1 AND verification_id=$2::uuid AND verification_delivery_id=$3::uuid`, delivery.Email, delivery.ChallengeID, delivery.LeaseID)

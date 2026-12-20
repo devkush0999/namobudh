@@ -14,7 +14,7 @@ type Config struct {
 	Address, DatabaseURL                              string
 	DBMaxConns                                        int32
 	HashConcurrency                                   int
-	VerificationKey, AccessKey                        []byte
+	VerificationKey, AccessKey, ResetKey              []byte
 	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword string
 	SMTPAllowInsecureLocal                            bool
 }
@@ -47,6 +47,10 @@ func Load() (Config, error) {
 	cfg.AccessKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_ACCESS_SECRET"))
 	if err != nil || len(cfg.AccessKey) != 32 || bytes.Equal(cfg.AccessKey, cfg.VerificationKey) {
 		return cfg, fmt.Errorf("AUTH_ACCESS_SECRET must be a separate base64-encoded 32-byte key")
+	}
+	cfg.ResetKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_PASSWORD_RESET_SECRET"))
+	if err != nil || len(cfg.ResetKey) != 32 || bytes.Equal(cfg.ResetKey, cfg.VerificationKey) || bytes.Equal(cfg.ResetKey, cfg.AccessKey) {
+		return cfg, fmt.Errorf("AUTH_PASSWORD_RESET_SECRET must be a separate base64-encoded 32-byte key")
 	}
 	cfg.SMTPAddress = os.Getenv("SMTP_ADDR")
 	cfg.SMTPFrom = os.Getenv("SMTP_FROM")

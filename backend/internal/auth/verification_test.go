@@ -66,11 +66,11 @@ func TestPostgresVerification(t *testing.T) {
 	if err := pool.QueryRow(ctx, "SELECT verification_request_count FROM auth_registrations WHERE email=$1", email).Scan(&count); err != nil || count != 1 {
 		t.Fatalf("resend cooldown count %d error %v", count, err)
 	}
-	delivery, err := repo.ClaimVerificationEmail(ctx)
+	delivery, err := repo.ClaimEmail(ctx)
 	if err != nil || delivery == nil || delivery.Email != email {
 		t.Fatalf("claim failed: %v", err)
 	}
-	second, err := repo.ClaimVerificationEmail(ctx)
+	second, err := repo.ClaimEmail(ctx)
 	if err != nil || second != nil {
 		t.Fatal("leased message claimed again")
 	}
@@ -78,18 +78,18 @@ func TestPostgresVerification(t *testing.T) {
 	if _, err := pool.Exec(ctx, "UPDATE auth_registrations SET verification_send_after=now() WHERE email=$1", email); err != nil {
 		t.Fatal(err)
 	}
-	retry, err := repo.ClaimVerificationEmail(ctx)
+	retry, err := repo.ClaimEmail(ctx)
 	if err != nil || retry == nil || retry.LeaseID == delivery.LeaseID || retry.ChallengeID != delivery.ChallengeID {
 		t.Fatalf("retry claim failed: %v", err)
 	}
-	if err := repo.AcknowledgeVerificationEmail(ctx, *delivery); err != nil {
+	if err := repo.AcknowledgeEmail(ctx, *delivery); err != nil {
 		t.Fatal(err)
 	}
 	var leased bool
 	if err := pool.QueryRow(ctx, "SELECT verification_delivery_id=$2::uuid FROM auth_registrations WHERE email=$1", email, retry.LeaseID).Scan(&leased); err != nil || !leased {
 		t.Fatal("stale acknowledgement cleared newer lease")
 	}
-	if err := repo.AcknowledgeVerificationEmail(ctx, *retry); err != nil {
+	if err := repo.AcknowledgeEmail(ctx, *retry); err != nil {
 		t.Fatal(err)
 	}
 	token := tokens.Issue(email, delivery.ChallengeID)
@@ -106,7 +106,7 @@ func TestPostgresVerification(t *testing.T) {
 	if err := verification.Request(ctx, email); err != nil {
 		t.Fatal(err)
 	}
-	fresh, err := repo.ClaimVerificationEmail(ctx)
+	fresh, err := repo.ClaimEmail(ctx)
 	if err != nil || fresh == nil || fresh.ChallengeID == delivery.ChallengeID {
 		t.Fatalf("new challenge failed: %v", err)
 	}

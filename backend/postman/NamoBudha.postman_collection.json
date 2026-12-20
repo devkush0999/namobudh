@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Namo Budha API",
-    "description": "Versioned API collection. Auth includes registration, verification, login, refresh-token rotation, protected account identity and current-session logout. Complete verification first. Use a fresh login session for each of the refresh and logout scenarios because both replay and logout revoke the test session.",
+    "description": "Versioned API collection. Auth includes registration, verification, login, refresh rotation, protected identity, logout and password recovery. Use a fresh authenticated session for the recovery walkthrough. Retrieve verification and reset tokens from the local Mailpit inbox.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1885,6 +1885,719 @@
               ],
               "cookie": [],
               "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth / Password recovery",
+      "description": "Start with a successful login. Choose a new_password different from the current password. Request recovery, retrieve the token from Mailpit, then reset and verify that prior access and refresh tokens fail. The final login saves the new session and updates password.",
+      "item": [
+        {
+          "name": "01 · Forgot password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/forgot-password",
+            "description": "Queues a reset email for a verified account. Open Mailpit and place the token from the password reset email in password_reset_token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic reset request response\", () => pm.expect(pm.response.json().data.status).to.eql(\"password_reset_requested\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "202 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/forgot-password",
+                "description": "Queues a reset email for a verified account. Open Mailpit and place the token from the password reset email in password_reset_token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"password_reset_requested\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 · Unknown email (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/forgot-password",
+            "description": "An unknown email receives the same generic 202 response.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown-{{$guid}}@example.org\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Generic reset request response\", () => pm.expect(pm.response.json().data.status).to.eql(\"password_reset_requested\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "202 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/forgot-password",
+                "description": "An unknown email receives the same generic 202 response.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"unknown-{{$guid}}@example.org\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"password_reset_requested\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "03 · Invalid reset token (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/reset-password",
+            "description": "A malformed or unknown challenge cannot change the password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"invalid-reset-token\",\n  \"new_password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Invalid or consumed challenge\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_RESET_TOKEN\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/reset-password",
+                "description": "A malformed or unknown challenge cannot change the password.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"invalid-reset-token\",\n  \"new_password\": \"{{new_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_RESET_TOKEN\",\n    \"message\": \"Password reset token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "04 · Reset password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/reset-password",
+            "description": "Use the latest token from Mailpit and a new password. The successful reset invalidates all existing device sessions. Keep old tokens in the local test environment for the negative requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{password_reset_token}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Password reset\", () => { pm.expect(pm.response.json().data.status).to.eql(\"password_reset\"); pm.expect(pm.response.json().data.next_step).to.eql(\"login\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/reset-password",
+                "description": "Use the latest token from Mailpit and a new password. The successful reset invalidates all existing device sessions. Keep old tokens in the local test environment for the negative requests.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{password_reset_token}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"status\": \"password_reset\",\n    \"next_step\": \"login\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "05 · Replay reset token (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/reset-password",
+            "description": "The same token cannot change the password a second time.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{password_reset_token}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Invalid or consumed challenge\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_RESET_TOKEN\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/reset-password",
+                "description": "The same token cannot change the password a second time.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{password_reset_token}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_RESET_TOKEN\",\n    \"message\": \"Password reset token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "06 · Protected identity after reset (negative)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "The pre-reset access JWT fails session validation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Previous session revoked\", () => pm.expect(pm.response.json().error.code).to.eql(\"SESSION_INACTIVE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/me",
+                "description": "The pre-reset access JWT fails session validation."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"SESSION_INACTIVE\",\n    \"message\": \"Session is inactive. Sign in again.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "07 · Refresh after reset (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/refresh",
+            "description": "The pre-reset refresh token fails because the session is revoked.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Previous refresh revoked\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_REFRESH_TOKEN\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/refresh",
+                "description": "The pre-reset refresh token fails because the session is revoked.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_REFRESH_TOKEN\",\n    \"message\": \"Refresh token is invalid or expired.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "08 · Login with old password (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/login",
+            "description": "The password used before reset must be rejected. Use a different new_password when repeating this walkthrough.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "pm.test(\"Old password rejected\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "The password used before reset must be rejected. Use a different new_password when repeating this walkthrough.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_CREDENTIALS\",\n    \"message\": \"Email or password is incorrect.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "09 · Login with new password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/login",
+            "description": "After successful password reset, sign in using new_password. On success, replace password in the local environment and discard the reset credential.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"No caching\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"Access JWT\", () => pm.expect(data.access_token).to.match(/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/));",
+                  "pm.test(\"Opaque refresh token\", () => pm.expect(data.refresh_token).to.match(/^[A-Za-z0-9_-]{43}$/));",
+                  "pm.test(\"Token lifetimes\", () => { pm.expect(data.token_type).to.eql(\"Bearer\"); pm.expect(data.expires_in).to.eql(900); pm.expect(data.refresh_expires_in).to.eql(2592000); });",
+                  "pm.test(\"Verified user\", () => { pm.expect(data.user.email).to.eql(pm.environment.get(\"email\").trim().toLowerCase()); pm.expect(data.user.email_verified).to.eql(true); });",
+                  "pm.test(\"Session ID\", () => pm.expect(data.session_id).to.match(/^[0-9a-f-]{36}$/i));",
+                  "if (pm.response.code === 200 && data) {",
+                  "  pm.environment.set(\"access_token\", data.access_token);",
+                  "  pm.environment.set(\"refresh_token\", data.refresh_token);",
+                  "  pm.environment.set(\"session_id\", data.session_id);",
+                  "  pm.environment.set(\"user_id\", data.user.id);",
+                  "  pm.environment.unset(\"previous_refresh_token\");",
+                  "  pm.environment.set(\"password\", pm.environment.get(\"new_password\"));",
+                  "  pm.environment.unset(\"password_reset_token\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 example",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{base_url}}/v1/auth/login",
+                "description": "After successful password reset, sign in using new_password. On success, replace password in the local environment and discard the reset credential.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{new_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"access_token\": \"<signed JWT>\",\n    \"refresh_token\": \"<opaque refresh token>\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 900,\n    \"refresh_expires_in\": 2592000,\n    \"session_id\": \"00000000-0000-4000-8000-000000000002\",\n    \"user\": {\n      \"id\": \"00000000-0000-4000-8000-000000000001\",\n      \"email\": \"learner@example.org\",\n      \"email_verified\": true\n    }\n  }\n}"
             }
           ]
         }

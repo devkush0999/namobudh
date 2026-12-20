@@ -14,6 +14,16 @@ type SMTPMailer struct {
 }
 
 func (m SMTPMailer) SendVerification(ctx context.Context, recipient, token string) error {
+	body := fmt.Sprintf("Your Namo Budha verification token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with a password you choose. It expires within 15 minutes. Ignore this message if you did not request it.\r\n", token)
+	return m.send(ctx, recipient, "Verify your Namo Budha email", body)
+}
+
+func (m SMTPMailer) SendPasswordReset(ctx context.Context, recipient, token string) error {
+	body := fmt.Sprintf("Your Namo Budha password reset token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with your new password. It expires within 15 minutes. Resetting your password signs out all devices. Ignore this message if you did not request it.\r\n", token)
+	return m.send(ctx, recipient, "Reset your Namo Budha password", body)
+}
+
+func (m SMTPMailer) send(ctx context.Context, recipient, subject, body string) error {
 	host, _, err := net.SplitHostPort(m.Address)
 	if err != nil {
 		return err
@@ -58,7 +68,7 @@ func (m SMTPMailer) SendVerification(ctx context.Context, recipient, token strin
 		return err
 	}
 	// Recipient and sender are validated addresses; the token is URL-safe ASCII.
-	message := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: Verify your Namo Budha email\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour Namo Budha verification token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with a password you choose. It expires within 15 minutes. Ignore this message if you did not request it.\r\n", m.From, recipient, token)
+	message := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s", m.From, recipient, subject, body)
 	if _, err := writer.Write([]byte(message)); err != nil {
 		return err
 	}

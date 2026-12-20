@@ -20,11 +20,12 @@ type registrationService interface {
 type DatabaseCheck func(context.Context) error
 
 type AuthServices struct {
-	Registration registrationService
-	Verification verificationService
-	Login        loginService
-	Refresh      refreshService
-	Sessions     sessionService
+	Registration  registrationService
+	Verification  verificationService
+	Login         loginService
+	Refresh       refreshService
+	Sessions      sessionService
+	PasswordReset passwordResetService
 }
 
 func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) http.Handler {
@@ -46,6 +47,8 @@ func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) h
 	mux.Handle("POST /v1/auth/refresh", newIPLimiter().protect(refresh(services.Refresh, logger)))
 	mux.Handle("GET /v1/auth/me", RequireActiveSession(services.Sessions, logger, http.HandlerFunc(me)))
 	mux.Handle("POST /v1/auth/logout", requireAccessToken(services.Sessions, logger, logout(services.Sessions, logger)))
+	mux.Handle("POST /v1/auth/forgot-password", newIPLimiter().protect(forgotPassword(services.PasswordReset, logger)))
+	mux.Handle("POST /v1/auth/reset-password", newIPLimiter().protect(resetPassword(services.PasswordReset, logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")

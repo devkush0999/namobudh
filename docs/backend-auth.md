@@ -2,7 +2,7 @@
 
 ## Status
 
-20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, and current-session logout are implemented and locally tested. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
+20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, and password recovery are implemented and locally tested. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
 
 ## Architecture
 
@@ -188,7 +188,7 @@ Migration 000003 creates `auth_sessions` and `auth_login_limits`. Each successfu
 
 The signed JWT uses HS256 through the [golang-jwt library](https://pkg.go.dev/github.com/golang-jwt/jwt/v5). It includes issuer `namobudh-api`, audience `namobudh-mobile`, subject user ID, `sid`, `token_use=access`, unique `jti`, issue time and expiry. The token verifier enforces the algorithm, signature, issuer, audience, lifetime and token purpose. A separate 32-byte secret in `AUTH_ACCESS_SECRET` is required on all replicas. Keep it independent of `AUTH_VERIFICATION_SECRET`. The JWT provides signature verification before protected-route middleware checks current session state. APIs 06 and 07 enforce active-session authentication and explicit revocation.
 
-Expo should keep the access token in memory and persist the refresh token using secure device storage. Never log either token or persist them in ordinary Redux state. Login issues the initial refresh credential. API 05 exchanges and rotates it using retained digests to detect replay. API 07 supports explicit current-session logout. Password-reset revocation remains upcoming.
+Expo should keep the access token in memory and persist the refresh token using secure device storage. Never log either token or persist them in ordinary Redux state. Login issues the initial refresh credential. API 05 exchanges and rotates it using retained digests to detect replay. API 07 supports explicit current-session logout. APIs 08 and 09 support email-based password recovery and all-device revocation.
 
 ## API 05 · Refresh-token rotation
 
@@ -351,11 +351,98 @@ The update takes the same database row lock used by refresh rotation. If refresh
 
 For Expo, use the current access token for logout. When the access token is expired, the existing single-flight refresh flow can obtain an access token before logout; if the refresh credential is rejected, clear the inactive local session. On confirmed logout or inactive-session response, clear secure refresh credentials, access token and Redux session state, then reset navigation to Auth. Keep access-token expiry handling distinct from SESSION_INACTIVE, which requires signing in again. If logout returns 503, retry with the same unexpired token so the server can confirm revocation.
 
+## API 08 · Forgot password
+
+`POST /v1/auth/forgot-password`, with `Content-Type: application/json`.
+
+```json
+{"email":"learner@example.org"}
+```
+
+HTTP 202 confirms that the request was accepted.
+
+```json
+{"data":{"status":"password_reset_requested"}}
+```
+
+The response is identical for verified, unknown, pending and throttled email addresses. Only verified accounts can create a recovery challenge. Email delivery happens asynchronously through the existing SMTP and durable lease worker infrastructure.
+
+Each verified account can request one reset email every 60 seconds and up to five requests in a 24-hour fixed window, enforced in PostgreSQL across replicas. An active challenge is reused on resend without extending expiry. A consumed or expired challenge is replaced on the next eligible request. Each challenge expires within 15 minutes. Delivery leases retry after 30 seconds for up to five attempts per request; duplicate email delivery is possible after a sender crash. The direct-peer route limiter also caps requests at five per minute. This helps limit enumeration and email abuse. The same generic HTTP response and asynchronous delivery minimize differences in response behavior.
+
+The token uses a random challenge UUID and purpose-separated HMAC-SHA256 signature bound to the email. A separate 32-byte `AUTH_PASSWORD_RESET_SECRET` is required. The database holds only challenge metadata. Verification-email tokens cannot reset passwords, even if signing keys were mistakenly reused; startup also rejects reused keys. See [OWASP forgot-password guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 202 | Generic request acknowledgement |
+| 400 | INVALID_JSON |
+| 413 | BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | INVALID_EMAIL |
+| 429 | RATE_LIMITED |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+## API 09 · Reset password
+
+`POST /v1/auth/reset-password`, with `Content-Type: application/json`.
+
+```json
+{
+  "email": "learner@example.org",
+  "token": "<token received in the password reset email>",
+  "new_password": "new password chosen by the account owner"
+}
+```
+
+HTTP 200 confirms completion.
+
+```json
+{"data":{"status":"password_reset","next_step":"login"}}
+```
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 200 | Password changed and all prior sessions revoked |
+| 400 | INVALID_JSON |
+| 413 | BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | INVALID_EMAIL, INVALID_PASSWORD or INVALID_RESET_TOKEN |
+| 429 | RATE_LIMITED |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+The same INVALID_RESET_TOKEN error covers malformed, forged, expired and consumed challenges. A reset token is single-use. After reset, the user signs in again with the new password.
+
+### Transaction and session revocation
+
+Migration 000005 creates auth_password_resets, one row per verified user, with a unique challenge identifier, expiry, consumed timestamp, request-window counter and durable delivery leases. The cleanup worker removes expired recovery rows after both challenge and throttle-window expiry. Existing account and session records are retained.
+
+```mermaid
+sequenceDiagram
+    participant M as Expo / Postman
+    participant S as Reset service
+    participant P as PostgreSQL
+    M->>S: Forgot password
+    S->>P: Queue recovery challenge
+    S-->>M: 202 generic acknowledgement
+    Note over P: Background worker sends token by SMTP
+    M->>S: Reset with token and new password
+    S->>S: Validate signature and bounded Argon2id
+    S->>P: Begin transaction, lock verified user
+    S->>P: Consume active challenge
+    S->>P: Update password hash
+    S->>P: Revoke every user session
+    S->>P: Commit
+    S-->>M: 200, login required
+```
+
+The service checks challenge validity before expensive hashing and rechecks the token inside the transaction. The user row is locked before reset-row and session writes, coordinating with login's credential recheck. If an old-password login precedes the reset, its session is revoked; if it enters after the reset, its stale password hash fails the insert condition. Concurrent confirm requests consume the token at most once. All existing access JWTs and refresh tokens fail subsequent active-session checks, including on other devices. Unrelated accounts remain untouched.
+
+The reset response does not issue a session. The client clears stale credentials and navigates to login. Account-security email notification after a successful password change is a separate follow-up. Production SMTP, abuse tuning and device integration remain pending.
+
 ## Postman collection
 
-Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
+Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry, forgot password, reset token validation, reset replay, all-device revocation and new-password login. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
 
-Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. Use a fresh address per account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
+Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. For Auth / Password recovery, sign in again, choose a different new_password and retrieve the reset token from Mailpit. The final login updates the local test password and saves the new session. Use a fresh address per account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
 
 ## Capacity planning for 50,000 users
 
@@ -367,11 +454,11 @@ For production delivery, add TLS termination, deployment-managed secrets, a leas
 
 ## Verification and next steps
 
-Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Mailpit UI, real SMTP provider credentials, load testing, and deployment remain to be verified.
+Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Password recovery verification passed on 20 December 2026, including token expiry, purpose separation, resend cooldown, daily cap, lease retry, concurrent single-use reset, unchanged unrelated account, old-password rejection and all-device revocation. The running API executed all nine Postman recovery request bodies using a local test SMTP receiver across two API instances. All 34 Postman assertion scripts passed syntax checks. The dependency audit identified and addressed known Go standard-library and x/crypto advisories. See [dependency security and offline builds](backend-dependencies.md). Mailpit UI, real SMTP provider credentials, load testing, and deployment remain to be verified.
 
 - Run `go test ./...` and `go vet ./...` from `backend/`.
 - Run `go test -race ./...` to verify shared state and concurrent operations.
-- Apply all four migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout and concurrent throttling.
-- Continue with password recovery, mobile OTP and Google/Apple authentication in the order selected by the product owner.
+- Apply all five migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery and concurrent throttling.
+- Continue with mobile OTP and Google/Apple authentication in the order selected by the product owner.
 
 [Backend setup](../backend/README.md)

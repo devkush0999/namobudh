@@ -61,7 +61,7 @@ func (r *PostgresLoginRepository) CreateLoginSession(ctx context.Context, creden
 	return id, err
 }
 
-func (r *PostgresLoginRepository) cleanupExpiredLoginData(ctx context.Context) (int64, error) {
+func (r *PostgresLoginRepository) cleanupExpiredAuthData(ctx context.Context) (int64, error) {
 	// Prune expired token histories separately to avoid a large cascading
 	// delete when a session has accumulated many rotations.
 	pruned, err := r.db.Exec(ctx, `WITH sessions AS MATERIALIZED (
@@ -81,6 +81,11 @@ func (r *PostgresLoginRepository) cleanupExpiredLoginData(ctx context.Context) (
             SELECT email_key FROM auth_login_limits WHERE expires_at <= now()
             ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
         ) RETURNING 1
+    ), expired_resets AS (
+        DELETE FROM auth_password_resets WHERE user_id IN (
+            SELECT user_id FROM auth_password_resets WHERE window_expires_at <= now() AND expires_at <= now()
+            ORDER BY window_expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
     ), expired_sessions AS (
         DELETE FROM auth_sessions WHERE id IN (
             SELECT s.id FROM auth_sessions s WHERE s.expires_at <= now()
@@ -88,18 +93,18 @@ func (r *PostgresLoginRepository) cleanupExpiredLoginData(ctx context.Context) (
             ORDER BY s.expires_at LIMIT 1000 FOR UPDATE OF s SKIP LOCKED
         ) RETURNING 1
     )
-    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)`).Scan(&count)
+    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)+(SELECT count(*) FROM expired_resets)`).Scan(&count)
 	return count + pruned.RowsAffected(), err
 }
 
-// Expired rate-limit rows and sessions are removed in bounded batches.
-func RunLoginCleanup(ctx context.Context, repo *PostgresLoginRepository, logger *slog.Logger) {
+// Expired authentication data is removed in bounded batches.
+func RunAuthCleanup(ctx context.Context, repo *PostgresLoginRepository, logger *slog.Logger) {
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
 	for ctx.Err() == nil {
 		cleanupCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 		for {
-			count, err := repo.cleanupExpiredLoginData(cleanupCtx)
+			count, err := repo.cleanupExpiredAuthData(cleanupCtx)
 			if err != nil {
 				if ctx.Err() == nil {
 					logger.Warn("login data cleanup deferred")

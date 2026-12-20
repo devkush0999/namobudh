@@ -31,6 +31,8 @@ func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 		failure(w, 422, "INVALID_EMAIL", "Enter a valid email address.")
 	case errors.Is(err, auth.ErrInvalidPassword):
 		failure(w, 422, "INVALID_PASSWORD", "Use 15 to 128 characters for the password.")
+	case errors.Is(err, auth.ErrInvalidResetToken):
+		failure(w, 422, "INVALID_RESET_TOKEN", "Password reset token is invalid or expired.")
 	case errors.Is(err, auth.ErrInvalidVerification):
 		failure(w, 422, "INVALID_VERIFICATION_TOKEN", "Verification token is invalid or expired.")
 	case errors.Is(err, auth.ErrBusy), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
