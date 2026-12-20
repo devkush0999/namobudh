@@ -9166,6 +9166,90 @@
           ]
         }
       ]
+    },
+    {
+      "name": "23 · Quiz example",
+      "item": [
+        {
+          "name": "POST editorial",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/v1/editorial",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kind\":\"quiz\",\"locale\":\"en\",\"title\":\"Practice\",\"body\":\"Choose\",\"original_language\":\"en\",\"source\":\"https://example.org\",\"licence\":\"fixture\",\"review_due\":\"{{review_due}}\",\"questions\":[{\"id\":\"q1\",\"prompt\":\"Before sharing news\",\"options\":[\"Verify\",\"Guess\"],\"correct_index\":0,\"explanation\":\"Check sources.\"}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Data\", () => pm.expect(pm.response.json()).to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "23 · Offline education",
+      "item": [
+        {
+          "name": "POST editorial/{{content_id}}/discard",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/v1/editorial/{{content_id}}/discard",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\":1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Data\", () => pm.expect(pm.response.json()).to.have.property(\"data\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [

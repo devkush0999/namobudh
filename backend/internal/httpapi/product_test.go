@@ -589,3 +589,22 @@ func TestCalendarAndVisibility(t *testing.T) {
 		t.Fatal("duplicate calendar page")
 	}
 }
+
+func TestOfflineQuiz(t *testing.T) {
+	f := setupProduct(t)
+	f.sql(t, "insert into content_editors select id,now()+interval '1 day' from auth_users where id in ($1,$2)", f.users[0], f.users[1])
+	body := fmt.Sprintf(`{"kind":"quiz","locale":"en","title":"Practice","body":"Choose","original_language":"en","source":"https://example.org","licence":"fixture","review_due":"%s","questions":[{"id":"q1","prompt":"Which action?","options":["Verify","Guess"],"correct_index":0,"explanation":"Check sources."}]}`, time.Now().Add(time.Hour).Format(time.RFC3339))
+	f.call(t, 0, "POST editorial", strings.Replace(body, "Guess", "verify", 1), 422)
+	f.call(t, 0, "POST editorial", strings.Replace(body, "index\":0", "index\":3", 1), 422)
+	id := idOf(t, f.call(t, 0, "POST editorial", body, 200))
+	rev := `{"expected_version":1}`
+	f.call(t, 1, "POST editorial/"+id+"/publish", rev, 200)
+	if !strings.Contains(f.call(t, -1, "GET content/"+id, "", 200), "correct_index") {
+		t.Fatal("missing quiz")
+	}
+	f.call(t, 1, "POST editorial/"+id+"/discard", rev, 404)
+	body = strings.Replace(body, "{", `{"id":"`+id+`","expected_version":1,`, 1)
+	f.call(t, 0, "POST editorial", body, 200)
+	f.call(t, 1, "POST editorial/"+id+"/discard", `{"expected_version":2}`, 200)
+	f.call(t, -1, "GET content/"+id, "", 200)
+}

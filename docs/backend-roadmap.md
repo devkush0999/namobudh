@@ -94,3 +94,7 @@ All 21 migrations applied to an empty isolated PostgreSQL database. Go vet, full
 ## 22 · Calendar and unlisted gates
 
 Use YYYY-MM in Indian time for the calendar. Entry is optional. Use the final event ID as after for chronological paging. Notifications and threads now page newest first. Family requests with audience unlisted require accept_forwarding=true. Warn the host that every signed-in holder can open the link. The mobile client sends the token in a PUT body, never a URL. This stateless lookup returns the title, centre and start only. It has no durable receipt. Private tokens follow the separate approval path. TestCalendarAndVisibility verifies consent, separation from public discovery, paging and revocation.
+
+## 23 · Offline education
+
+POST /editorial accepts up to ten questions for lessons and requires them for quizzes. Each question has a stable unique ID, prompt, two to six distinct options, zero-based correct_index and explanation. The key is public for offline self-study. Never use this for a graded exam. No learner answers or progress are collected. Editors can discard unpublished drafts. TestOfflineQuiz checks duplicate answers, invalid indexes, public retrieval and preserving the last publication.
