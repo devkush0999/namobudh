@@ -30,3 +30,7 @@ Village members submit public notices with RFC3339 dates through the same review
 ## 12 · Business directory
 
 Submit the listing, approve it via reviews, then add services and review each separately. Use both integer paise fields or omit both for quote-only. Village search matches profession, name, aliases and service title. Owners can pause or resume with expected_version. Expired listings disappear after 90 days. TestDirectory checks Marathi aliases, invalid ranges, owner boundaries and hiding paused services. Text is public after review. Moderators must reject sensitive content. Photos, renewal and edited revisions remain open.
+
+## 13 · Enquiries and consent
+
+Use two member accounts. Send the current service_version and an Indian calendar requested_date (YYYY-MM-DD). Active requests are unique per customer and service for seven days. Provider decisions are accepted or declined. Estimates use INR paise and RFC3339 valid_until. The customer closes as helped, withdrawn or unresolved. Locking and expected_version protect state changes. Both parties must explicitly grant the same verified channel after acceptance or estimate. Contact is looked up on every read with no-store headers. DELETE revokes. A block closes active requests and deletes grants in the same transaction. TestEnquiries covers duplicate requests, role boundaries, version checks, consent and block followed by unblock.

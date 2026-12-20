@@ -17,6 +17,15 @@ type productAPI struct {
 }
 
 func (a productAPI) routes() {
+	bind(a, "POST /v1/services/{id}/enquiries", product.CreateEnquiry)
+	bind(a, "GET /v1/enquiries", product.Enquiries)
+	bind(a, "GET /v1/enquiries/{id}", product.EnquiryDetail)
+	bind(a, "POST /v1/enquiries/{id}/decision", product.Respond(true))
+	bind(a, "POST /v1/enquiries/{id}/estimates", product.Quote)
+	bind(a, "PUT /v1/enquiries/{id}/contact/me", product.Grant)
+	bind(a, "GET /v1/enquiries/{id}/contact", product.Contact)
+	bind(a, "DELETE /v1/enquiries/{id}/contact/me", product.Revoke)
+	bind(a, "POST /v1/enquiries/{id}/close", product.Respond(false))
 	bind(a, "POST /v1/listings", product.CreateListing)
 	bind(a, "POST /v1/listings/{id}/services", product.CreateService)
 	bind(a, "GET /v1/listings", product.Directory(false))

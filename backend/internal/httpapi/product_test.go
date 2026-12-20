@@ -226,3 +226,43 @@ func TestDirectory(t *testing.T) {
 		t.Fatal("paused service visible")
 	}
 }
+func TestEnquiries(t *testing.T) {
+	f := setupProduct(t)
+	_, svc := f.business(t)
+	f.join(t, 1)
+	path := "POST services/" + svc + "/enquiries"
+	body := fmt.Sprintf(`{"village_id":"%s","requested_date":"%s","requirement":"Repair","service_version":2}`, f.village, time.Now().Add(24*time.Hour).Format("2006-01-02"))
+	f.call(t, 0, path, body, 404)
+	f.call(t, 1, path, strings.Replace(body, "version\":2", "version\":1", 1), 409)
+	id := idOf(t, f.call(t, 1, path, body, 200))
+	f.call(t, 1, path, body, 409)
+	base := "enquiries/" + id
+	f.call(t, 2, "GET "+base, "", 404)
+	f.call(t, 0, "GET enquiries", "", 200)
+	f.call(t, 0, "POST "+base+"/decision", `{"decision":"accepted","expected_version":1}`, 200)
+	quote := fmt.Sprintf(`{"expected_version":2,"scope":"repair","min_paise":30,"max_paise":60,"valid_until":"%s"}`, time.Now().Add(time.Hour).Format(time.RFC3339))
+	f.call(t, 1, "POST "+base+"/estimates", quote, 404)
+	f.call(t, 0, "POST "+base+"/estimates", quote, 200)
+	grant := "PUT " + base + "/contact/me"
+	read := "GET " + base + "/contact"
+	email := `{"channel":"email"}`
+	f.call(t, 0, grant, email, 200)
+	f.call(t, 0, read, "", 404)
+	f.call(t, 1, grant, email, 200)
+	f.call(t, 0, read, "", 200)
+	f.call(t, 2, read, "", 404)
+	f.call(t, 1, "DELETE "+base+"/contact/me", "", 200)
+	f.call(t, 0, read, "", 404)
+	f.call(t, 1, grant, email, 200)
+	f.call(t, 1, "POST "+base+"/close", `{"expected_version":3,"decision":"helped"}`, 200)
+	f.call(t, 0, read, "", 404)
+	id = idOf(t, f.call(t, 1, path, body, 200))
+	base = "enquiries/" + id
+	f.call(t, 0, "POST "+base+"/decision", `{"decision":"accepted","expected_version":1}`, 200)
+	for _, i := range []int{0, 1} {
+		f.call(t, i, "PUT "+base+"/contact/me", email, 200)
+	}
+	f.call(t, 1, "PUT blocks/"+f.users[0], "", 200)
+	f.call(t, 1, "DELETE blocks/"+f.users[0], "", 200)
+	f.call(t, 0, "GET "+base+"/contact", "", 404)
+}
