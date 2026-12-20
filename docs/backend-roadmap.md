@@ -150,3 +150,7 @@ Migration 28 is required. GET /v1/submissions/me includes the owner's event, lis
 ### Current verification through migration 28
 
 The schema has 52 tables and 87 foreign keys. The Postman verifier checks 159 routes, 216 requests and 217 scripts. Vet, race tests and repeated command, seat and review checks passed with isolated PostgreSQL. [Release tasks](release-tasks.md) tracks remaining rollout work.
+
+### Push registration renewal
+
+One installation owns a session. An explicit PUT /v1/notifications/devices with token registers it. The app supplies existing_id when refreshing on session restoration or a native token change. Renewal only updates an existing device in the current session and cannot recreate it after opt-out. The ID stays stable so a concurrent DELETE still addresses the same row. The background listener does not prompt for permission. It unregisters a device after detecting revoked OS permission on a subsequent check. TestPushQueue covers rotation, rejection of another account, delivery to the new token and rejection after opt-out.

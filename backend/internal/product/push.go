@@ -15,13 +15,14 @@ import (
 )
 
 type DeviceInput struct {
-	Token string `json:"token"`
+	Token      string `json:"token"`
+	ExistingID string `json:"existing_id"`
 }
 
 var pushToken = regexp.MustCompile(`^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,200}\]$`)
 
 func RegisterDevice(ctx context.Context, tx pgx.Tx, r Request, in DeviceInput) (Result, error) {
-	if !pushToken.MatchString(in.Token) {
+	if !pushToken.MatchString(in.Token) || in.ExistingID != "" && !uuid.MatchString(in.ExistingID) {
 		return nil, Invalid
 	}
 	var allowed bool
@@ -29,9 +30,29 @@ func RegisterDevice(ctx context.Context, tx pgx.Tx, r Request, in DeviceInput) (
 	if err != nil {
 		return nil, err
 	}
+	// Background renewal cannot re-enable a device after opt-out or take it from another session.
+	if in.ExistingID != "" {
+		return one(ctx, tx, `update push_devices set token=$1,updated_at=now()
+ where id=$2 and session_id=$3 and user_id=$4 returning json_build_object('id',id)`, in.Token, in.ExistingID, r.Session, r.Actor)
+	}
 	// A token moving to another login gets a new ID and loses all queued messages.
 	_, err = tx.Exec(ctx, "delete from push_devices where token=$1 and session_id<>$2", in.Token, r.Session)
 	if err != nil {
+		return nil, err
+	}
+	// One native installation owns each session. Preserve its device ID on token
+	// rotation so an in-flight opt-out can still delete the registration.
+	_, err = tx.Exec(ctx, `delete from push_devices where session_id=$1 and id<>(
+ select id from push_devices where session_id=$1 order by (token=$2) desc,updated_at desc,id limit 1)`, r.Session, in.Token)
+	if err != nil {
+		return nil, err
+	}
+	var existing string
+	err = tx.QueryRow(ctx, "update push_devices set token=$1,updated_at=now() where session_id=$2 and user_id=$3 returning id::text", in.Token, r.Session, r.Actor).Scan(&existing)
+	if err == nil {
+		return json.Marshal(map[string]string{"id": existing})
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
 	}
 	return one(ctx, tx, `insert into push_devices(user_id,token,session_id)

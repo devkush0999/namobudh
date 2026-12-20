@@ -9942,6 +9942,7 @@
       "item": [
         {
           "name": "PUT notifications/devices",
+          "description": "Explicit opt-in uses token alone. To rotate an existing token without re-enabling an opted-out installation include existing_id with the device_id from the registration response. Missing or unrelated registrations return 404.",
           "request": {
             "method": "PUT",
             "url": "{{base_url}}/v1/notifications/devices",

@@ -139,10 +139,22 @@ func TestPushQueue(t *testing.T) {
 	f.sql(t, "update product_switches set enabled=true where action='push'")
 	t.Cleanup(func() { f.sql(t, "update product_switches set enabled=false where action='push'") })
 	device := idOf(t, f.call(t, 1, "PUT notifications/devices", `{"token":"ExpoPushToken[`+f.village+`]"}`, 200))
+	rotated := "ExpoPushToken[new-" + f.village + "]"
+	renewal := `{"token":"` + rotated + `","existing_id":"` + device + `"}`
+	f.call(t, 2, "PUT notifications/devices", renewal, 404)
+	if idOf(t, f.call(t, 1, "PUT notifications/devices", renewal, 200)) != device {
+		t.Fatal("push device changed on token rotation")
+	}
 	f.sql(t, "insert into notifications(recipient,actor,kind,resource_id,version) values($1,$2,'test',$2,1)", f.users[1], f.users[2])
 	store := product.Store{Pool: f.pool}
 	n := 0
-	send := func(ctx context.Context, token string) error { n++; return nil }
+	send := func(ctx context.Context, token string) error {
+		if token != rotated {
+			t.Error("stale device token")
+		}
+		n++
+		return nil
+	}
 	f.call(t, 1, "PUT notifications/settings", `{"mute":true,"weekly":false}`, 200)
 	if _, err := store.DeliverOne(context.Background(), send); err != nil || n != 0 {
 		t.Fatal(err, n)
@@ -158,4 +170,5 @@ func TestPushQueue(t *testing.T) {
 	}
 	f.call(t, 0, "GET admin/push", "", 200)
 	f.call(t, 1, "DELETE notifications/devices/"+device, "", 200)
+	f.call(t, 1, "PUT notifications/devices", renewal, 404)
 }

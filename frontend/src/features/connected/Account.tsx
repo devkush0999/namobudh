@@ -292,6 +292,8 @@ export function Preferences() {
   async function subscribe() {
     if (Platform.OS === "web")
       throw new Error("Use the mobile app for push alerts.");
+    if (!process.env.EXPO_PUBLIC_EAS_PROJECT_ID)
+      throw new Error("Push notifications are not configured.");
     const actor = sessionId();
     const api = await import("expo-notifications");
     if (Platform.OS === "android")

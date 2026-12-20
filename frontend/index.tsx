@@ -1,3 +1,4 @@
+import { usePushRenewal } from "./src/features/connected/usePushRenewal";
 import { liveScreens } from "./src/features/connected/routes";
 import { demo } from "./src/app/api/config";
 import { schedule } from "./src/app/api/jobs";
@@ -76,6 +77,7 @@ function Root() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestedRoute = stack[stack.length - 1];
   const signedIn = v.signed === "1";
+  usePushRenewal(!demo && signedIn, v.deviceId, v.pushSession);
   const needsOnboarding = !signedIn && v.onboardingVersion !== "1";
   const id =
     !signedIn && requestedRoute !== "A02"
