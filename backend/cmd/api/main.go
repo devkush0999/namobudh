@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/devkush0999/namobudh/backend/internal/cloudinary"
 	"log/slog"
 	"net/http"
 	"os"
@@ -14,12 +15,19 @@ import (
 	"github.com/devkush0999/namobudh/backend/internal/config"
 	"github.com/devkush0999/namobudh/backend/internal/email"
 	"github.com/devkush0999/namobudh/backend/internal/httpapi"
+	"github.com/devkush0999/namobudh/backend/internal/product"
 	"github.com/devkush0999/namobudh/backend/internal/profile"
 	"github.com/devkush0999/namobudh/backend/internal/sms"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+var version = "development"
+
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		println(version)
+		return
+	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(logger); err != nil {
 		logger.Error("api stopped", "reason", err.Error())
@@ -53,7 +61,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text || 'auth_social_identities'::regclass::text || 'auth_social_challenges'::regclass::text || 'auth_contact_links'::regclass::text || 'auth_contact_link_limits'::regclass::text || 'user_profiles'::regclass::text || 'product_switches'::regclass::text || 'event_calendar'::regclass::text || 'editorial_pending'::regclass::text || 'admin_audit'::regclass::text || 'admin_submission_state'::regclass::text || 'account_deletions'::regclass::text || 'push_outbox'::regclass::text || 'media_assets'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -112,6 +120,25 @@ func run(logger *slog.Logger) error {
 		defer close(linkPhoneDone)
 		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "phone"), sendOTP, linkPhoneTokens.Issue, "link-phone", logger)
 	}()
+	cloud, err := cloudinary.New(os.Getenv("CLOUDINARY_CLOUD_NAME"), os.Getenv("CLOUDINARY_API_KEY"), os.Getenv("CLOUDINARY_API_SECRET"))
+	if err != nil {
+		return err
+	}
+	products := &product.Store{Pool: pool}
+	if cloud != nil {
+		products.Cloud = cloud
+	}
+	mediaDone := make(chan struct{})
+	go func() { defer close(mediaDone); products.RunMediaCleanup(workerCtx, logger) }()
+	pushDone := make(chan struct{})
+	go func() {
+		defer close(pushDone)
+		if token := os.Getenv("EXPO_PUSH_ACCESS_TOKEN"); token != "" {
+			products.RunPush(workerCtx, product.ExpoSender(token), logger)
+		}
+	}()
+	productDone := make(chan struct{})
+	go func() { defer close(productDone); products.RunMaintenance(workerCtx, logger) }()
 	cleanupDone := make(chan struct{})
 	go func() { defer close(cleanupDone); auth.RunAuthCleanup(workerCtx, loginRepo, logger) }()
 	defer func() {
@@ -122,6 +149,9 @@ func run(logger *slog.Logger) error {
 		<-linkEmailDone
 		<-linkPhoneDone
 		<-cleanupDone
+		<-productDone
+		<-pushDone
+		<-mediaDone
 	}()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
 		Registration:  svc,
@@ -134,6 +164,7 @@ func run(logger *slog.Logger) error {
 		Social:        socialSvc,
 		AccountLink:   linkSvc,
 		Profile:       profileSvc,
+		Product:       products,
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

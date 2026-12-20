@@ -23,7 +23,7 @@ func (r *PostgresSessionRepository) FindActiveSession(ctx context.Context, ident
         COALESCE(i.provider,''),COALESCE(i.provider_email,''),COALESCE(i.email_verified,false)
         FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
         `+primarySocialJoin+`
-        WHERE s.id=$1::uuid AND s.user_id=$2::uuid
+        WHERE s.id=$1::uuid AND u.suspended_at IS NULL AND s.user_id=$2::uuid
           AND s.revoked_at IS NULL AND s.expires_at > statement_timestamp()
           AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL OR i.provider IS NOT NULL)`, identity.SessionID, identity.UserID).Scan(&principal.SessionID, &principal.User.ID, &principal.User.Email, &principal.User.EmailVerified, &principal.User.PhoneNumber, &principal.User.PhoneVerified, &principal.User.SocialProvider, &principal.User.SocialEmail, &principal.User.SocialEmailVerified)
 	if errors.Is(err, pgx.ErrNoRows) {

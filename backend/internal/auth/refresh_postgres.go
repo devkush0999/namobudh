@@ -40,7 +40,7 @@ func (r *PostgresRefreshRepository) RotateRefreshToken(ctx context.Context, curr
         COALESCE(i.provider,''),COALESCE(i.provider_email,''),COALESCE(i.email_verified,false),s.expires_at,s.revoked_at IS NOT NULL
         FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
         `+primarySocialJoin+`
-        WHERE s.id=$1::uuid AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL OR i.provider IS NOT NULL)
+        WHERE s.id=$1::uuid AND u.suspended_at IS NULL AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL OR i.provider IS NOT NULL)
         FOR UPDATE OF s`, session.ID).Scan(&session.User.ID, &session.User.Email, &session.User.EmailVerified, &session.User.PhoneNumber, &session.User.PhoneVerified, &session.User.SocialProvider, &session.User.SocialEmail, &session.User.SocialEmailVerified, &session.ExpiresAt, &revoked)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return RefreshSession{}, ErrInvalidRefreshToken

@@ -1,0 +1,47 @@
+name: Backend checks
+on:
+  pull_request:
+    paths: ['backend/**', 'docs/backend-erd.*', '.github/workflows/backend-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: nb_test
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGDATABASE: nb_test
+      PGUSER: postgres
+      PGPASSWORD: disposable_ci_only
+      TEST_DATABASE_URL: postgres://postgres:disposable_ci_only@127.0.0.1:5432/nb_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - name: Migrate and verify schema documentation
+        run: |
+          for file in migrations/*.up.sql; do psql -Xq -v ON_ERROR_STOP=1 -f "$file"; done
+          node scripts/schema-map.mjs
+          git diff --exit-code -- ../docs/backend-erd.md ../docs/backend-erd.html
+      - name: Test offline
+        run: GOPROXY=off scripts/check-backend.sh
+      - name: Test container
+        run: TARGETARCH=amd64 scripts/build-image.sh

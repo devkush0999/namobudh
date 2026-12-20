@@ -93,10 +93,13 @@ func (r *PostgresPhoneOTPRepository) ConfirmOTP(ctx context.Context, phone, chal
 	}
 	err = tx.QueryRow(ctx, `WITH created AS (
         INSERT INTO auth_sessions (user_id,expires_at)
-        VALUES ($1::uuid,now()+($3::bigint*interval '1 second')) RETURNING id
+        SELECT id,now()+($3::bigint*interval '1 second') FROM auth_users WHERE id=$1::uuid AND suspended_at IS NULL FOR SHARE RETURNING id
     )
     INSERT INTO auth_refresh_tokens (token_hash,session_id)
         SELECT $2,id FROM created RETURNING session_id::text`, principal.User.ID, refreshDigest[:], int64(RefreshTokenLifetime/time.Second)).Scan(&principal.SessionID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Principal{}, ErrInactiveSession
+	}
 	if err != nil {
 		return Principal{}, err
 	}

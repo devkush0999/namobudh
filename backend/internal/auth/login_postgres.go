@@ -50,7 +50,7 @@ func (r *PostgresLoginRepository) CreateLoginSession(ctx context.Context, creden
 	err := r.db.QueryRow(ctx, `WITH created AS (
         INSERT INTO auth_sessions (user_id,expires_at)
         SELECT id,now()+($4::bigint * interval '1 second') FROM auth_users
-        WHERE id=$1::uuid AND password_hash=$3 AND email_verified_at IS NOT NULL
+        WHERE id=$1::uuid AND suspended_at IS NULL AND password_hash=$3 AND email_verified_at IS NOT NULL
         FOR SHARE
         RETURNING id
     )

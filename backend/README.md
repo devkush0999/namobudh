@@ -1,5 +1,9 @@
 # Namo Budha Go backend
 
+[Admin APIs](../docs/admin-api.md) · [ERD](../docs/backend-erd.md) · [Interactive schema](../docs/backend-erd.html) · [Phases](../docs/backend-phases.md) · [Deployment](deploy/README.md)
+
+See the [delivery log](../docs/backend-roadmap.md) for village, community, directory, event, content, committee and safety APIs.
+
 The Auth module implements email registration, verification email delivery, verified account creation, email/password login, refresh-token rotation, protected identity, current-session logout, password recovery, mobile OTP sign-in, and Google/Apple native sign-in, account linking and user profiles using Go, PostgreSQL, pgx, and Argon2id hashing.
 
 ## Run locally
@@ -17,18 +21,14 @@ openssl rand -base64 32 # AUTH_PHONE_OTP_SECRET
 set -a
 . ./.env
 set +a
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000001_email_registration.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000002_email_verification.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000003_login_sessions.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000004_refresh_token_rotation.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000005_password_reset.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000006_phone_otp.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000007_social_auth.up.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/000008_account_linking_profile.up.sql
+# Fresh databases only
+for migration in migrations/*.up.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration" || exit 1
+done
 go run -mod=vendor ./cmd/api
 ~~~
 
-Apply migrations in order, once each. If 000001 through 000007 are already applied, apply 000008 only. Migration 000008 expands social identity uniqueness to allow Google and Apple on one account, creates session-bound contact links, and adds private user profiles. Existing profiles default on first read and save on first patch. Existing keys and provider configuration remain valid; no new environment keys.
+Apply migrations in order, once each. For existing databases apply only the missing migrations up to 000028. Back up first and test restoration in staging. Migration 000008 expands social identity uniqueness to allow Google and Apple on one account, creates session-bound contact links, and adds private user profiles. Existing profiles default on first read and save on first patch. Existing keys and provider configuration remain valid; no new environment keys.
 
 ## Mobile SMS delivery
 
@@ -102,10 +102,12 @@ go test -mod=vendor -race ./...
 go vet -mod=vendor ./...
 ~~~
 
-For PostgreSQL integration tests, apply all eight migrations to a dedicated test database, then run:
+For PostgreSQL integration tests, apply all 28 migrations to a dedicated test database, then run:
 
 ~~~sh
 TEST_DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5433/TEST_DB?sslmode=disable' go test -race -count=1 ./...
 ~~~
 
 See [Auth API contracts and architecture](../docs/backend-auth.md) for the request and response schemas, queue lifecycle, capacity planning, and open work.
+
+See [product API migrations and setup](../docs/backend-roadmap.md) after migration 000008.
