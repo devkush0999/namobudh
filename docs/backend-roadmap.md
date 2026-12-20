@@ -102,3 +102,7 @@ The branch provides backend routes and local database tests. Remaining release w
 All 23 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 182 requests, 183 parsed scripts and 125 unique routes including health. No production database, SMS or email provider was used.
 
 The HTTP suite covered 79.4% of statements in internal/product. A local PostgreSQL 18 custom-format backup restored in an empty second database. Both had 16 event rows and four content revisions in the synthetic fixture. This checks the restore command and sample counts. Validate production RPO, RTO, complete checksums, encryption and permissions separately.
+
+## Schema map
+
+[Feature diagrams and column dictionary](backend-erd.md) · [Interactive explorer](backend-erd.html). Run node scripts/schema-map.mjs inside backend with PGHOST, PGPORT and PGDATABASE pointing to the migrated disposable database. Commit both generated files with every schema change.
