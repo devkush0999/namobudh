@@ -43,8 +43,8 @@ func AdminMe(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error)
 	return one(ctx, tx, `select json_build_object('user_id',$1::uuid,'roles',json_agg(json_build_object('scope',scope,'expires_at',expires_at) order by scope)) from platform_staff where user_id=$1 and expires_at>now()`, r.Actor)
 }
 func Dashboard(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return one(ctx, tx, `select json_build_object('users',(select count(*) from auth_users),
- 'suspended',(select count(*) from auth_users where suspended_at is not null),
+	return one(ctx, tx, `select json_build_object('users',(select count(*) from auth_users where deleted_at is null),
+ 'suspended',(select count(*) from auth_users where suspended_at is not null and deleted_at is null),
  'villages',(select count(*) from villages),'active_sessions',(select count(*) from auth_sessions where revoked_at is null and expires_at>now()),
  'review_queue',(select count(*) from submissions where state='pending'),
  'open_reports',(select count(*) from reports where decision is null),

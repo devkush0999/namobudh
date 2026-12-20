@@ -97,7 +97,7 @@ The product suite now exercises real active and revoked sessions. TestConcurrent
 
 The branch provides backend routes and local database tests. Remaining release work includes curated production data and rights, Expo and website integration, production TLS and secrets, provider verification, device delivery, storage scaling, backup restoration drills, observability and measured concurrency tests. Private event gate, public notices and venue-only checks are distinct. Unlisted family access is covered in 22. Live push delivery requires provider configuration. See 27.
 
-### Local verification record
+### Historical verification at migration 23
 
 All 23 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 182 requests, 183 parsed scripts and 125 unique routes including health. No production database, SMS or email provider was used.
 
@@ -130,3 +130,9 @@ The [local performance baseline](backend-phases.md) is opt-in and uses in-proces
 ## Delivery packaging
 
 [Oracle deployment and rollback guide](../backend/deploy/README.md) · [Verification and open work](backend-phases.md).
+
+## Latest verification · migration 27
+
+The current schema has 51 tables and 84 foreign keys. A fresh PostgreSQL 18 install through migration 27 generated the same ERD. Browser search and relationship navigation passed at 390px. All 151 unique HTTP routes including health have Postman coverage in 208 requests. The local verifier parsed 209 scripts. This checks structure, not live provider behavior. The full race suite, vet, repeated concurrency tests and module verification passed. The HTTP tests covered 75.2% of internal/product statements. Mocked Expo ticket tests separately cover acceptance, invalid registration, malformed responses and throttling.
+
+Product writes revalidate their actor and session inside the mutation transaction to serialize with account closure. Admin routes require explicit scopes. The worker checks current event participation and follow preferences when claiming alerts. Remaining work and the local release boundary are in [backend phases](backend-phases.md).

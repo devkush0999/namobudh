@@ -48,13 +48,28 @@ func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (R
 	if create && !keyPattern.MatchString(r.Key) {
 		return nil, Invalid
 	}
-	if !strings.HasPrefix(r.Operation, "GET ") && !strings.HasPrefix(r.Operation, "HEAD ") {
+	write := !strings.HasPrefix(r.Operation, "GET ") && !strings.HasPrefix(r.Operation, "HEAD ")
+	if write {
 		if err := s.allow(ctx, r.Actor); err != nil {
 			return nil, err
 		}
 	}
 	var out Result
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if write {
+			// Serialize against closure and suspension. An earlier middleware check
+			// alone could allow a waiting write to recreate data after deletion.
+			var active bool
+			err := tx.QueryRow(ctx, `select true from auth_users u join auth_sessions s on u.id=s.user_id
+ where u.id=$1 and u.suspended_at is null and s.id=$2 and s.revoked_at is null and s.expires_at>clock_timestamp()
+ for key share of u for share of s`, r.Actor, r.Session).Scan(&active)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return Forbidden
+			}
+			if err != nil {
+				return err
+			}
+		}
 		if r.Scope != "" {
 			if err := authorizeAdmin(ctx, tx, r, create); err != nil {
 				return err

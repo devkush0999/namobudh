@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/devkush0999/namobudh/backend/internal/product"
@@ -127,6 +128,9 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 	bindScoped(a, pattern, "", fn)
 }
 func bindScoped[T any](a productAPI, pattern, scope string, fn product.Action[T]) {
+	if strings.Contains(pattern, " /v1/admin/") && scope == "" {
+		panic("missing admin scope for " + pattern)
+	}
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, ok := AuthenticatedPrincipal(r.Context())
 		if !ok {

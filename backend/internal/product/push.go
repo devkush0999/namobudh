@@ -55,7 +55,9 @@ var unregistered = errors.New("device no longer registered")
 var rejected = errors.New("push provider rejected delivery")
 
 func ExpoSender(access string) PushSender {
-	client := http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return expoSender(access, &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }})
+}
+func expoSender(access string, client *http.Client) PushSender {
 	return func(ctx context.Context, token string) error {
 		payload, _ := json.Marshal(map[string]string{"to": token, "title": "Namo Budha", "body": "Open the app to see your latest update."})
 		req, err := http.NewRequestWithContext(ctx, "POST", "https://exp.host/--/api/v2/push/send", bytes.NewReader(payload))
@@ -102,6 +104,12 @@ func (s *Store) DeliverOne(ctx context.Context, send PushSender) (bool, error) {
  and a.revoked_at is null and a.expires_at>now() and a.user_id=n.recipient and n.recipient=d.user_id
  and n.read_at is null and n.created_at>now()-interval '24 hours' and (n.actor is null or not blocked(n.recipient,n.actor))
  and not exists(select from notification_settings where user_id=n.recipient and mute)
+ and (n.kind!='weekly' or exists(select from notification_settings where user_id=n.recipient and weekly))
+ and (n.kind!='centre_week' or exists(select from follows where user_id=n.recipient and centre_id=n.resource_id and alerts='weekly'))
+ and (n.kind not in ('event_new','event_changed','event_cancelled')
+ or exists(select from event_guests where event_id=n.resource_id and user_id=n.recipient)
+ or exists(select from saved_events where event_id=n.resource_id and user_id=n.recipient)
+ or exists(select from follows f join events e on e.centre_id=f.centre_id where e.id=n.resource_id and f.user_id=n.recipient and (f.alerts='all' or (f.alerts='changes' and n.kind<>'event_new'))))
  and (n.kind!='event_new' and n.kind!='event_changed' or exists(select from submissions where id=n.resource_id and state='published' and version=n.version))
  order by o.send_after,o.id limit 1 for update of o skip locked)
  update push_outbox o set attempts=attempts+1,lease=gen_random_uuid(),send_after=now()+interval '30 seconds'*(attempts+1)

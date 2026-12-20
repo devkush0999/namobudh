@@ -1,5 +1,7 @@
 # Namo Budha Go backend
 
+[Admin APIs](../docs/admin-api.md) · [ERD](../docs/backend-erd.md) · [Interactive schema](../docs/backend-erd.html) · [Phases](../docs/backend-phases.md) · [Deployment](deploy/README.md)
+
 See the [delivery log](../docs/backend-roadmap.md) for village, community, directory, event, content, committee and safety APIs.
 
 The Auth module implements email registration, verification email delivery, verified account creation, email/password login, refresh-token rotation, protected identity, current-session logout, password recovery, mobile OTP sign-in, and Google/Apple native sign-in, account linking and user profiles using Go, PostgreSQL, pgx, and Argon2id hashing.
