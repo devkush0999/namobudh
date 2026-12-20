@@ -199,3 +199,30 @@ func TestEventSeat(t *testing.T) {
 	f.call(t, 1, "DELETE "+path+"/rsvp/me", "", 200)
 	f.call(t, 1, "DELETE "+path+"/save", "", 200)
 }
+func (f *fixture) business(t *testing.T) (string, string) {
+	t.Helper()
+	f.join(t, 0)
+	id := idOf(t, f.call(t, 0, "POST listings", `{"village_id":"`+f.village+`","name":"Shop","profession":"Tailor","aliases":"शिंपी","description":"Repairs"}`, 200))
+	f.approve(t, id)
+	path := "POST listings/" + id + "/services"
+	body := `{"title":"Alterations","description":"Sleeves","min_paise":10,"max_paise":20}`
+	f.call(t, 1, path, body, 404)
+	f.call(t, 0, path, strings.Replace(body, "20", "5", 1), 422)
+	svc := idOf(t, f.call(t, 0, path, body, 200))
+	f.approve(t, svc)
+	return id, svc
+}
+func TestDirectory(t *testing.T) {
+	f := setupProduct(t)
+	id, svc := f.business(t)
+	path := "GET services?village_id=" + f.village + "&q=शिंपी"
+	if !strings.Contains(f.call(t, 1, path, "", 200), svc) {
+		t.Fatal("search")
+	}
+	f.call(t, 1, "GET listings?village_id="+f.village, "", 200)
+	f.call(t, 1, "GET listings/"+id, "", 200)
+	f.call(t, 0, "PATCH listings/"+id+"/availability", `{"paused":true,"expected_version":2}`, 200)
+	if strings.Contains(f.call(t, 1, path, "", 200), svc) {
+		t.Fatal("paused service visible")
+	}
+}

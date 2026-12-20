@@ -26,3 +26,7 @@ Operators provision circles per village. Village members join open circles direc
 ## 11 · Village events
 
 Village members submit public notices with RFC3339 dates through the same review queue. Entry can be open, restricted, unknown or registration. Only registration takes a capacity and permits member RSVP before start. Restricted is an entry label on a public notice. Never submit a private event here. Saving does not reserve a seat. DELETE /submissions/{id} by the host preserves a cancellation at the detail URL. TestEventSeat races two accounts for one seat and checks cancellation. Private invitations, host revisions and delivery reminders remain separate.
+
+## 12 · Business directory
+
+Submit the listing, approve it via reviews, then add services and review each separately. Use both integer paise fields or omit both for quote-only. Village search matches profession, name, aliases and service title. Owners can pause or resume with expected_version. Expired listings disappear after 90 days. TestDirectory checks Marathi aliases, invalid ranges, owner boundaries and hiding paused services. Text is public after review. Moderators must reject sensitive content. Photos, renewal and edited revisions remain open.

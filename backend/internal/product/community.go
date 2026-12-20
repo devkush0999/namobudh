@@ -77,7 +77,7 @@ func Mine(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
 	return list(ctx, tx, `select id,kind,circle_id,village_id,body,state,version,created_at from submissions where author=$1 and id>`+after+` order by id`, r.Actor, r.Before)
 }
 func Reviews(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,kind,author,circle_id,parent,body,version,created_at,event from review_details where moderates($1,village_id) and author<>$1 and id>`+after+` and village_id=$3 and state='pending' order by id`, r.Actor, r.Before, r.ID)
+	return list(ctx, tx, `select id,kind,author,circle_id,parent,body,version,created_at,event,listing,service from review_details where moderates($1,village_id) and author<>$1 and id>`+after+` and village_id=$3 and state='pending' order by id`, r.Actor, r.Before, r.ID)
 }
 
 type Decision struct {
