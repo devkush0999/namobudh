@@ -7,6 +7,9 @@ import (
 )
 
 type Event struct {
+	Centre      string    `json:"centre_id"`
+	Language    string    `json:"language"`
+	Organiser   string    `json:"organiser"`
 	Village     string    `json:"village_id"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
@@ -21,8 +24,11 @@ func CreateEvent(ctx context.Context, tx pgx.Tx, r Request, e Event) (Result, er
 	if !uuid.MatchString(e.Village) || !valid(e.Title, 120) || !valid(e.Description, 2000) || !valid(e.Venue, 180) || !e.Start.After(time.Now()) || !e.End.After(e.Start) {
 		return nil, Invalid
 	}
-	return one(ctx, tx, `with s as (insert into submissions(village_id,author,kind,body) select $1,$2,'event',$3 where member_of($2,$1) returning id)
- insert into events(id,title,venue,starts_at,ends_at,entry,capacity) select id,$4,$5,$6,$7,$8,$9 from s returning json_build_object('id',id,'version',1)`, e.Village, r.Actor, e.Description, e.Title, e.Venue, e.Start, e.End, e.Entry, e.Capacity)
+	if e.Centre != "" && (!uuid.MatchString(e.Centre) || !valid(e.Language, 50) || !valid(e.Organiser, 120)) {
+		return nil, Invalid
+	}
+	return one(ctx, tx, `with s as (insert into submissions(village_id,author,kind,body) select $1,$2,'event',$3 where member_of($2,$1) and ($10='' or exists(select from centres where id=nullif($10,'')::uuid and village_id=$1 and has_grant($2,id,'publish'))) returning id)
+ insert into events(id,title,venue,starts_at,ends_at,entry,capacity,centre_id,language,organiser) select id,$4,$5,$6,$7,$8,$9,nullif($10,'')::uuid,$11,$12 from s returning json_build_object('id',id,'version',1)`, e.Village, r.Actor, e.Description, e.Title, e.Venue, e.Start, e.End, e.Entry, e.Capacity, e.Centre, e.Language, e.Organiser)
 }
 
 const eventQuery = `select e.*,s.author,s.body description,s.version,

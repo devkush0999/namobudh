@@ -98,9 +98,9 @@ func Review(ctx context.Context, tx pgx.Tx, r Request, in Decision) (Result, err
 	if version != in.Version {
 		return nil, Conflict
 	}
-	return one(ctx, tx, `with changed as (update submissions set state=$3, version=version+1 where id=$1 and state='pending' and moderates($2,village_id) returning id,version)
+	return one(ctx, tx, `with changed as (update submissions set state=$3, version=version+1 where id=$1 and state='pending' and ($3='rejected' or may_publish(author,id)) and moderates($2,village_id) returning id,version)
  insert into review_history(submission,version,reviewer,decision) select id,version,$2,$3 from changed returning json_build_object('version',version)`, r.ID, r.Actor, state)
 }
 func Remove(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return one(ctx, tx, `update submissions set state=case when kind='event' and state='published' then 'cancelled' else 'removed' end,version=version+1 where id=$1 and author=$2 and state not in ('removed','cancelled') returning json_build_object('version',version)`, r.ID, r.Actor)
+	return one(ctx, tx, `update submissions set state=case when kind='event' and state='published' then 'cancelled' else 'removed' end,version=version+1 where id=$1 and author=$2 and may_publish(author,id) and state not in ('removed','cancelled') returning json_build_object('version',version)`, r.ID, r.Actor)
 }

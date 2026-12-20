@@ -385,3 +385,23 @@ func TestFamily(t *testing.T) {
 	}
 	f.call(t, 1, "DELETE "+base, "", 200)
 }
+func TestChanges(t *testing.T) {
+	f := setupProduct(t)
+	c, claim := f.centre(t, "publish")
+	f.call(t, 1, "PUT centres/"+c+"/follow", `{"alerts":"changes"}`, 200)
+	date := func(n int) string { return time.Now().Add(time.Duration(n) * time.Hour).Format(time.RFC3339) }
+	body := fmt.Sprintf(`{"centre_id":"%s","language":"mr","organiser":"Committee","village_id":"%s","title":"Study","description":"Reading","venue":"Hall","entry":"open","starts_at":"%s","ends_at":"%s"}`, c, f.village, date(1), date(2))
+	id := idOf(t, f.call(t, 0, "POST events", body, 200))
+	f.approve(t, id)
+	path := "POST submissions/" + id + "/changes"
+	change := fmt.Sprintf(`{"expected_version":2,"body":"New timing","starts_at":"%s","ends_at":"%s"}`, date(3), date(4))
+	proposal := idOf(t, f.call(t, 0, path, change, 200))
+	f.call(t, 3, "GET villages/"+f.village+"/changes", "", 200)
+	f.call(t, 3, "POST changes/"+proposal+"/decision", `{"decision":"approve","expected_version":2}`, 200)
+	f.call(t, 0, path, change, 409)
+	if !strings.Contains(f.call(t, 1, "GET centres/"+c+"/events", "", 200), "New timing") || !strings.Contains(f.call(t, 1, "GET notifications", "", 200), "event_changed") {
+		t.Fatal("correction")
+	}
+	f.call(t, 3, "POST claims/"+claim+"/decision", `{"decision":"suspended"}`, 200)
+	f.call(t, 0, path, change, 404)
+}

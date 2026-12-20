@@ -50,3 +50,7 @@ Suggest and search centres by village. Follow with changes, weekly, all or mute.
 ## 17 · Family and guest gates
 
 Private or venue_only requests are isolated from public events. A separate venue grant verifies the reference. Rotate with PUT and current version to receive a one-time 32-byte random token. Only its digest is stored. Pass tokens in request bodies and keep them out of logs, URLs and synced environments. Guests sign in and request approval. Hosts choose approved or revoked. Revoking the link invalidates new access while preserving approved guests. GET /family shows details only to the host or a current approved guest before start. TestFamily verifies the gate, link revocation, guest removal and cancellation.
+
+## 18 · Reviewed changes
+
+For centre events add centre_id, language and organiser to POST /events. Publication checks the publish grant. Owners and authorised centre delegates can propose corrections. A separate moderator reviews against the current version. Existing data stays visible until approval. For events include both times and optional capacity. For listings include name, profession and aliases to renew for 90 days. For services include name and optional price pair. All proposals include body. Approval preserves the previous snapshot and updates the original ID. TestChanges checks stale edits, follower notices and publisher suspension.
