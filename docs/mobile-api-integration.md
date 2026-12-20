@@ -56,3 +56,7 @@ For real OTP delivery configure MSG91 and SMTP. Google uses per-platform client 
 | Account | Inbox, preferences, device registration and removal, support, reports and moderator audit |
 
 Run `npm run check`, `npm run build:test` and `npm test` from frontend with Chrome installed. The connected suite intercepts all network requests and exercises registration, verification, concurrent expiry, disabled media, signed image upload, quiz answers, offline reading, withdrawal and sign-out. Run `EXPO_PUBLIC_DEMO=true npx expo export --platform web` and `npm run test:demo` for the separate preview regression suite. Rebuild with the proper production API URL before distributing. See [remaining work](release-tasks.md).
+
+## Pull request checks
+
+The [Expo workflow](../.github/workflows/expo-check.yml) runs on frontend pull requests or manual dispatch with read-only repository permission. It uses a locked npm install, TypeScript checks, three platform exports, the simulated connected suite and the original bilingual preview. Its /v1 base URL is for local browser interception. It does not distribute native bundles or use production credentials. Run device and provider checks separately.
