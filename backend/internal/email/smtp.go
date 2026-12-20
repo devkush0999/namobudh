@@ -20,20 +20,20 @@ func (m SMTPMailer) SendVerification(ctx context.Context, recipient, token strin
 }
 
 func (m SMTPMailer) SendPasswordReset(ctx context.Context, recipient, token string) error {
-	body := fmt.Sprintf("Your Namo Budha password reset token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with your new password. It expires within 15 minutes. Resetting your password signs out all devices. Ignore this message if you did not request it.\r\n", token)
-	return m.send(ctx, recipient, "Reset your Namo Budha password", body)
+	body := fmt.Sprintf("Your sai ki family password reset token is:\r\n\r\n%s\r\n\r\nEnter this token in the app with your new password. It expires within 15 minutes. Resetting your password signs out all devices. Ignore this message if you did not request it.\r\n", token)
+	return m.send(ctx, recipient, "Reset your sai ki family password", body)
 }
 
 func (m SMTPMailer) SendLinkEmail(ctx context.Context, recipient, token string) error {
-	body := fmt.Sprintf("Your Namo Budha account-link token is:\r\n\r\n%s\r\n\r\nIt expires within 15 minutes. Enter it only in your signed-in account. Ignore this email if you did not request linking.\r\n", token)
-	return m.send(ctx, recipient, "Link email to your Namo Budha account", body)
+	body := fmt.Sprintf("Your sai ki family account-link token is:\r\n\r\n%s\r\n\r\nIt expires within 15 minutes. Enter it only in your signed-in account. Ignore this email if you did not request linking.\r\n", token)
+	return m.send(ctx, recipient, "Link email to your sai ki family account", body)
 }
 
 // SendLocalOTP captures SMS content in a development-only SMTP inbox.
 func (m SMTPMailer) SendLocalOTP(ctx context.Context, phone, code string) error {
 	recipient := strings.TrimPrefix(phone, "+") + "@sms.namobudh.local"
-	body := fmt.Sprintf("Local SMS capture for %s\r\n\r\nYour Namo Budha verification code is %s. It expires within 5 minutes.\r\n", phone, code)
-	return m.send(ctx, recipient, "Namo Budha mobile OTP (local)", body)
+	body := fmt.Sprintf("Local SMS capture for %s\r\n\r\nYour sai ki family verification code is %s. It expires within 5 minutes.\r\n", phone, code)
+	return m.send(ctx, recipient, "sai ki family mobile OTP (local)", body)
 }
 
 func (m SMTPMailer) send(ctx context.Context, recipient, subject, body string) error {
