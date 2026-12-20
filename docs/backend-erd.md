@@ -244,7 +244,7 @@ erDiagram
 | notifications | `id` uuid PK · `recipient` uuid · `actor` uuid nullable · `kind` text · `resource_id` uuid · `version` integer · `created_at` timestamp with time zone nullable · `read_at` timestamp with time zone nullable · `summary_count` integer nullable |
 | platform_staff | `user_id` uuid PK · `scope` text PK · `expires_at` timestamp with time zone |
 | product_limits | `actor` uuid PK · `bucket` timestamp with time zone · `writes` integer |
-| product_switches | `action` text PK · `enabled` boolean |
+| product_switches | `action` text PK · `enabled` boolean · `version` integer |
 | proposed_changes | `id` uuid PK · `target` uuid · `proposer` uuid · `base_version` integer · `before_data` jsonb · `proposal` jsonb · `reviewer` uuid nullable · `decision` text nullable · `created_at` timestamp with time zone nullable · `decided_at` timestamp with time zone nullable |
 | reports | `id` uuid PK · `submission` uuid · `reporter` uuid · `reason` text · `decision` text nullable · `reviewer` uuid nullable · `created_at` timestamp with time zone · `decided_at` timestamp with time zone nullable |
 | review_history | `submission` uuid PK · `version` integer PK · `reviewer` uuid · `decision` text · `decided_at` timestamp with time zone |
@@ -258,4 +258,4 @@ erDiagram
 | user_profiles | `user_id` uuid PK · `display_name` text · `profession` text · `interests` text · `district` text · `village` text · `language` text · `updated_at` timestamp with time zone |
 | village_members | `village_id` uuid PK · `user_id` uuid PK · `rules_version` integer · `joined_at` timestamp with time zone |
 | village_moderators | `village_id` uuid PK · `user_id` uuid PK · `expires_at` timestamp with time zone |
-| villages | `id` uuid PK · `district` text · `name` text · `state` text · `code` text |
+| villages | `id` uuid PK · `district` text · `name` text · `state` text · `code` text · `admin_version` integer |

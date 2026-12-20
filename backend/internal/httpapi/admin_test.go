@@ -64,3 +64,45 @@ func TestAdminSuspension(t *testing.T) {
 		t.Fatal("missing audit")
 	}
 }
+
+func TestAdminVillage(t *testing.T) {
+	f := setupProduct(t)
+	f.owner(t)
+	body := `{"name":"गाव","district":"Test","state":"MH","code":"` + f.village + `","reason":"Verified record"}`
+	id := idOf(t, f.call(t, 0, "POST admin/villages", body, 200))
+	f.call(t, 0, "POST admin/villages", body, 409)
+	edited := strings.Replace(body, "{", `{"expected_version":1,`, 1)
+	f.call(t, 0, "POST admin/villages/"+id, edited, 200)
+	f.call(t, 0, "POST admin/villages/"+id, edited, 409)
+	if !strings.Contains(f.call(t, 0, "GET admin/villages?q="+f.village, "", 200), id) {
+		t.Fatal("village missing")
+	}
+}
+func TestAdminIntervention(t *testing.T) {
+	f := setupProduct(t)
+	id, _ := f.business(t)
+	f.sql(t, "insert into platform_staff values($1,'trust',now()+interval '1 hour')", f.users[1])
+	f.call(t, 2, "POST reports", `{"submission_id":"`+id+`","reason":"private details"}`, 200)
+	if strings.Contains(f.call(t, 1, "GET admin/reports?village_id="+f.village, "", 200), "private details") {
+		t.Fatal("reason leak")
+	}
+	f.call(t, 1, "GET admin/submissions?q=published&village_id="+f.village, "", 200)
+	f.call(t, 1, "POST admin/submissions/"+id+"/actions", `{"action":"remove","expected_version":2,"reason":"Verified incident"}`, 200)
+	f.call(t, 2, "GET listings/"+id, "", 404)
+}
+func TestAdminSwitch(t *testing.T) {
+	f := setupProduct(t)
+	f.owner(t)
+	f.call(t, 0, "GET admin/switches", "", 200)
+	var v int
+	if err := f.pool.QueryRow(context.Background(), "select version from product_switches where action='posting'").Scan(&v); err != nil {
+		t.Fatal(err)
+	}
+	body := fmt.Sprintf(`{"action":"posting","expected_version":%d,"enabled":false,"reason":"maintenance"}`, v)
+	path := "POST admin/switches"
+	f.call(t, 0, path, body, 200)
+	t.Cleanup(func() { f.sql(t, "update product_switches set enabled=true where action='posting'") })
+	f.call(t, 0, path, body, 409)
+	f.call(t, 1, "POST listings", `{}`, 403)
+	f.call(t, 0, path, fmt.Sprintf(`{"action":"posting","expected_version":%d,"enabled":true,"reason":"recovered"}`, v+1), 200)
+}

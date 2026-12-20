@@ -110,3 +110,7 @@ The HTTP suite covered 79.4% of statements in internal/product. A local PostgreS
 ## 24 · Admin foundation
 
 [Admin API and bootstrap](admin-api.md) extends existing staff permissions. Admin changes are server-authorized and audited. The panel UI is deferred. See the regenerated ERD for account state and admin audit references.
+
+## 25 · Platform controls
+
+Admin operations now cover versioned village records, audited switch changes and intervention for published submissions. Disabling contact clears prior consent atomically. See [admin controls](admin-api.md) for the role map and destructive switch behavior. Run TestAdminVillage, TestAdminIntervention and TestAdminSwitch only on a dedicated test database.

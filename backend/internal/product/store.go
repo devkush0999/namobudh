@@ -62,7 +62,7 @@ func Run[T any](ctx context.Context, s *Store, r Request, in T, fn Action[T]) (R
 		}
 		if r.Switch != "" {
 			var enabled bool
-			if err := tx.QueryRow(ctx, "select enabled from product_switches where action=$1", r.Switch).Scan(&enabled); err != nil {
+			if err := tx.QueryRow(ctx, "select enabled from product_switches where action=$1 for share", r.Switch).Scan(&enabled); err != nil {
 				return err
 			}
 			if !enabled {
