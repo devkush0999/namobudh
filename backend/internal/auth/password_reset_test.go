@@ -73,28 +73,28 @@ func TestPostgresPasswordResetAndSessionRevocation(t *testing.T) {
 	if err := f.pool.QueryRow(f.ctx, "SELECT request_count FROM auth_password_resets WHERE user_id=$1::uuid", f.credential.UserID).Scan(&count); err != nil || count != 1 {
 		t.Fatal("reset cooldown failed")
 	}
-	delivery, err := repo.ClaimEmail(f.ctx)
-	if err != nil || delivery == nil || delivery.Email != email {
+	delivery, err := repo.ClaimDelivery(f.ctx)
+	if err != nil || delivery == nil || delivery.Destination != email {
 		t.Fatalf("reset delivery claim failed: %v", err)
 	}
-	if another, err := repo.ClaimEmail(f.ctx); err != nil || another != nil {
+	if another, err := repo.ClaimDelivery(f.ctx); err != nil || another != nil {
 		t.Fatal("leased reset email claimed twice")
 	}
 	if _, err := f.pool.Exec(f.ctx, "UPDATE auth_password_resets SET send_after=now() WHERE user_id=$1::uuid", f.credential.UserID); err != nil {
 		t.Fatal(err)
 	}
-	retry, err := repo.ClaimEmail(f.ctx)
+	retry, err := repo.ClaimDelivery(f.ctx)
 	if err != nil || retry == nil || retry.LeaseID == delivery.LeaseID || retry.ChallengeID != delivery.ChallengeID {
 		t.Fatal("reset delivery retry failed")
 	}
-	if err := repo.AcknowledgeEmail(f.ctx, *delivery); err != nil {
+	if err := repo.AcknowledgeDelivery(f.ctx, *delivery); err != nil {
 		t.Fatal(err)
 	}
 	var leased bool
 	if err := f.pool.QueryRow(f.ctx, "SELECT delivery_id=$2::uuid FROM auth_password_resets WHERE user_id=$1::uuid", f.credential.UserID, retry.LeaseID).Scan(&leased); err != nil || !leased {
 		t.Fatal("stale ack removed new lease")
 	}
-	if err := repo.AcknowledgeEmail(f.ctx, *retry); err != nil {
+	if err := repo.AcknowledgeDelivery(f.ctx, *retry); err != nil {
 		t.Fatal(err)
 	}
 	token := tokens.Issue(email, delivery.ChallengeID)

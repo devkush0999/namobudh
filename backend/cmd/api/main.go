@@ -14,6 +14,7 @@ import (
 	"github.com/devkush0999/namobudh/backend/internal/config"
 	"github.com/devkush0999/namobudh/backend/internal/email"
 	"github.com/devkush0999/namobudh/backend/internal/httpapi"
+	"github.com/devkush0999/namobudh/backend/internal/sms"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -51,7 +52,7 @@ func run(logger *slog.Logger) error {
 	}
 	// Fail fast if migrations have not been applied.
 	var table string
-	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text").Scan(&table); err != nil {
+	if err := pool.QueryRow(startup, "SELECT 'auth_sessions'::regclass::text || 'auth_login_limits'::regclass::text || 'auth_refresh_tokens'::regclass::text || 'auth_password_resets'::regclass::text || 'auth_phone_otps'::regclass::text").Scan(&table); err != nil {
 		return errors.New("apply database migrations before starting")
 	}
 	repo := auth.NewPostgresRegistrationRepository(pool)
@@ -70,21 +71,33 @@ func run(logger *slog.Logger) error {
 	resetRepo := auth.NewPostgresPasswordResetRepository(pool)
 	resetTokens := auth.NewPasswordResetTokens(cfg.ResetKey)
 	resetSvc := auth.NewPasswordResetService(resetRepo, svc, resetTokens)
+	phoneRepo := auth.NewPostgresPhoneOTPRepository(pool)
+	phoneTokens := auth.NewPhoneOTPTokens(cfg.PhoneOTPKey)
+	phoneSvc := auth.NewPhoneOTPService(phoneRepo, phoneTokens, access)
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
 	workerCtx, stopWorker := context.WithCancel(root)
 	workerDone := make(chan struct{})
 	go func() {
 		defer close(workerDone)
-		auth.RunChallengeDelivery(workerCtx, repo, mailer.SendVerification, tokens, logger)
+		auth.RunChallengeDelivery(workerCtx, repo, mailer.SendVerification, tokens.Issue, "email-verification", logger)
 	}()
 	resetWorkerDone := make(chan struct{})
 	go func() {
 		defer close(resetWorkerDone)
-		auth.RunChallengeDelivery(workerCtx, resetRepo, mailer.SendPasswordReset, resetTokens, logger)
+		auth.RunChallengeDelivery(workerCtx, resetRepo, mailer.SendPasswordReset, resetTokens.Issue, "password-reset", logger)
+	}()
+	sendOTP := auth.SendChallenge(mailer.SendLocalOTP)
+	if cfg.SMSDriver == "twilio" {
+		sendOTP = sms.NewTwilioSender(cfg.TwilioAccountSID, cfg.TwilioAuthToken, cfg.TwilioMessagingServiceSID).SendOTP
+	}
+	phoneWorkerDone := make(chan struct{})
+	go func() {
+		defer close(phoneWorkerDone)
+		auth.RunChallengeDelivery(workerCtx, phoneRepo, sendOTP, phoneTokens.Issue, "phone-otp", logger)
 	}()
 	cleanupDone := make(chan struct{})
 	go func() { defer close(cleanupDone); auth.RunAuthCleanup(workerCtx, loginRepo, logger) }()
-	defer func() { stopWorker(); <-workerDone; <-resetWorkerDone; <-cleanupDone }()
+	defer func() { stopWorker(); <-workerDone; <-resetWorkerDone; <-phoneWorkerDone; <-cleanupDone }()
 	routes := httpapi.NewRouter(httpapi.AuthServices{
 		Registration:  svc,
 		Verification:  verification,
@@ -92,6 +105,7 @@ func run(logger *slog.Logger) error {
 		Refresh:       refreshSvc,
 		Sessions:      sessionSvc,
 		PasswordReset: resetSvc,
+		PhoneOTP:      phoneSvc,
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,

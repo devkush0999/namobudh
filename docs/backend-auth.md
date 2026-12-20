@@ -2,7 +2,7 @@
 
 ## Status
 
-20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, and password recovery are implemented and locally tested. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
+20 December 2026. Go backend email registration, verification email requests, verified account creation, email/password login, refresh-token rotation with replay detection, active-session authentication, current-session logout, password recovery and Indian mobile-number OTP authentication are implemented and locally tested. Go 1.27.5 and audited vendored dependencies support reproducible builds. The mobile application currently uses its existing frontend authentication flow. Integration will begin once account verification and session APIs are available. Oracle Cloud remains the planned backend hosting environment.
 
 ## Architecture
 
@@ -438,11 +438,143 @@ The service checks challenge validity before expensive hashing and rechecks the 
 
 The reset response does not issue a session. The client clears stale credentials and navigates to login. Account-security email notification after a successful password change is a separate follow-up. Production SMTP, abuse tuning and device integration remain pending.
 
+## API 10 · Request mobile OTP
+
+`POST /v1/auth/mobile/otp/request`, with `Content-Type: application/json`.
+
+```json
+{"phone_number":"9000000000"}
+```
+
+The input accepts a ten-digit Indian mobile number beginning with 6–9 or its +91 E.164 representation. Leading and trailing spaces are trimmed. The service canonicalizes both forms to the same +91 value.
+
+HTTP 202 acknowledges the request.
+
+```json
+{"data":{"status":"otp_requested","otp_ttl_seconds":300,"resend_after":60}}
+```
+
+The response is generic for existing numbers, new numbers and throttled requests. The TTL is the maximum original challenge lifetime; resending an unexpired code never extends it. The repository allows one eligible request every 60 seconds and five per phone in a 24-hour fixed window. No account is created at request time.
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 202 | OTP request received |
+| 400 | INVALID_JSON |
+| 413 | BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | INVALID_PHONE_NUMBER |
+| 429 | RATE_LIMITED |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+## API 11 · Verify mobile OTP and sign in
+
+`POST /v1/auth/mobile/otp/verify`, with `Content-Type: application/json`. Send OTP as a six-character string to preserve leading zeros.
+
+```json
+{
+  "phone_number": "+919000000000",
+  "otp": "<six-digit code received via SMS>"
+}
+```
+
+HTTP 200 returns the normal Auth session envelope.
+
+```json
+{
+  "data": {
+    "access_token": "<signed access JWT>",
+    "refresh_token": "<opaque refresh token>",
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_expires_in": 2592000,
+    "session_id": "00000000-0000-4000-8000-000000000002",
+    "user": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "email": "",
+      "email_verified": false,
+      "phone_number": "+919000000000",
+      "phone_verified": true
+    }
+  }
+}
+```
+
+| HTTP | Error code / meaning |
+| --- | --- |
+| 200 | Phone verified; account and session ready |
+| 400 | INVALID_JSON |
+| 413 | BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | INVALID_PHONE_NUMBER or INVALID_OTP |
+| 429 | RATE_LIMITED |
+| 503 | AUTH_BUSY or UNAVAILABLE |
+
+An expired, missing, incorrect, locked or consumed challenge returns INVALID_OTP. A challenge permits at most five wrong six-digit guesses. Incorrect guesses commit the database counter. A resend preserves the failed-attempt count; a locked challenge may be replaced only after expiry and subject to the request limits. One successful verification consumes the challenge and creates one session.
+
+### Database and sequence
+
+Migration 000006 adds unique phone_number and phone_verified_at fields to auth_users and makes the email credential fields nullable as a group. CHECK constraints require at least one complete verified identity. Existing email accounts stay intact. A verified mobile sign-in creates one user per canonical phone, with no email password credential. Subsequent sign-ins use the same user ID. Future authenticated account-linking can associate a separately verified email and phone; automatic merging based on an unverified claim would be unsafe.
+
+The auth_phone_otps table has one row per canonical phone, indexed challenge UUID, expiry, consumed timestamp, failure counter, daily request window and durable SMS delivery lease. The secret-derived HMAC-SHA256 code is six decimal digits, using the randomly generated PostgreSQL challenge UUID and canonical phone. No raw OTP is stored or returned by an HTTP endpoint. AUTH_PHONE_OTP_SECRET is separate from the three existing Auth secrets. The database records failures under the challenge row's atomic update, so multiple API replicas share the same limit.
+
+```mermaid
+sequenceDiagram
+    participant E as Expo / Postman
+    participant H as HTTP handler
+    participant S as Phone OTP service
+    participant P as PostgreSQL
+    participant W as Delivery worker
+    E->>H: Request OTP
+    H->>S: Normalize phone
+    S->>P: UPSERT challenge and queue
+    H-->>E: 202 accepted
+    W->>P: Claim eligible row with SKIP LOCKED
+    W->>W: Derive code with dedicated HMAC key
+    W-->>E: SMS or local Mailpit capture
+    E->>H: Verify phone and OTP
+    H->>S: Validate six-digit string
+    S->>P: Read active challenge
+    S->>S: Constant-time OTP comparison
+    S->>P: Begin transaction, conditional row update
+    alt correct unused challenge
+        P->>P: Consume OTP, upsert user, insert session and refresh hash
+        P-->>S: Commit and return identity
+        H-->>E: 200 access and refresh tokens
+    else wrong OTP
+        P->>P: Increment attempt count and commit
+        H-->>E: 422 INVALID_OTP
+    end
+```
+
+The conditional UPDATE checks challenge ID, expiry, consumed status and failure count atomically. PostgreSQL row locking serializes competing verifications across replicas, and the unique phone constraint prevents duplicate accounts. User creation, OTP consumption, and the initial session/refresh-token insert are one transaction. Failed session insertion rolls back OTP consumption, allowing a safe retry. The existing refresh, active-session and logout APIs accept both verified identity types and use exactly the same JWT/session process.
+
+### Code walkthrough and learning notes
+
+| File | Responsibility and Go concept |
+| --- | --- |
+| internal/httpapi/phone_otp.go | Handler reads a typed JSON request, validates content type/body through the common decoder, creates a bounded context and maps service results onto HTTP statuses. |
+| internal/auth/phone_otp.go | Service normalizes phone numbers, derives a six-digit HMAC code, performs constant-time comparison and issues the common access JWT. The repository interface keeps the service independent of pgx. |
+| internal/auth/phone_otp_postgres.go | Repository uses parameterized SQL and pgx transactions. The atomic upsert controls resend; conditional UPDATE consumes or records failures; COMMIT and deferred ROLLBACK keep account and token records consistent. |
+| internal/auth/delivery.go | A background goroutine runs the shared challenge worker. The queue interface leases rows with FOR UPDATE SKIP LOCKED; the code generator and sender are injected function values. Context deadlines bound claim/send/ack work; the provider call happens outside the transaction. |
+| internal/sms/twilio.go | SMS transport calls Twilio's HTTPS REST API using Go's standard net/http client, Basic authentication and URL-encoded form. Provider acceptance is distinguished from delivery. No extra SDK dependency is required. |
+| internal/email/smtp.go | Local transport captures the SMS in a Mailpit message addressed to the phone's digits at sms.namobudh.local. It is a development transport and sends no real SMS. |
+| internal/auth/session_postgres.go and refresh_postgres.go | Shared session queries load either verified credential and use COALESCE for absent email/phone values; protected routes work for both sign-in methods. |
+| cmd/api/main.go | Composition root chooses the configured SMS sender and wires repositories, services, router and goroutine shutdown. |
+| migrations/000006_phone_otp.up.sql | Schema constraints, unique identities and indexes support reliable inserts, queue lookup and expiry cleanup. |
+
+### Delivery and workload
+
+SMS_DRIVER=mailpit is local capture mode and requires loopback SMTP configuration. Production SMS_DRIVER=twilio uses a configured Messaging Service SID; see [Twilio REST Messaging](https://www.twilio.com/docs/messaging/api/message-resource). The provider must be onboarded for the intended India route, approved sender and required DLT details/templates before live testing. See [Twilio India sender registration guidance](https://help.twilio.com/articles/21162166457755-Documents-Required-and-Instructions-to-Register-Your-Alphanumeric-Sender-ID-in-India).
+
+SMS transmissions use a durable lease and are retried at most five times per request after lease expiry, while the OTP is usable. Delivery can be at least once when a provider accepts a message but a worker fails before acknowledgement. The sender uses a ten-second context/client timeout and does not log a phone number or OTP. The local/direct-IP request limiter allows five requests per minute per route. Database counters enforce the phone limits across replicas. Before public production launch, configure shared ingress anti-abuse controls, provider quota/spend limits and risk checks for sensitive account operations. SMS possession authentication has limitations such as SIM swap and number recycling; NIST classifies PSTN authentication as restricted. [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html).
+
+For a planning example, 50,000 active users reusing refresh sessions have far lower OTP volume than 50,000 simultaneous sign-ins. Measure new sign-ins per second, SMS queue age, provider throughput and cost, database pool wait and verification failures. The current worker is one bounded sender per API instance, with independent email and password-reset workers. API capacity and provider delivery capacity must be tested separately.
+
 ## Postman collection
 
-Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry, forgot password, reset token validation, reset replay, all-device revocation and new-password login. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
+Import [Namo Budha API](../backend/postman/NamoBudha.postman_collection.json) and the [local environment](../backend/postman/NamoBudha-Local.postman_environment.json). Each endpoint includes a response example and assertions. The collection includes health checks, registration, request/resend, confirmation, replay rejection, invalid token, invalid email and generic unknown-email response, successful login, wrong password, unknown-account login, successful rotation, malformed/unknown refresh credentials, replay revocation and rejection of the latest token and protected identity after replay, current verified identity, missing/invalid bearer token, logout, access and refresh denial after logout, and idempotent logout retry, forgot password, reset token validation, reset replay, all-device revocation and new-password login, mobile OTP request/verify, invalid code and replay, phone-based protected identity, refresh and logout. The login success request asserts token lifetimes and verified user data and stores the local access token, refresh token and session ID.
 
-Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. For Auth / Password recovery, sign in again, choose a different new_password and retrieve the reset token from Mailpit. The final login updates the local test password and saves the new session. Use a fresh address per account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
+Run registration and verification request, then copy the token from the local Mailpit inbox at http://127.0.0.1:8025 to the local environment's `verification_token` value. Run confirmation, then Auth / Login. The Auth / Refresh rotation folder saves the prior token only for the deliberately destructive local replay test and replaces the current access and refresh tokens. Run the refresh requests in order and log in again after the last request clears the test session. With a fresh login, run Auth / Protected session and logout in order to check the protected identity, credential rejection, logout, immediate access denial, refresh denial and retry. The final request clears the local test tokens. For Auth / Password recovery, sign in again, choose a different new_password and retrieve the reset token from Mailpit. The final login updates the local test password and saves the new session. For the Auth / Mobile OTP folder, select SMS_DRIVER=mailpit and use a test phone number, then copy the code into mobile_otp before step 03. The ten requests verify the entire phone session. Use a fresh address per email account-creation walkthrough. See [local setup](../backend/README.md) for migrations and environment configuration.
 
 ## Capacity planning for 50,000 users
 
@@ -454,11 +586,11 @@ For production delivery, add TLS termination, deployment-managed secrets, a leas
 
 ## Verification and next steps
 
-Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Password recovery verification passed on 20 December 2026, including token expiry, purpose separation, resend cooldown, daily cap, lease retry, concurrent single-use reset, unchanged unrelated account, old-password rejection and all-device revocation. The running API executed all nine Postman recovery request bodies using a local test SMTP receiver across two API instances. All 34 Postman assertion scripts passed syntax checks. The dependency audit identified and addressed known Go standard-library and x/crypto advisories. See [dependency security and offline builds](backend-dependencies.md). Mailpit UI, real SMTP provider credentials, load testing, and deployment remain to be verified.
+Local verification on 19 December 2026 passed unit tests, `go vet`, dependency verification, race detection and PostgreSQL integration tests. The running HTTP API returned 202 for two registrations of the same address, and PostgreSQL retained one record with an Argon2id hash. On 20 December 2026, both migrations, unit tests, PostgreSQL challenge leasing and expiry tests, concurrent confirmation, race detection and go vet passed. A running local API delivered a token to a test SMTP receiver and returned HTTP 201 once and HTTP 422 on replay. Postman JSON and Docker Compose configuration were validated. Login verification on 20 December 2026 passed all three migrations, Argon2id comparisons, JWT validation (expiry, audience, algorithm and signature), PostgreSQL session persistence, cross-replica throttle concurrency, cleanup, race tests and go vet. A running HTTP API completed registration and SMTP verification, then executed the Postman login request bodies with 200/401/401 and confirmed JWT signature and the persisted refresh digest. HTTP throttling returned 429. Refresh verification on 20 December 2026 passed migration 000004 backfill of a legacy token digest, all integration and race tests, rotation, concurrent replay, transaction rollback on insert failure, absolute expiry, rolling limits, cleanup and unrelated-session isolation. The running API exercised the five Postman refresh request bodies with 200/401/401/401/401 and confirmed that replay revoked the session. Postman JSON and JavaScript test-script syntax passed. Session verification passed on 20 December 2026, including missing/invalid JWT rejection before DB access, ownership, expired/deleted/replayed session denial, retry-safe logout, unrelated device isolation and concurrent refresh/logout race tests. Two running API instances sharing PostgreSQL executed the Postman refresh and protected-session/logout requests, confirming cross-instance revocation, 204 logout retries and continued access for another device. All 25 Postman assertion scripts passed syntax checks. Password recovery verification passed on 20 December 2026, including token expiry, purpose separation, resend cooldown, daily cap, lease retry, concurrent single-use reset, unchanged unrelated account, old-password rejection and all-device revocation. The running API executed all nine Postman recovery request bodies using a local test SMTP receiver across two API instances. All 34 Postman assertion scripts passed syntax checks. The dependency audit identified and addressed known Go standard-library and x/crypto advisories. See [dependency security and offline builds](backend-dependencies.md). Mobile OTP verification on 20 December 2026 passed migration 000006 with a pre-existing email user, phone normalization, concurrent wrong-attempt limiting, single-use verification, transactional rollback, delivery lease retry, phone-based session refresh/logout and the entire prior Auth suite. Ten mobile Postman requests passed through two actual local API instances with SMTP SMS capture. The Twilio adapter passed an isolated HTTP transport test. All 45 Postman scripts passed syntax checks. Dependency checks on macOS ARM64 and Linux ARM64 reported no known vulnerabilities. Real SMS provider delivery, Mailpit UI, real SMTP credentials, load testing and deployment remain to be verified.
 
 - Run `go test ./...` and `go vet ./...` from `backend/`.
 - Run `go test -race ./...` to verify shared state and concurrent operations.
-- Apply all five migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery and concurrent throttling.
-- Continue with mobile OTP and Google/Apple authentication in the order selected by the product owner.
+- Apply all six migrations to a dedicated test database and provide `TEST_DATABASE_URL` to test registration, verification, login, refresh rotation, replay detection, expiry, rollback, active-session authentication, logout, password recovery, mobile OTP and concurrent throttling.
+- Continue with Google/Apple authentication in the order selected by the product owner.
 
 [Backend setup](../backend/README.md)

@@ -6,40 +6,40 @@ import (
 	"time"
 )
 
-type EmailDelivery struct {
-	Email, ChallengeID, LeaseID string
+type ChallengeDelivery struct {
+	Destination, ChallengeID, LeaseID string
 }
 
-type EmailQueue interface {
-	ClaimEmail(context.Context) (*EmailDelivery, error)
-	AcknowledgeEmail(context.Context, EmailDelivery) error
+type ChallengeQueue interface {
+	ClaimDelivery(context.Context) (*ChallengeDelivery, error)
+	AcknowledgeDelivery(context.Context, ChallengeDelivery) error
 }
 
-type SendChallengeEmail func(context.Context, string, string) error
+type SendChallenge func(context.Context, string, string) error
 
 // RunChallengeDelivery runs until shutdown. Multiple instances can process
 // the queue concurrently; the repository leases each row before sending.
-func RunChallengeDelivery(ctx context.Context, queue EmailQueue, send SendChallengeEmail, tokens EmailChallengeTokens, logger *slog.Logger) {
+func RunChallengeDelivery(ctx context.Context, queue ChallengeQueue, send SendChallenge, issue func(string, string) string, purpose string, logger *slog.Logger) {
 	for ctx.Err() == nil {
 		claimCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-		delivery, err := queue.ClaimEmail(claimCtx)
+		delivery, err := queue.ClaimDelivery(claimCtx)
 		cancel()
 		if err == nil && delivery != nil {
 			sendCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-			err = send(sendCtx, delivery.Email, tokens.Issue(delivery.Email, delivery.ChallengeID))
+			err = send(sendCtx, delivery.Destination, issue(delivery.Destination, delivery.ChallengeID))
 			cancel()
 			if err == nil {
 				ackCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-				err = queue.AcknowledgeEmail(ackCtx, *delivery)
+				err = queue.AcknowledgeDelivery(ackCtx, *delivery)
 				cancel()
 				if err == nil {
 					continue
 				}
 			}
-			// Lease expiry schedules a retry; logging excludes email and token.
-			logger.Warn("challenge email delivery will retry if eligible", "purpose", tokens.purpose)
+			// Lease expiry schedules a retry; logging excludes destination and code.
+			logger.Warn("challenge delivery will retry if eligible", "purpose", purpose)
 		} else if err != nil {
-			logger.Warn("challenge email queue unavailable", "purpose", tokens.purpose)
+			logger.Warn("challenge queue unavailable", "purpose", purpose)
 		}
 		select {
 		case <-ctx.Done():

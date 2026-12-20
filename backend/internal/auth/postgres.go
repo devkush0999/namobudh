@@ -75,8 +75,8 @@ func (r *PostgresRegistrationRepository) ConfirmVerification(ctx context.Context
 	return userID, err
 }
 
-func (r *PostgresRegistrationRepository) ClaimEmail(ctx context.Context) (*EmailDelivery, error) {
-	var delivery EmailDelivery
+func (r *PostgresRegistrationRepository) ClaimDelivery(ctx context.Context) (*ChallengeDelivery, error) {
+	var delivery ChallengeDelivery
 	err := r.db.QueryRow(ctx, `WITH candidate AS (
         SELECT id FROM auth_registrations
         WHERE verification_send_after <= now()
@@ -89,7 +89,7 @@ func (r *PostgresRegistrationRepository) ClaimEmail(ctx context.Context) (*Email
         verification_attempts=r.verification_attempts+1,
         verification_delivery_id=gen_random_uuid()
     FROM candidate WHERE r.id=candidate.id
-    RETURNING r.email,r.verification_id::text,r.verification_delivery_id::text`).Scan(&delivery.Email, &delivery.ChallengeID, &delivery.LeaseID)
+    RETURNING r.email,r.verification_id::text,r.verification_delivery_id::text`).Scan(&delivery.Destination, &delivery.ChallengeID, &delivery.LeaseID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -99,9 +99,9 @@ func (r *PostgresRegistrationRepository) ClaimEmail(ctx context.Context) (*Email
 	return &delivery, nil
 }
 
-func (r *PostgresRegistrationRepository) AcknowledgeEmail(ctx context.Context, delivery EmailDelivery) error {
+func (r *PostgresRegistrationRepository) AcknowledgeDelivery(ctx context.Context, delivery ChallengeDelivery) error {
 	_, err := r.db.Exec(ctx, `UPDATE auth_registrations
         SET verification_send_after=NULL,verification_delivery_id=NULL
-        WHERE email=$1 AND verification_id=$2::uuid AND verification_delivery_id=$3::uuid`, delivery.Email, delivery.ChallengeID, delivery.LeaseID)
+        WHERE email=$1 AND verification_id=$2::uuid AND verification_delivery_id=$3::uuid`, delivery.Destination, delivery.ChallengeID, delivery.LeaseID)
 	return err
 }

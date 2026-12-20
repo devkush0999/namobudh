@@ -84,8 +84,8 @@ func (r *PostgresPasswordResetRepository) ResetPassword(ctx context.Context, ema
 	return tx.Commit(ctx)
 }
 
-func (r *PostgresPasswordResetRepository) ClaimEmail(ctx context.Context) (*EmailDelivery, error) {
-	var delivery EmailDelivery
+func (r *PostgresPasswordResetRepository) ClaimDelivery(ctx context.Context) (*ChallengeDelivery, error) {
+	var delivery ChallengeDelivery
 	err := r.db.QueryRow(ctx, `WITH candidate AS (
         SELECT r.user_id,u.email FROM auth_password_resets r JOIN auth_users u ON u.id=r.user_id
         WHERE r.send_after <= now() AND r.expires_at > now() AND r.consumed_at IS NULL
@@ -95,7 +95,7 @@ func (r *PostgresPasswordResetRepository) ClaimEmail(ctx context.Context) (*Emai
     UPDATE auth_password_resets r SET send_after=now()+interval '30 seconds',
         delivery_attempts=r.delivery_attempts+1,delivery_id=gen_random_uuid()
     FROM candidate WHERE r.user_id=candidate.user_id
-    RETURNING candidate.email,r.challenge_id::text,r.delivery_id::text`).Scan(&delivery.Email, &delivery.ChallengeID, &delivery.LeaseID)
+    RETURNING candidate.email,r.challenge_id::text,r.delivery_id::text`).Scan(&delivery.Destination, &delivery.ChallengeID, &delivery.LeaseID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -104,7 +104,7 @@ func (r *PostgresPasswordResetRepository) ClaimEmail(ctx context.Context) (*Emai
 	}
 	return &delivery, nil
 }
-func (r *PostgresPasswordResetRepository) AcknowledgeEmail(ctx context.Context, delivery EmailDelivery) error {
+func (r *PostgresPasswordResetRepository) AcknowledgeDelivery(ctx context.Context, delivery ChallengeDelivery) error {
 	_, err := r.db.Exec(ctx, `UPDATE auth_password_resets SET send_after=NULL,delivery_id=NULL
         WHERE challenge_id=$1::uuid AND delivery_id=$2::uuid`, delivery.ChallengeID, delivery.LeaseID)
 	return err

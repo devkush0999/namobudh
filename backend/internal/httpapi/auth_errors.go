@@ -27,6 +27,10 @@ func authFailure(w http.ResponseWriter, logger *slog.Logger, err error) {
 	case errors.Is(err, auth.ErrRefreshRateLimited), errors.Is(err, auth.ErrLoginRateLimited):
 		w.Header().Set("Retry-After", "300")
 		failure(w, 429, "RATE_LIMITED", "Too many attempts. Try again later.")
+	case errors.Is(err, auth.ErrInvalidPhone):
+		failure(w, 422, "INVALID_PHONE_NUMBER", "Enter a valid Indian mobile number.")
+	case errors.Is(err, auth.ErrInvalidOTP):
+		failure(w, 422, "INVALID_OTP", "OTP is invalid or expired.")
 	case errors.Is(err, auth.ErrInvalidEmail):
 		failure(w, 422, "INVALID_EMAIL", "Enter a valid email address.")
 	case errors.Is(err, auth.ErrInvalidPassword):

@@ -35,10 +35,11 @@ func (r *PostgresRefreshRepository) RotateRefreshToken(ctx context.Context, curr
 	// Every exchange in a token family takes the same session row lock,
 	// including exchanges using an older, already consumed token.
 	var revoked bool
-	err = tx.QueryRow(ctx, `SELECT s.user_id::text,u.email,s.expires_at,s.revoked_at IS NOT NULL
+	err = tx.QueryRow(ctx, `SELECT s.user_id::text,COALESCE(u.email,''),u.email_verified_at IS NOT NULL,
+        COALESCE(u.phone_number,''),u.phone_verified_at IS NOT NULL,s.expires_at,s.revoked_at IS NOT NULL
         FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
-        WHERE s.id=$1::uuid AND u.email_verified_at IS NOT NULL
-        FOR UPDATE OF s`, session.ID).Scan(&session.User.ID, &session.User.Email, &session.ExpiresAt, &revoked)
+        WHERE s.id=$1::uuid AND (u.email_verified_at IS NOT NULL OR u.phone_verified_at IS NOT NULL)
+        FOR UPDATE OF s`, session.ID).Scan(&session.User.ID, &session.User.Email, &session.User.EmailVerified, &session.User.PhoneNumber, &session.User.PhoneVerified, &session.ExpiresAt, &revoked)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return RefreshSession{}, ErrInvalidRefreshToken
 	}
@@ -48,7 +49,6 @@ func (r *PostgresRefreshRepository) RotateRefreshToken(ctx context.Context, curr
 	if revoked {
 		return RefreshSession{}, ErrInvalidRefreshToken
 	}
-	session.User.EmailVerified = true
 
 	// READ COMMITTED re-reads the token after waiting for the session lock.
 	var used bool

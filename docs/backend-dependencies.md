@@ -51,6 +51,7 @@ Review go.mod, go.sum and vendor changes together. Regenerating the vendor tree 
 - Updated the repository minimum Go version to 1.27.5, the patched release recommended by the [Go project](https://go.dev/blog/go-256ecc-pqc).
 - Updated x/crypto from v0.54.0 to v0.62.0 and its required transitive modules after the first patched-toolchain scan reported four additional module-level advisories that were not reached by the application. Existing Argon2id hashes retain their format.
 - Final govulncheck v1.8.0 scans on Go 1.27.5 reported no known vulnerabilities for macOS ARM64 and Linux ARM64 (Oracle Cloud target candidate). go mod verify succeeded. The vendor snapshot is approximately 5.1 MiB.
+- Mobile OTP implementation added no third-party dependency. Repeated govulncheck on 20 December 2026 for macOS ARM64 and Linux ARM64 with the SMS HTTP adapter; no known vulnerabilities found.
 - Repeat the scan when dependencies or Go versions change and regularly before releasing to Oracle Cloud. Track findings in this document.
 
 The vulnerability scan tool is not an application dependency. See the [Go vulnerability database](https://vuln.go.dev/) for current advisory data.

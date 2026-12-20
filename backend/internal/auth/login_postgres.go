@@ -86,6 +86,11 @@ func (r *PostgresLoginRepository) cleanupExpiredAuthData(ctx context.Context) (i
             SELECT user_id FROM auth_password_resets WHERE window_expires_at <= now() AND expires_at <= now()
             ORDER BY window_expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
         ) RETURNING 1
+    ), expired_otps AS (
+        DELETE FROM auth_phone_otps WHERE phone_number IN (
+            SELECT phone_number FROM auth_phone_otps WHERE window_expires_at <= now() AND expires_at <= now()
+            ORDER BY window_expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        ) RETURNING 1
     ), expired_sessions AS (
         DELETE FROM auth_sessions WHERE id IN (
             SELECT s.id FROM auth_sessions s WHERE s.expires_at <= now()
@@ -93,7 +98,7 @@ func (r *PostgresLoginRepository) cleanupExpiredAuthData(ctx context.Context) (i
             ORDER BY s.expires_at LIMIT 1000 FOR UPDATE OF s SKIP LOCKED
         ) RETURNING 1
     )
-    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)+(SELECT count(*) FROM expired_resets)`).Scan(&count)
+    SELECT (SELECT count(*) FROM expired_limits)+(SELECT count(*) FROM expired_sessions)+(SELECT count(*) FROM expired_resets)+(SELECT count(*) FROM expired_otps)`).Scan(&count)
 	return count + pruned.RowsAffected(), err
 }
 

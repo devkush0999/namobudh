@@ -3,6 +3,7 @@ package config
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"net"
 	"net/mail"
@@ -11,12 +12,13 @@ import (
 )
 
 type Config struct {
-	Address, DatabaseURL                              string
-	DBMaxConns                                        int32
-	HashConcurrency                                   int
-	VerificationKey, AccessKey, ResetKey              []byte
-	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword string
-	SMTPAllowInsecureLocal                            bool
+	Address, DatabaseURL                                                    string
+	DBMaxConns                                                              int32
+	HashConcurrency                                                         int
+	VerificationKey, AccessKey, ResetKey, PhoneOTPKey                       []byte
+	SMTPAddress, SMTPFrom, SMTPUsername, SMTPPassword                       string
+	SMTPAllowInsecureLocal                                                  bool
+	SMSDriver, TwilioAccountSID, TwilioAuthToken, TwilioMessagingServiceSID string
 }
 
 func Load() (Config, error) {
@@ -52,6 +54,10 @@ func Load() (Config, error) {
 	if err != nil || len(cfg.ResetKey) != 32 || bytes.Equal(cfg.ResetKey, cfg.VerificationKey) || bytes.Equal(cfg.ResetKey, cfg.AccessKey) {
 		return cfg, fmt.Errorf("AUTH_PASSWORD_RESET_SECRET must be a separate base64-encoded 32-byte key")
 	}
+	cfg.PhoneOTPKey, err = base64.StdEncoding.DecodeString(os.Getenv("AUTH_PHONE_OTP_SECRET"))
+	if err != nil || len(cfg.PhoneOTPKey) != 32 || bytes.Equal(cfg.PhoneOTPKey, cfg.VerificationKey) || bytes.Equal(cfg.PhoneOTPKey, cfg.AccessKey) || bytes.Equal(cfg.PhoneOTPKey, cfg.ResetKey) {
+		return cfg, fmt.Errorf("AUTH_PHONE_OTP_SECRET must be a separate base64-encoded 32-byte key")
+	}
 	cfg.SMTPAddress = os.Getenv("SMTP_ADDR")
 	cfg.SMTPFrom = os.Getenv("SMTP_FROM")
 	cfg.SMTPUsername = os.Getenv("SMTP_USERNAME")
@@ -79,7 +85,32 @@ func Load() (Config, error) {
 			return cfg, fmt.Errorf("insecure SMTP is allowed only for a loopback IP without credentials")
 		}
 	}
+	cfg.SMSDriver = os.Getenv("SMS_DRIVER")
+	switch cfg.SMSDriver {
+	case "mailpit":
+		ip := net.ParseIP(host)
+		if ip == nil || !ip.IsLoopback() || !cfg.SMTPAllowInsecureLocal {
+			return cfg, fmt.Errorf("local SMS capture requires loopback Mailpit SMTP")
+		}
+	case "twilio":
+		cfg.TwilioAccountSID = os.Getenv("SMS_TWILIO_ACCOUNT_SID")
+		cfg.TwilioAuthToken = os.Getenv("SMS_TWILIO_AUTH_TOKEN")
+		cfg.TwilioMessagingServiceSID = os.Getenv("SMS_TWILIO_MESSAGING_SERVICE_SID")
+		if !validSID(cfg.TwilioAccountSID, "AC") || cfg.TwilioAuthToken == "" || !validSID(cfg.TwilioMessagingServiceSID, "MG") {
+			return cfg, fmt.Errorf("Twilio SMS credentials and messaging service SID are required")
+		}
+	default:
+		return cfg, fmt.Errorf("SMS_DRIVER must be mailpit or twilio")
+	}
 	return cfg, nil
+}
+
+func validSID(value, prefix string) bool {
+	if len(value) != 34 || value[:2] != prefix {
+		return false
+	}
+	_, err := hex.DecodeString(value[2:])
+	return err == nil
 }
 
 func integer(name string, fallback, min, max int) (int, error) {

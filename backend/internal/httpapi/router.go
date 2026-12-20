@@ -26,6 +26,7 @@ type AuthServices struct {
 	Refresh       refreshService
 	Sessions      sessionService
 	PasswordReset passwordResetService
+	PhoneOTP      phoneOTPService
 }
 
 func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) http.Handler {
@@ -49,6 +50,8 @@ func NewRouter(services AuthServices, ping DatabaseCheck, logger *slog.Logger) h
 	mux.Handle("POST /v1/auth/logout", requireAccessToken(services.Sessions, logger, logout(services.Sessions, logger)))
 	mux.Handle("POST /v1/auth/forgot-password", newIPLimiter().protect(forgotPassword(services.PasswordReset, logger)))
 	mux.Handle("POST /v1/auth/reset-password", newIPLimiter().protect(resetPassword(services.PasswordReset, logger)))
+	mux.Handle("POST /v1/auth/mobile/otp/request", newIPLimiter().protect(requestPhoneOTP(services.PhoneOTP, logger)))
+	mux.Handle("POST /v1/auth/mobile/otp/verify", newIPLimiter().protect(verifyPhoneOTP(services.PhoneOTP, logger)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
