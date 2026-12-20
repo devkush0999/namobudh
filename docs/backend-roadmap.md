@@ -38,3 +38,7 @@ Use two member accounts. Send the current service_version and an Indian calendar
 ## 14 · Reports and notices
 
 Report a published submission. Only scoped reviewers other than the reporter and author can remove or dismiss with the current submission version. The reason stays in the private queue. Database triggers insert in-app notifications in the same transaction as a review, cancellation or enquiry change. Clients fetch the current resource at open time. No OS push is sent. TestReports checks visibility, takedown and recipient-only marking. Circle members can like approved posts.
+
+## 15 · Editorial
+
+The public GET /content?locale=mr&kind=lesson and /content/{id} endpoints support conditional ETag reads. English uses en. Kinds include practice, vandana, lesson, quiz, scholarship, babasaheb, guide and article. Store reviewed text and HTTPS source links only. Operators provision two time-limited content_editors. One submits a draft and another publishes it. Submit the same ID and expected_version to revise. Each language has its own ID. Replacing, retiring or passing review_due prevents the old body being returned. Clients must purge withdrawn items when syncing. TestContent verifies anonymous reads, separation of duties, 304 and tombstones. Editorial data and interactive quiz packs still require curation.

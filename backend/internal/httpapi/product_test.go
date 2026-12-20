@@ -291,3 +291,32 @@ func TestReports(t *testing.T) {
 	f.call(t, 1, path, "", 200)
 	f.call(t, 1, "PUT notifications/read", "", 200)
 }
+func TestContent(t *testing.T) {
+	f := setupProduct(t)
+	f.sql(t, "insert into content_editors select id,now()+interval '1 day' from auth_users where id in ($1,$2)", f.users[0], f.users[1])
+	body := fmt.Sprintf(`{"kind":"lesson","locale":"mr","title":"शिक्षण","body":"test lesson","original_language":"mr","source":"https://example.org","licence":"fixture","review_due":"%s"}`, time.Now().Add(time.Hour).Format(time.RFC3339))
+	f.call(t, 2, "POST editorial", body, 404)
+	id := idOf(t, f.call(t, 0, "POST editorial", body, 200))
+	f.call(t, 1, "GET editorial", "", 200)
+	path := "POST editorial/" + id + "/publish"
+	rev := `{"expected_version":1}`
+	f.call(t, 0, path, rev, 404)
+	f.call(t, -1, "GET content/"+id, "", 404)
+	f.call(t, 1, path, rev, 200)
+	f.call(t, -1, "GET content?locale=mr&kind=lesson", "", 200)
+	w := f.request(-1, "GET content/"+id, "", "")
+	if !strings.Contains(w.Body.String(), "test lesson") {
+		t.Fatal(w.Body)
+	}
+	req := httptest.NewRequest("GET", "/v1/content/"+id, nil)
+	req.Header.Set("If-None-Match", w.Header().Get("ETag"))
+	cached := httptest.NewRecorder()
+	f.handler.ServeHTTP(cached, req)
+	if cached.Code != 304 {
+		t.Fatal(cached.Code)
+	}
+	f.call(t, 1, "POST editorial/"+id+"/withdraw", rev, 200)
+	if strings.Contains(f.call(t, -1, "GET content/"+id, "", 200), "test lesson") {
+		t.Fatal("withdrawn text")
+	}
+}

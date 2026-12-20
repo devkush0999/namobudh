@@ -17,6 +17,12 @@ type productAPI struct {
 }
 
 func (a productAPI) routes() {
+	bind(a, "POST /v1/editorial", product.Draft)
+	bind(a, "GET /v1/editorial", product.Drafts)
+	bind(a, "POST /v1/editorial/{id}/publish", product.Publish)
+	bind(a, "POST /v1/editorial/{id}/withdraw", product.Withdraw)
+	a.mux.HandleFunc("GET /v1/content", a.content)
+	a.mux.HandleFunc("GET /v1/content/{id}", a.content)
 	bind(a, "POST /v1/reports", product.Report)
 	bind(a, "GET /v1/reports/me", product.MyReports)
 	bind(a, "GET /v1/villages/{id}/reports", product.ReportQueue)
