@@ -1,6 +1,8 @@
 # Backend delivery log
 
-Use this file for handoff together with [the pilot contract](../research/phase-1/build.md), [event rules](../research/phase-1/rules.md) and [auth](backend-auth.md). Go, pgx and PostgreSQL are the deployed API design. Expo still uses local fixtures. A pushed branch is not a deployment.
+Use this file for handoff together with [the pilot contract](../research/phase-1/build.md), [event rules](../research/phase-1/rules.md) and [auth](backend-auth.md). The API uses Go, pgx and PostgreSQL. Expo still uses local fixtures. A pushed branch is not a deployment.
+
+[API and file map](backend-product-map.md) · [Postman](../backend/postman/NamoBudha.postman_collection.json) · [Local environment](../backend/postman/NamoBudha-Local.postman_environment.json)
 
 ## Verification and release
 
@@ -41,7 +43,7 @@ Report a published submission. Only scoped reviewers other than the reporter and
 
 ## 15 · Editorial
 
-The public GET /content?locale=mr&kind=lesson and /content/{id} endpoints support conditional ETag reads. English uses en. Kinds include practice, vandana, lesson, quiz, scholarship, babasaheb, guide and article. Store reviewed text and HTTPS source links only. Operators provision two time-limited content_editors. One submits a draft and another publishes it. Submit the same ID and expected_version to revise. Each language has its own ID. Replacing, retiring or passing review_due prevents the old body being returned. Clients must purge withdrawn items when syncing. TestContent verifies anonymous reads, separation of duties, 304 and tombstones. Editorial data and interactive quiz packs still require curation.
+The public GET /content?locale=mr&kind=lesson and /content/{id} endpoints support conditional ETag reads. English uses en. Kinds include practice, vandana, lesson, quiz, scholarship, babasaheb, guide and article. Store reviewed text and HTTPS source links only. Operators provision two time-limited content_editors. One submits a draft and another publishes it. Submit the same ID and expected_version to revise. Each language has its own ID. Replacing, retiring or passing review_due prevents the old body being returned. Clients must purge withdrawn items when syncing. TestContent verifies anonymous reads, separation of duties, 304 and tombstones. See 23 for structured quizzes. Editorial data still requires review.
 
 ## 16 · Vihara and committee
 
@@ -69,6 +71,14 @@ Product writes have a database-backed fixed minute quota of 60 attempts per acco
 
 The API starts one maintenance loop per instance. A transaction advisory lock serializes batches. The loop expires requests and links, drops expired consent and removes receipts after seven days. Weekly notifications contain counts only for opted-in accounts, based on Indian calendar weeks. Centre weekly counts cover the remaining week. TestMaintenance exercises deduplication and rate limits. Check job duration, volume and database plans under realistic traffic before scaling. No external push provider is contacted.
 
+## 22 · Calendar and unlisted gates
+
+Use YYYY-MM in Indian time for the calendar. Entry is optional. Use the final event ID as after for chronological paging. Notifications and threads now page newest first. Family requests with audience unlisted require accept_forwarding=true. Warn the host that every signed-in holder can open the link. The mobile client sends the token in a PUT body, never a URL. This stateless lookup returns the title, centre and start only. It has no durable receipt. Private tokens follow the separate approval path. TestCalendarAndVisibility verifies consent, separation from public discovery, paging and revocation.
+
+## 23 · Offline education
+
+POST /editorial accepts up to ten questions for lessons and requires them for quizzes. Each question has a stable unique ID, prompt, two to six distinct options, zero-based correct_index and explanation. The key is public for offline self-study. Never use this for a graded exam. No learner answers or progress are collected. Editors can discard unpublished drafts. TestOfflineQuiz checks duplicate answers, invalid indexes, public retrieval and preserving the last publication.
+
 ## Verification handoff
 
 Run backend/scripts/check-backend.sh with TEST_DATABASE_URL pointing to a disposable database after applying migrations. The suite uses Go, Node.js and PostgreSQL. The collection verifier checks route coverage and parses Postman scripts. It does not contact providers or execute a collection against production. Use three independent signed-in environments for author, reviewer and reader. Do not run the entire collection against a shared environment because examples include cancellations, revocations and account changes.
@@ -89,12 +99,6 @@ The branch provides backend routes and local database tests. Remaining release w
 
 ### Local verification record
 
-All 21 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 178 requests, 179 parsed scripts and 122 unique routes including health. No production database, SMS or email provider was used.
+All 23 migrations applied to an empty isolated PostgreSQL database. Go vet, full race suite, ten repetitions of the seat, retry and scope tests, module verification and Linux ARM64 compilation passed. Local HTTP smoke checks returned readiness, 401 for anonymous village access and a public Marathi content response. The collection has 182 requests, 183 parsed scripts and 125 unique routes including health. No production database, SMS or email provider was used.
 
-## 22 · Calendar and unlisted gates
-
-Use YYYY-MM in Indian time for the calendar. Entry is optional. Use the final event ID as after for chronological paging. Notifications and threads now page newest first. Family requests with audience unlisted require accept_forwarding=true. Warn the host that every signed-in holder can open the link. The mobile client sends the token in a PUT body, never a URL. This stateless lookup returns the title, centre and start only. It has no durable receipt. Private tokens follow the separate approval path. TestCalendarAndVisibility verifies consent, separation from public discovery, paging and revocation.
-
-## 23 · Offline education
-
-POST /editorial accepts up to ten questions for lessons and requires them for quizzes. Each question has a stable unique ID, prompt, two to six distinct options, zero-based correct_index and explanation. The key is public for offline self-study. Never use this for a graded exam. No learner answers or progress are collected. Editors can discard unpublished drafts. TestOfflineQuiz checks duplicate answers, invalid indexes, public retrieval and preserving the last publication.
+The HTTP suite covered 79.4% of statements in internal/product. A local PostgreSQL 18 custom-format backup restored in an empty second database. Both had 16 event rows and four content revisions in the synthetic fixture. This checks the restore command and sample counts. Validate production RPO, RTO, complete checksums, encryption and permissions separately.
