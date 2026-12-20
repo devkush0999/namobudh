@@ -90,6 +90,10 @@ func run(logger *slog.Logger) error {
 	linkSvc := auth.NewAccountLinkService(auth.NewPostgresAccountLinkRepository(pool), linkEmailTokens, linkPhoneTokens, svc, socialVerifier)
 	profileSvc := profile.NewService(profile.NewPostgresRepository(pool))
 	mailer := email.SMTPMailer{Address: cfg.SMTPAddress, From: cfg.SMTPFrom, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, AllowInsecureLocal: cfg.SMTPAllowInsecureLocal}
+	cloud, err := cloudinary.New(os.Getenv("CLOUDINARY_CLOUD_NAME"), os.Getenv("CLOUDINARY_API_KEY"), os.Getenv("CLOUDINARY_API_SECRET"))
+	if err != nil {
+		return err
+	}
 	workerCtx, stopWorker := context.WithCancel(root)
 	workerDone := make(chan struct{})
 	go func() {
@@ -120,10 +124,6 @@ func run(logger *slog.Logger) error {
 		defer close(linkPhoneDone)
 		auth.RunChallengeDelivery(workerCtx, auth.NewContactLinkQueue(pool, "phone"), sendOTP, linkPhoneTokens.Issue, "link-phone", logger)
 	}()
-	cloud, err := cloudinary.New(os.Getenv("CLOUDINARY_CLOUD_NAME"), os.Getenv("CLOUDINARY_API_KEY"), os.Getenv("CLOUDINARY_API_SECRET"))
-	if err != nil {
-		return err
-	}
 	products := &product.Store{Pool: pool}
 	if cloud != nil {
 		products.Cloud = cloud
@@ -168,7 +168,7 @@ func run(logger *slog.Logger) error {
 	}, pool.Ping, logger)
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           routes,
+		Handler:           httpapi.WithWebOrigin(routes, os.Getenv("EXPO_WEB_ORIGIN")),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

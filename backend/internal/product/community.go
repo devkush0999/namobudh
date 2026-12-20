@@ -73,7 +73,9 @@ func CreateReply(ctx context.Context, tx pgx.Tx, r Request, in Reply) (Result, e
 }
 
 func Threads(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,author,kind,body,version,created_at,(select count(*) from thread_likes where submission=id and not blocked($1,user_id)) likes,exists(select from thread_likes where submission=id and user_id=$1) liked from submissions where in_circle($1,$3) and (nullif($2,'') is null or (created_at,id)<(select created_at,id from submissions where circle_id=$3 and id=nullif($2,'')::uuid)) and circle_id=$3 and parent is null and state='published' and not blocked($1,author) order by created_at desc,id desc`, r.Actor, r.Before, r.ID)
+	return list(ctx, tx, `select id,author,kind,body,version,created_at,
+ exists(select from media_assets m where m.submission_id=submissions.id and (m.state='published' or m.owner_id=$1 and m.state='pending')) has_media,
+ (select count(*) from thread_likes where submission=id and not blocked($1,user_id)) likes,exists(select from thread_likes where submission=id and user_id=$1) liked from submissions where in_circle($1,$3) and (nullif($2,'') is null or (created_at,id)<(select created_at,id from submissions where circle_id=$3 and id=nullif($2,'')::uuid)) and circle_id=$3 and parent is null and state='published' and not blocked($1,author) order by created_at desc,id desc`, r.Actor, r.Before, r.ID)
 }
 
 func Replies(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
@@ -81,7 +83,8 @@ func Replies(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error)
 }
 
 func Mine(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
-	return list(ctx, tx, `select id,kind,circle_id,village_id,body,state,version,created_at from submissions where author=$1 and id>`+after+` order by id`, r.Actor, r.Before)
+	return list(ctx, tx, `select id,kind,circle_id,village_id,body,state,version,created_at,event,listing,service,
+ exists(select from media_assets m where m.submission_id=d.id and m.state in ('pending','published')) has_media from review_details d where author=$1 and id>`+after+` order by id`, r.Actor, r.Before)
 }
 
 func Reviews(ctx context.Context, tx pgx.Tx, r Request, _ Empty) (Result, error) {
