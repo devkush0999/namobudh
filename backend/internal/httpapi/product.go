@@ -17,6 +17,12 @@ type productAPI struct {
 }
 
 func (a productAPI) routes() {
+	bind(a, "POST /v1/listings/{id}/photos", product.UploadPhoto)
+	bind(a, "GET /v1/listings/{id}/photos", product.Photos)
+	bind(a, "GET /v1/villages/{id}/photos", product.PhotoQueue)
+	bind(a, "GET /v1/photos/{id}", product.ReadPhoto)
+	bind(a, "POST /v1/photos/{id}/decision", product.DecidePhoto)
+	bind(a, "DELETE /v1/photos/{id}", product.DeletePhoto)
 	bind(a, "PUT /v1/notifications/settings", product.SavePreferences)
 	bind(a, "GET /v1/notifications/settings", product.Settings)
 	bind(a, "POST /v1/support", product.Ticket)
@@ -119,7 +125,11 @@ func bind[T any](a productAPI, pattern string, fn product.Action[T]) {
 			return
 		}
 		var body T
-		if _, empty := any(body).(product.Empty); !empty && !decodeJSONLimit(w, r, &body, 16384) {
+		limit := int64(16384)
+		if _, ok := any(body).(product.Photo); ok {
+			limit = 700000
+		}
+		if _, empty := any(body).(product.Empty); !empty && !decodeJSONLimit(w, r, &body, limit) {
 			return
 		}
 		q := r.URL.Query()

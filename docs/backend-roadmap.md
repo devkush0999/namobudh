@@ -58,3 +58,7 @@ For centre events add centre_id, language and organiser to POST /events. Publica
 ## 19 · Operations and support
 
 Provision platform_staff with support or access scope directly after offline identity checks. No client grants these global permissions. Access staff can assign a different moderator for up to one year or send user_id and revoke=true. Village moderators create circles and see aggregate outcomes. Support agents answer private tickets once. Mute prevents new inbox entries. Weekly delivery preferences are stored separately from delivery. TestOperations checks scope, revocation and muted support notices.
+
+## 20 · Listing photos
+
+At most five JPEGs per listing. Limit each to 1280 pixels per axis and 512 KiB before and after re-encoding. Send plain Base64 without a data URL prefix. Each photo needs independent review. Reject deletes the bytes. GET /photos/{id} checks visibility and returns jpeg_base64. TestPhotos verifies malformed input, owner checks, moderation and deletion. The pilot stores bounded media in PostgreSQL. Move blobs to private object storage behind the same authorization checks before high-volume rollout.

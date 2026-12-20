@@ -8,6 +8,8 @@ import (
 	"github.com/devkush0999/namobudh/backend/internal/auth"
 	"github.com/devkush0999/namobudh/backend/internal/product"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"image"
+	"image/jpeg"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -427,4 +429,24 @@ func TestOperations(t *testing.T) {
 	f.call(t, 0, "POST "+path+"/circles", `{"name":"New circle"}`, 200)
 	f.call(t, 2, "POST "+path+"/moderators", `{"user_id":"`+f.users[0]+`","revoke":true}`, 200)
 	f.call(t, 0, "GET "+path+"/overview", "", 404)
+}
+func TestPhotos(t *testing.T) {
+	f := setupProduct(t)
+	id, _ := f.business(t)
+	path := "listings/" + id + "/photos"
+	f.call(t, 0, "POST "+path, `{"jpeg_base64":"YWJj"}`, 422)
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, image.NewGray(image.Rect(0, 0, 10, 10)), nil); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(product.Photo{JPEG: buf.Bytes()})
+	f.call(t, 1, "POST "+path, string(body), 404)
+	photo := idOf(t, f.call(t, 0, "POST "+path, string(body), 200))
+	f.call(t, 1, "GET photos/"+photo, "", 404)
+	f.call(t, 3, "GET villages/"+f.village+"/photos", "", 200)
+	f.call(t, 3, "POST photos/"+photo+"/decision", `{"decision":"approve"}`, 200)
+	f.call(t, 1, "GET "+path, "", 200)
+	f.call(t, 1, "GET photos/"+photo, "", 200)
+	f.call(t, 0, "DELETE photos/"+photo, "", 200)
+	f.call(t, 1, "GET photos/"+photo, "", 404)
 }
